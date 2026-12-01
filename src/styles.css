@@ -1,0 +1,287 @@
+/*
+ * Tailwind v4 entry: config lives here, with no tailwind.config.js or PostCSS plugin.
+ * Keep every @import in this top block. Never @import a remote URL: fonts load via <link>
+ * in src/routes/__root.tsx.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * DESANUSA design system.
+ * Two identities share the same semantic tokens:
+ *   :root            -> light editorial travel (main platform, auth, dashboards)
+ *   .village-theme   -> dark cinematic (individual village portal)
+ * Components only use semantic tokens, so the same component renders correctly in both.
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--display-font);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-sage: var(--sage);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
+  --color-on-image: var(--on-image);
+  --color-scrim: var(--scrim);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --shadow-soft: var(--shadow-soft-value);
+  --shadow-elevated: var(--shadow-elevated-value);
+}
+
+:root {
+  --radius: 0.875rem;
+  --display-font: "Fraunces", ui-serif, Georgia, serif;
+  --display-transform: none;
+  --display-tracking: -0.02em;
+  --display-weight: 500;
+  --display-leading: 1.05;
+
+  --background: oklch(0.978 0.004 106.5);
+  --foreground: oklch(0.266 0.022 160.9);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.266 0.022 160.9);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.266 0.022 160.9);
+  --primary: oklch(0.378 0.067 163.8);
+  --primary-foreground: oklch(0.978 0.004 106.5);
+  --secondary: oklch(0.945 0.018 155);
+  --secondary-foreground: oklch(0.378 0.067 163.8);
+  --muted: oklch(0.955 0.006 120);
+  --muted-foreground: oklch(0.52 0.016 155.4);
+  --accent: oklch(0.94 0.02 155);
+  --accent-foreground: oklch(0.378 0.067 163.8);
+  --destructive: oklch(0.55 0.19 27);
+  --destructive-foreground: oklch(0.984 0.003 106);
+  --border: oklch(0.905 0.008 140);
+  --input: oklch(0.89 0.01 140);
+  --ring: oklch(0.639 0.065 155.3);
+  --gold: oklch(0.784 0.101 85.4);
+  --gold-foreground: oklch(0.266 0.022 160.9);
+  --sage: oklch(0.639 0.065 155.3);
+  --success: oklch(0.58 0.11 155);
+  --warning: oklch(0.72 0.13 75);
+  --info: oklch(0.58 0.09 235);
+  --on-image: oklch(0.985 0.004 106);
+  --scrim: oklch(0.16 0.012 160);
+  --chart-1: oklch(0.378 0.067 163.8);
+  --chart-2: oklch(0.784 0.101 85.4);
+  --chart-3: oklch(0.639 0.065 155.3);
+  --chart-4: oklch(0.6 0.09 40);
+  --chart-5: oklch(0.55 0.06 235);
+  --sidebar: oklch(0.275 0.05 163);
+  --sidebar-foreground: oklch(0.94 0.012 140);
+  --sidebar-primary: oklch(0.784 0.101 85.4);
+  --sidebar-primary-foreground: oklch(0.24 0.03 160);
+  --sidebar-accent: oklch(0.36 0.058 163);
+  --sidebar-accent-foreground: oklch(0.985 0.004 106);
+  --sidebar-border: oklch(0.36 0.04 163);
+  --sidebar-ring: oklch(0.784 0.101 85.4);
+  --shadow-soft-value: 0 1px 2px oklch(0.266 0.022 160.9 / 0.04), 0 8px 24px -12px oklch(0.266 0.022 160.9 / 0.12);
+  --shadow-elevated-value: 0 24px 60px -24px oklch(0.266 0.022 160.9 / 0.28);
+  --map-filter: none;
+}
+
+.village-theme {
+  color-scheme: dark;
+  --display-font: "Big Shoulders Display", "Plus Jakarta Sans", sans-serif;
+  --display-transform: uppercase;
+  --display-tracking: 0.005em;
+  --display-weight: 800;
+  --display-leading: 0.92;
+
+  --background: oklch(0.145 0.007 157);
+  --foreground: oklch(0.968 0.007 115.7);
+  --card: oklch(0.198 0.011 151.1);
+  --card-foreground: oklch(0.968 0.007 115.7);
+  --popover: oklch(0.198 0.011 151.1);
+  --popover-foreground: oklch(0.968 0.007 115.7);
+  --primary: oklch(0.54 0.068 149.2);
+  --primary-foreground: oklch(0.985 0.004 115);
+  --secondary: oklch(0.25 0.014 151);
+  --secondary-foreground: oklch(0.968 0.007 115.7);
+  --muted: oklch(0.23 0.012 151);
+  --muted-foreground: oklch(0.73 0.014 141.8);
+  --accent: oklch(0.27 0.02 150);
+  --accent-foreground: oklch(0.968 0.007 115.7);
+  --destructive: oklch(0.62 0.19 25);
+  --destructive-foreground: oklch(0.985 0.004 115);
+  --border: oklch(0.968 0.007 115.7 / 0.12);
+  --input: oklch(0.968 0.007 115.7 / 0.18);
+  --ring: oklch(0.743 0.088 82.8);
+  --gold: oklch(0.743 0.088 82.8);
+  --gold-foreground: oklch(0.145 0.007 157);
+  --sage: oklch(0.66 0.07 149);
+  --success: oklch(0.68 0.12 155);
+  --warning: oklch(0.78 0.12 80);
+  --info: oklch(0.7 0.09 235);
+  --chart-1: oklch(0.66 0.07 149);
+  --chart-2: oklch(0.743 0.088 82.8);
+  --shadow-soft-value: 0 1px 2px oklch(0 0 0 / 0.4), 0 12px 32px -16px oklch(0 0 0 / 0.7);
+  --shadow-elevated-value: 0 30px 80px -30px oklch(0 0 0 / 0.9);
+  --map-filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.5);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-gold);
+    color: var(--color-gold-foreground);
+  }
+}
+
+/* Display typography: serif editorial in light, condensed uppercase in the village portal. */
+@utility display {
+  font-family: var(--font-display);
+  text-transform: var(--display-transform);
+  letter-spacing: var(--display-tracking);
+  font-weight: var(--display-weight);
+  line-height: var(--display-leading);
+}
+
+/* Small uppercase label used above headings. */
+@utility eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 82rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+  @media (min-width: 768px) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Scrims for text placed on photography. */
+@utility scrim-bottom {
+  background: linear-gradient(to top, color-mix(in oklab, var(--scrim) 88%, transparent), color-mix(in oklab, var(--scrim) 30%, transparent) 45%, transparent 75%);
+}
+
+@utility scrim-hero {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--scrim) 55%, transparent), color-mix(in oklab, var(--scrim) 15%, transparent) 40%, color-mix(in oklab, var(--scrim) 70%, transparent));
+}
+
+@utility scrim-fade-bg {
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--background) 45%, transparent) 0%, color-mix(in oklab, var(--background) 10%, transparent) 35%, color-mix(in oklab, var(--background) 75%, transparent) 75%, var(--background) 100%);
+}
+
+@utility glass {
+  background-color: color-mix(in oklab, var(--on-image) 14%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid color-mix(in oklab, var(--on-image) 28%, transparent);
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility img-zoom {
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  .group:hover & {
+    transform: scale(1.06);
+  }
+}
+
+/* Leaflet integration */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--muted);
+  z-index: 0;
+}
+.leaflet-tile-pane {
+  filter: var(--map-filter);
+}
+.leaflet-popup-content-wrapper {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  border-radius: 0.75rem;
+  box-shadow: var(--shadow-soft-value);
+}
+.leaflet-popup-tip {
+  background: var(--popover);
+}
+.leaflet-popup-content a {
+  color: var(--primary);
+  font-weight: 600;
+}
+.village-theme .leaflet-popup-content a {
+  color: var(--gold);
+}
+.map-pin {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--primary);
+  border: 3px solid var(--on-image);
+  box-shadow: 0 2px 8px oklch(0 0 0 / 0.35);
+}
+.map-pin.is-active {
+  background: var(--gold);
+  transform: scale(1.35);
+}
