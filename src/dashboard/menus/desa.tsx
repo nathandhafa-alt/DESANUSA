@@ -20,6 +20,7 @@ import {
 import { NotificationsPage } from "@/components/dashboard/NotificationsPage";
 import { ProfileShortcut, RoleOverview, ActivityList } from "@/components/dashboard/RolePages";
 import { ContentSubmissionsPage } from "@/components/dashboard/ContentSubmissionsPage";
+import { PartnershipReviewPage } from "@/components/dashboard/PartnershipReviewPage";
 import type { MenuItem } from "../types";
 
 export const menu: MenuItem[] = [
@@ -94,25 +95,13 @@ export const menu: MenuItem[] = [
     key: "proposal",
     label: "Proposal Masuk",
     icon: FileText,
-    component: () => (
-      <ActivityList
-        kind="proposals"
-        title="Proposal Masuk"
-        description="Telaah proposal mitra untuk desa."
-      />
-    ),
+    component: PartnershipReviewPage,
   },
   {
     key: "komunikasi",
     label: "Komunikasi Mitra",
     icon: MessageSquare,
-    component: () => (
-      <ActivityList
-        kind="proposals"
-        title="Komunikasi Kemitraan"
-        description="Kelola diskusi proposal dan mitra."
-      />
-    ),
+    component: PartnershipReviewPage,
   },
   {
     key: "proyek",

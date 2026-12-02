@@ -106,6 +106,13 @@ function validateSubmissionInput(
   input: ContentSubmissionInput,
   targetId: string,
 ) {
+  if (
+    input.kind === "wisata" &&
+    input.operation === "create" &&
+    !input.data.image.startsWith("data:image/")
+  ) {
+    throw new Error("Foto destinasi wajib diunggah.");
+  }
   if (input.operation !== "create" && !input.requestNote.trim()) {
     throw new Error("Jelaskan alasan perubahan atau penghapusan.");
   }
@@ -338,17 +345,18 @@ export function setProposalStatus(id: string, status: ProposalStatus, note?: str
 /** Posts a message into the proposal's private conversation and notifies the other side. */
 export function sendMessage(sender: User, proposalId: string, text: string, attachment?: string) {
   const p = db.find("proposals", proposalId);
-  if (!p) return;
+  if (!p) throw new Error("Proposal tidak ditemukan.");
   const allowed =
     (sender.role === "mitra" && p.partnerId === sender.id) ||
     (sender.role === "desa" && p.villageId === sender.villageId);
-  if (!allowed) return;
+  if (!allowed) throw new Error("Anda tidak memiliki akses ke percakapan proposal ini.");
+  if (!text.trim()) throw new Error("Pesan tidak boleh kosong.");
   db.create("messages", {
     id: uid("m"),
     proposalId,
     senderId: sender.id,
     senderName: sender.name,
-    text,
+    text: text.trim(),
     createdAt: nowIso(),
     ...(attachment ? { attachment } : {}),
   });

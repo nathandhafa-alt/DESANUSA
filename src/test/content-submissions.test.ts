@@ -32,7 +32,7 @@ describe("province-reviewed tourism and UMKM CRUD", () => {
         name: "Wisata Uji",
         category: "Alam",
         description: "Tujuan wisata untuk pengujian alur persetujuan.",
-        image: "kemuning",
+        image: "data:image/jpeg;base64,dGVzdA==",
         hours: "Setiap hari, 08.00–17.00 WIB",
         ticket: "Rp10.000 / orang",
         facilities: ["Area parkir"],
@@ -78,6 +78,7 @@ describe("province-reviewed tourism and UMKM CRUD", () => {
         accessibility: existingTourism.accessibility,
       },
     });
+
     expect(db.find("tourism", existingTourism.id)?.name).toBe(originalName);
     reviewContentSubmission(provinceAdmin, edit.id, "approve");
     expect(db.find("tourism", existingTourism.id)?.name).toBe(`${originalName} Diperbarui`);
@@ -101,6 +102,26 @@ describe("province-reviewed tourism and UMKM CRUD", () => {
     expect(db.find("tourism", existingTourism.id)).toBeDefined();
     reviewContentSubmission(provinceAdmin, deletion.id, "approve");
     expect(db.find("tourism", existingTourism.id)).toBeUndefined();
+  });
+
+  it("requires an uploaded image when submitting a new tourism destination", () => {
+    expect(() =>
+      submitContentSubmission(villageAdmin, {
+        kind: "wisata",
+        operation: "create",
+        requestNote: "",
+        data: {
+          name: "Wisata Tanpa Foto",
+          category: "Alam",
+          description: "Destinasi uji yang belum memiliki foto.",
+          image: "kemuning",
+          hours: "Setiap hari",
+          ticket: "Rp10.000",
+          facilities: [],
+          accessibility: "Akses kendaraan.",
+        },
+      }),
+    ).toThrow("Foto destinasi wajib diunggah.");
   });
 
   it("requires a rejection note and lets the village resend corrected data to the province", () => {
@@ -157,7 +178,7 @@ describe("province-reviewed tourism and UMKM CRUD", () => {
         name: "Wisata Belum Disetujui",
         category: "Alam",
         description: "Menunggu persetujuan.",
-        image: "kemuning",
+        image: "data:image/jpeg;base64,dGVzdA==",
         hours: "Setiap hari",
         ticket: "Rp10.000 / orang",
         facilities: [],

@@ -1,9 +1,20 @@
-import { useState, type FormEvent } from "react";
-import { ClipboardCheck, Eye, FilePlus2, Pencil, RotateCcw, Send, Trash2 } from "lucide-react";
+import { useRef, useState, type FormEvent } from "react";
+import {
+  ClipboardCheck,
+  Eye,
+  FilePlus2,
+  ImagePlus,
+  Pencil,
+  RotateCcw,
+  Send,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { DataTable, type Column } from "@/components/common/DataTable";
+import { Photo } from "@/components/common/Photo";
 import { PageHeader, Panel } from "@/components/dashboard/PageHeader";
 import { FormInput, FormSelect, FormTextarea } from "@/components/forms/Fields";
+import { readImageAsDataUrl } from "@/components/forms/FileUpload";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
@@ -81,6 +92,11 @@ function ContentReviewDialog({
               {STATUS_LABEL[submission.status]}
             </DialogDescription>
             <div className="space-y-3 rounded-2xl bg-muted/50 p-4 text-sm">
+              {submission.kind === "wisata" && (
+                <div className="aspect-video overflow-hidden rounded-xl border border-border bg-muted">
+                  <Photo src={submission.data.image} alt={`Foto ${submission.data.name}`} />
+                </div>
+              )}
               <p>
                 <span className="font-semibold">Catatan pengajuan:</span>{" "}
                 {submission.requestNote || "Pengajuan konten baru."}
@@ -175,6 +191,9 @@ export function ContentSubmissionsPage() {
   const [category, setCategory] = useState(TOURISM_CATEGORIES[0]);
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("kemuning");
+  const [uploadedImage, setUploadedImage] = useState("");
+  const [readingImage, setReadingImage] = useState(false);
+  const imageInput = useRef<HTMLInputElement>(null);
   const [hours, setHours] = useState("");
   const [ticket, setTicket] = useState("");
   const [facilities, setFacilities] = useState("");
@@ -218,6 +237,7 @@ export function ContentSubmissionsPage() {
     setKind("wisata");
     setCategory(TOURISM_CATEGORIES[0]);
     setImage("kemuning");
+    setUploadedImage("");
     setName("");
     setDescription("");
     setHours("");
@@ -248,6 +268,7 @@ export function ContentSubmissionsPage() {
     setName(item.name);
     setDescription(item.description);
     setImage(item.image);
+    setUploadedImage("");
     setHours(item.hours);
     setTicket(item.ticket);
     setFacilities(item.facilities.join(", "));
@@ -267,6 +288,11 @@ export function ContentSubmissionsPage() {
     setCategory(submission.data.category);
     setDescription(submission.data.description);
     setImage(submission.data.image);
+    setUploadedImage(
+      submission.kind === "wisata" && submission.operation === "create"
+        ? submission.data.image
+        : "",
+    );
     if (submission.kind === "wisata") {
       setHours(submission.data.hours);
       setTicket(submission.data.ticket);
@@ -317,11 +343,14 @@ export function ContentSubmissionsPage() {
         requestNote,
       };
       if (kind === "wisata") {
+        if (operation === "create" && !uploadedImage.startsWith("data:image/")) {
+          throw new Error("Foto destinasi wajib diunggah sebelum pengajuan dikirim.");
+        }
         const data = {
           name: name.trim(),
           category,
           description: description.trim(),
-          image,
+          image: operation === "create" ? uploadedImage || image : image,
           hours: hours.trim(),
           ticket: ticket.trim(),
           facilities: facilities
@@ -480,15 +509,79 @@ export function ContentSubmissionsPage() {
                     onChange={(event) => setName(event.target.value)}
                     required
                   />
-                  <FormSelect
-                    label="Gambar sampul"
-                    value={image}
-                    onChange={(event) => setImage(event.target.value)}
-                    options={Object.entries(imageLabels).map(([value, label]) => ({
-                      value,
-                      label,
-                    }))}
-                  />
+                  {kind === "wisata" && operation === "create" ? (
+                    <div className="space-y-2 sm:col-span-2">
+                      <span className="block text-sm font-medium">
+                        Foto destinasi <span className="text-destructive">*</span>
+                      </span>
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                        {uploadedImage && (
+                          <div className="aspect-video w-full overflow-hidden rounded-xl border border-border bg-muted sm:w-48">
+                            <Photo src={uploadedImage} alt="Pratinjau foto destinasi" />
+                          </div>
+                        )}
+                        <div className="space-y-2">
+                          <input
+                            ref={imageInput}
+                            type="file"
+                            accept="image/*"
+                            className="hidden"
+                            onChange={(event) => {
+                              const file = event.target.files?.[0];
+                              event.target.value = "";
+                              if (!file) return;
+                              if (!file.type.startsWith("image/")) {
+                                toast.error("Pilih berkas foto dengan format gambar.");
+                                return;
+                              }
+                              setReadingImage(true);
+                              readImageAsDataUrl(file)
+                                .then(setUploadedImage)
+                                .catch((error: unknown) => {
+                                  toast.error(
+                                    error instanceof Error
+                                      ? error.message
+                                      : "Foto tidak dapat dibaca.",
+                                  );
+                                })
+                                .finally(() => setReadingImage(false));
+                            }}
+                          />
+                          <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => imageInput.current?.click()}
+                            disabled={readingImage}
+                          >
+                            <ImagePlus className="size-4" />
+                            {readingImage
+                              ? "Memproses foto..."
+                              : uploadedImage
+                                ? "Ganti foto"
+                                : "Unggah foto"}
+                          </Button>
+                          <p className="text-xs text-muted-foreground">
+                            Wajib diunggah. Foto akan diperkecil otomatis untuk penyimpanan.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <FormSelect
+                      label="Gambar sampul"
+                      value={image}
+                      onChange={(event) => setImage(event.target.value)}
+                      options={[
+                        ...(image.startsWith("data:image/")
+                          ? [{ value: image, label: "Foto yang sudah diunggah" }]
+                          : []),
+                        ...Object.entries(imageLabels).map(([value, label]) => ({
+                          value,
+                          label,
+                        })),
+                      ]}
+                    />
+                  )}
                   <FormTextarea
                     label="Deskripsi"
                     wrapClassName="sm:col-span-2"
@@ -573,7 +666,9 @@ export function ContentSubmissionsPage() {
               <div className="flex flex-wrap gap-2 sm:col-span-2">
                 <Button
                   type="submit"
-                  disabled={!village || (operation !== "create" && !requestNote.trim())}
+                  disabled={
+                    !village || readingImage || (operation !== "create" && !requestNote.trim())
+                  }
                 >
                   <Send className="size-4" />
                   {editingSubmissionId ? "Kirim ulang ke Provinsi" : "Kirim ke Provinsi"}
