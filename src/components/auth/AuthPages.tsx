@@ -66,8 +66,8 @@ function AuthShell({
 
 export function LoginPage() {
   const navigate = useNavigate();
-  const [email, setEmail] = useState("admindesa@desanusa.id");
-  const [password, setPassword] = useState("password123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   async function handleLogin(e: FormEvent) {
@@ -75,6 +75,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       const result = await authService.login(email, password);
+      auth.loginWithUser(result.user);
       toast.success(`Berhasil masuk sebagai ${result.user.name}`);
       setSubmitting(false);
       await navigate({ to: "/dashboard" });

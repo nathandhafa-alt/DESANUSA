@@ -1,8 +1,10 @@
 import { db, useDb } from "@/services/store";
+import { getAuthToken, setAuthToken } from "@/lib/api";
+import { authService } from "@/services/desanusaService";
 import type { Role, User } from "@/types";
 import { uid } from "@/utils/format";
 
-/** Simulated authentication. No real security: accounts live in the browser only. */
+/** Authentication helpers for demo accounts and users returned by the Laravel API. */
 export const auth = {
   login(email: string, password: string): User | null {
     const user = db.list("users").find((u) => u.email.toLowerCase() === email.trim().toLowerCase());
@@ -13,8 +15,24 @@ export const auth = {
   loginAs(userId: string) {
     db.set({ sessionUserId: userId });
   },
+  loginWithUser(user: User) {
+    const users = db.list("users");
+    const existing = users.find((entry) => entry.id === user.id);
+    const authenticatedUser = existing ? { ...existing, ...user } : user;
+    db.set({
+      users: [authenticatedUser, ...users.filter((entry) => entry.id !== user.id)],
+      sessionUserId: user.id,
+    });
+  },
   logout() {
+    const request = getAuthToken() ? authService.logout() : null;
+    setAuthToken(null);
     db.set({ sessionUserId: null });
+    if (request) {
+      void request.catch((error: unknown) => {
+        console.error("Gagal mengakhiri sesi di server.", error);
+      });
+    }
   },
   emailTaken(email: string): boolean {
     return db.list("users").some((u) => u.email.toLowerCase() === email.trim().toLowerCase());

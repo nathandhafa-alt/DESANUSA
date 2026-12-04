@@ -26,7 +26,7 @@ export interface CrudField {
   name: string;
   label: string;
   /** "list" = one entry per line, stored as string[]. "image" = pick from the photo library or upload. */
-  type?: "text" | "email" | "textarea" | "number" | "select" | "date" | "image" | "list" | "switch";
+  type?: "text" | "email" | "password" | "textarea" | "number" | "select" | "date" | "image" | "list" | "switch";
   options?: (string | Option)[];
   required?: boolean;
   placeholder?: string;
@@ -55,6 +55,8 @@ export interface CrudConfig<K extends CollectionKey> {
   canCreate?: boolean;
   canEdit?: boolean;
   canDelete?: boolean;
+  /** Return a message to prevent saving invalid or conflicting values. */
+  validate?: (values: Record<string, string | number | boolean>, ctx: CrudCtx, item?: Item<K>) => string | undefined;
   /** Extra per-row buttons. */
   rowActions?: (row: Item<K>) => ReactNode;
   /** Extra content on the detail page. */
@@ -76,6 +78,7 @@ function toValues(fields: CrudField[], item: Rec | undefined): Values {
     else if (f.type === "switch") v[f.name] = Boolean(raw);
     else if (f.type === "number") v[f.name] = typeof raw === "number" ? raw : 0;
     else if (f.type === "image") v[f.name] = typeof raw === "string" && raw ? raw : (imageKeys[0] ?? "");
+    else if (f.type === "password") v[f.name] = "";
     else v[f.name] = raw === undefined || raw === null ? "" : String(raw);
   }
   return v;
@@ -88,6 +91,7 @@ function fromValues(fields: CrudField[], v: Values): Rec {
     if (f.type === "list") out[f.name] = String(raw ?? "").split("\n").map((s) => s.trim()).filter(Boolean);
     else if (f.type === "number") out[f.name] = Number(raw) || 0;
     else if (f.type === "switch") out[f.name] = Boolean(raw);
+    else if (f.type === "password" && !raw) continue;
     else out[f.name] = typeof raw === "string" ? raw.trim() : raw;
   }
   return out;
@@ -110,6 +114,11 @@ export function CrudForm<K extends CollectionKey>({ config, item, onDone, onCanc
       className="grid gap-4 sm:grid-cols-2"
       onSubmit={handleSubmit((v) => {
         const data = fromValues(fields, v);
+        const validationError = config.validate?.(v, ctx, item);
+        if (validationError) {
+          toast.error(validationError);
+          return;
+        }
         if (item) {
           db.update(config.collection, item.id, data as Partial<Item<K>>);
           toast.success(`Perubahan ${config.singular} disimpan`);
@@ -124,7 +133,7 @@ export function CrudForm<K extends CollectionKey>({ config, item, onDone, onCanc
     >
       {fields.map((f) => {
         const err = errors[f.name]?.message as string | undefined;
-        const rules = { ...(f.required ? { required: `${f.label} wajib diisi.` } : {}) };
+        const rules = { ...(f.required && (!item || f.type !== "password") ? { required: `${f.label} wajib diisi.` } : {}) };
         const wrap = f.full || f.type === "textarea" || f.type === "list" || f.type === "image" ? "sm:col-span-2" : "";
         if (f.type === "textarea" || f.type === "list")
           return <FormTextarea key={f.name} label={f.label} required={f.required} placeholder={f.placeholder} help={f.type === "list" ? (f.help ?? "Satu butir per baris.") : f.help} error={err} wrapClassName={wrap} rows={f.type === "list" ? 3 : 4} {...register(f.name, rules)} />;
@@ -157,7 +166,7 @@ export function CrudForm<K extends CollectionKey>({ config, item, onDone, onCanc
         return (
           <FormInput
             key={f.name} label={f.label} required={f.required} placeholder={f.placeholder} help={f.help} error={err} wrapClassName={wrap}
-            type={f.type === "number" ? "number" : f.type === "date" ? "date" : f.type === "email" ? "email" : "text"}
+            type={f.type === "number" ? "number" : f.type === "date" ? "date" : f.type === "email" ? "email" : f.type === "password" ? "password" : "text"}
             {...register(f.name, {
               ...rules,
               ...(f.type === "number" ? { min: { value: f.min ?? 0, message: `${f.label} minimal ${f.min ?? 0}.` } } : {}),

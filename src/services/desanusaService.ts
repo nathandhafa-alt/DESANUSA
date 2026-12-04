@@ -1,18 +1,56 @@
 import { apiFetch, ApiResponse, setAuthToken } from "@/lib/api";
+import { mapApiRoleToAppRole } from "@/utils/roles";
+import type { Role } from "@/types";
 
 export interface AuthUser {
   id: number;
   name: string;
   email: string;
+  role?: Role;
   phone?: string | null;
   is_active?: boolean;
   roles?: string[] | Array<{ name?: string; slug?: string }>;
   permissions?: string[];
+  assignments?: unknown[];
 }
 
 export interface LoginResponseData {
   token: string;
+  token_type?: string;
   user: AuthUser;
+  roles?: string[] | Array<{ name?: string; slug?: string }>;
+  permissions?: string[];
+  assignments?: unknown[];
+}
+
+interface MeResponseData {
+  user?: AuthUser;
+  roles?: string[] | Array<{ name?: string; slug?: string }>;
+  permissions?: string[];
+  assignments?: unknown[];
+}
+
+const AUTH_USER_STORAGE_KEY = "desanusa_auth_user";
+
+export function setStoredUser(user: AuthUser | null): void {
+  if (typeof window === "undefined") return;
+  if (user) {
+    window.localStorage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(user));
+  } else {
+    window.localStorage.removeItem(AUTH_USER_STORAGE_KEY);
+  }
+  window.dispatchEvent(new CustomEvent("desanusa:auth-changed", { detail: user }));
+}
+
+export function getStoredUser(): AuthUser | null {
+  if (typeof window === "undefined") return null;
+  const raw = window.localStorage.getItem(AUTH_USER_STORAGE_KEY);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as AuthUser;
+  } catch {
+    return null;
+  }
 }
 
 function extractItem<T>(raw: unknown): T {
@@ -45,6 +83,24 @@ function extractList<T>(raw: unknown): T[] {
   return [];
 }
 
+function normalizeAuthUser(
+  user: AuthUser,
+  topRoles?: string[] | Array<{ name?: string; slug?: string }>,
+  topPermissions?: string[],
+  topAssignments?: unknown[]
+): AuthUser {
+  const mergedRoles = user.roles ?? topRoles ?? [];
+  const mappedRole = mapApiRoleToAppRole(user.role, mergedRoles);
+
+  return {
+    ...user,
+    role: mappedRole ?? user.role,
+    roles: mergedRoles,
+    permissions: user.permissions ?? topPermissions ?? [],
+    assignments: user.assignments ?? topAssignments ?? [],
+  };
+}
+
 export const authService = {
   async login(email: string, password: string): Promise<LoginResponseData> {
     const res = await apiFetch<ApiResponse<LoginResponseData> | LoginResponseData>(
@@ -59,12 +115,35 @@ export const authService = {
     if (data?.token) {
       setAuthToken(data.token);
     }
+    if (data?.user) {
+      const normalizedUser = normalizeAuthUser(
+        data.user,
+        data.roles,
+        data.permissions,
+        data.assignments
+      );
+      data.user = normalizedUser;
+      setStoredUser(normalizedUser);
+    }
     return data;
   },
 
   async me(): Promise<AuthUser> {
-    const res = await apiFetch<ApiResponse<AuthUser> | AuthUser>("/auth/me");
-    return extractItem<AuthUser>(res);
+    const res = await apiFetch<ApiResponse<MeResponseData | AuthUser> | MeResponseData | AuthUser>(
+      "/auth/me"
+    );
+    const extracted = extractItem<MeResponseData & Partial<AuthUser>>(res);
+    const rawUser = extracted?.user ?? (extracted as AuthUser);
+    const normalizedUser = normalizeAuthUser(
+      rawUser,
+      extracted?.roles,
+      extracted?.permissions,
+      extracted?.assignments
+    );
+    if (normalizedUser?.id) {
+      setStoredUser(normalizedUser);
+    }
+    return normalizedUser;
   },
 
   async logout(): Promise<void> {
@@ -72,6 +151,7 @@ export const authService = {
       await apiFetch("/auth/logout", { method: "POST" });
     } finally {
       setAuthToken(null);
+      setStoredUser(null);
     }
   },
 };
