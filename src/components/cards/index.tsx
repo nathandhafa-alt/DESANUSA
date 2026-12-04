@@ -202,3 +202,4 @@ export function InfoRow({ icon: Icon = Clock, label, value }: { icon?: typeof Cl
     </div>
   );
 }
+  
