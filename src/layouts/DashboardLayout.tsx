@@ -26,14 +26,14 @@ export function DashboardSidebar({ user, items, active, onNavigate }: { user: Us
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="px-5 pb-4 pt-5">
+      <div className="px-5 pb-4 pt-6">
         <Link to="/" aria-label="DESANUSA — beranda"><Logo /></Link>
         <div className="mt-5 rounded-xl bg-sidebar-accent px-3.5 py-3">
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-sidebar-primary">{ROLE_LABEL[user.role]}</p>
           <p className="mt-0.5 truncate text-sm font-semibold text-sidebar-accent-foreground">{context || user.name}</p>
         </div>
       </div>
-      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 pb-4" aria-label="Menu dashboard">
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 pb-5" aria-label="Menu dashboard">
         {items.filter((m) => !m.hidden).map((m) => {
           const heading = m.group && m.group !== lastGroup ? m.group : null;
           lastGroup = m.group;
@@ -46,8 +46,8 @@ export function DashboardSidebar({ user, items, active, onNavigate }: { user: Us
                 {...(onNavigate ? { onClick: onNavigate } : {})}
                 aria-current={active === m.key ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                  active === m.key ? "bg-sidebar-primary text-sidebar-primary-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                  active === m.key ? "bg-sidebar-primary text-sidebar-primary-foreground shadow-sm" : "text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                 )}
               >
                 <m.icon className="size-4 shrink-0" />
@@ -103,8 +103,8 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   if (!mounted || !user) return <LoadingState label="Menyiapkan dashboard…" className="min-h-screen" />;
 
   return (
-    <div className="min-h-screen bg-background text-foreground lg:pl-64">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 lg:block">
+    <div className="min-h-screen bg-muted/30 text-foreground lg:pl-64">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-border shadow-sm lg:block">
         <DashboardSidebar user={user} items={items} active={active} />
       </aside>
       {drawer && (
@@ -116,10 +116,13 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
           <button type="button" className="glass absolute right-4 top-4 rounded-full p-2 text-on-image" aria-label="Tutup menu" onClick={() => setDrawer(false)}><X className="size-5" /></button>
         </div>
       )}
-      <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-xl md:px-8">
+      <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border/80 bg-background/95 px-4 shadow-sm backdrop-blur-xl md:px-8">
         <button type="button" className="flex size-10 items-center justify-center rounded-full hover:bg-muted lg:hidden" aria-label="Buka menu" onClick={() => setDrawer(true)}>
           <Menu className="size-5" />
         </button>
+        <p className="truncate text-sm font-semibold text-foreground md:hidden">
+          {current?.label ?? "Dashboard"}
+        </p>
         <div className="hidden min-w-0 md:block">
           <Breadcrumb items={[{ label: "Dashboard", href: "/dashboard" }, ...(current ? [params.id ? { label: current.label, href: `/dashboard/${current.key}` } : { label: current.label }] : []), ...(params.id ? [{ label: "Detail" }] : [])]} />
         </div>

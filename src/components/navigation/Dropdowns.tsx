@@ -1,12 +1,12 @@
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { Bell, LayoutDashboard, LogOut, UserRound } from "lucide-react";
+import { Bell, LayoutDashboard, LogOut } from "lucide-react";
 import { toast } from "sonner";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/use-auth";
+import { useNotifications } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
-import { db, useDb } from "@/services/store";
 import { initials, waktu } from "@/utils/format";
 import { ROLE_LABEL } from "@/utils/roles";
 
@@ -14,23 +14,27 @@ const iconBtn = "relative flex size-10 items-center justify-center rounded-full 
 
 export function NotificationDropdown({ className }: { className?: string }) {
   const { user } = useAuth();
-  const all = useDb().notifications;
+  const { notifications, unreadCount, error, markRead, markAllRead } = useNotifications();
   const router = useRouter();
-  const mine = user ? all.filter((n) => n.userId === user.id) : [];
-  const unread = mine.filter((n) => !n.read).length;
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={cn(iconBtn, className)} aria-label={`Notifikasi${unread ? `, ${unread} belum dibaca` : ""}`}>
+      <DropdownMenuTrigger className={cn(iconBtn, className)} aria-label={`Notifikasi${unreadCount ? `, ${unreadCount} belum dibaca` : ""}`}>
         <Bell className="size-5" />
-        {unread > 0 && <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-gold text-[10px] font-bold text-gold-foreground">{unread}</span>}
+        {unreadCount > 0 && <span className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-gold text-[10px] font-bold text-gold-foreground">{unreadCount}</span>}
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-80 rounded-2xl p-0">
         <div className="flex items-center justify-between border-b border-border px-4 py-3">
           <p className="font-semibold">Notifikasi</p>
-          {unread > 0 && (
-            <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={() => mine.filter((n) => !n.read).forEach((n) => db.update("notifications", n.id, { read: true }))}>
-              Tandai semua dibaca
+          {unreadCount > 0 && (
+            <button type="button" className="text-xs font-medium text-primary hover:underline" onClick={async () => {
+              try {
+                await markAllRead();
+              } catch (reason) {
+                toast.error(reason instanceof Error ? reason.message : "Notifikasi gagal diperbarui.");
+              }
+            }}>
+              Baca semua
             </button>
           )}
         </div>
@@ -39,25 +43,29 @@ export function NotificationDropdown({ className }: { className?: string }) {
             Masuk untuk melihat notifikasi Anda.
             <Link to="/masuk" className="mt-3 block rounded-full bg-primary px-4 py-2 font-semibold text-primary-foreground">Masuk</Link>
           </div>
-        ) : mine.length === 0 ? (
-          <p className="p-6 text-center text-sm text-muted-foreground">Belum ada notifikasi.</p>
+        ) : notifications.length === 0 ? (
+          <p className="p-6 text-center text-sm text-muted-foreground">{error ? "Notifikasi gagal dimuat dari server." : "Belum ada notifikasi."}</p>
         ) : (
           <div className="max-h-80 overflow-y-auto">
-            {mine.slice(0, 6).map((n) => (
+            {notifications.slice(0, 6).map((notification) => (
               <button
-                key={n.id}
+                key={notification.id}
                 type="button"
-                onClick={() => {
-                  db.update("notifications", n.id, { read: true });
-                  if (n.link) router.history.push(n.link);
+                onClick={async () => {
+                  try {
+                    if (!notification.read) await markRead(notification.id);
+                    if (notification.link) router.history.push(notification.link);
+                  } catch (reason) {
+                    toast.error(reason instanceof Error ? reason.message : "Notifikasi gagal diperbarui.");
+                  }
                 }}
-                className={cn("flex w-full gap-3 border-b border-border px-4 py-3 text-left transition last:border-0 hover:bg-muted/60", !n.read && "bg-secondary/50")}
+                className={cn("flex w-full gap-3 border-b border-border px-4 py-3 text-left transition last:border-0 hover:bg-muted/60", !notification.read && "bg-secondary/50")}
               >
-                <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read ? "bg-border" : "bg-gold")} />
+                <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", notification.read ? "bg-border" : "bg-gold")} />
                 <span className="min-w-0">
-                  <span className="block text-sm font-semibold text-foreground">{n.title}</span>
-                  <span className="line-clamp-2 block text-xs text-muted-foreground">{n.text}</span>
-                  <span className="mt-1 block text-[11px] text-muted-foreground">{waktu(n.date)}</span>
+                  <span className="block text-sm font-semibold text-foreground">{notification.title}</span>
+                  <span className="line-clamp-2 block text-xs text-muted-foreground">{notification.message}</span>
+                  <span className="mt-1 block text-[11px] text-muted-foreground">{waktu(notification.created_at)}</span>
                 </span>
               </button>
             ))}
@@ -90,7 +98,6 @@ export function ProfileDropdown({ className }: { className?: string }) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void navigate({ to: "/dashboard" })}><LayoutDashboard /> Dashboard</DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => void navigate({ to: "/pilih-akun" })}><UserRound /> Ganti akun demo</DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onSelect={() => {

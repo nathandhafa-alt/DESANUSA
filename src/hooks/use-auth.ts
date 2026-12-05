@@ -1,8 +1,19 @@
 import { db, useDb } from "@/services/store";
 import { getAuthToken, setAuthToken } from "@/lib/api";
-import { authService } from "@/services/desanusaService";
+import { authService, mapAuthUser, setStoredUser } from "@/services/desanusaService";
 import type { Role, User } from "@/types";
-import { uid } from "@/utils/format";
+
+function mapAppRoleToApiRegisterRole(role: Role): "umkm_owner" | "tourist" | "investor_partner" {
+  switch (role) {
+    case "umkm":
+      return "umkm_owner";
+    case "mitra":
+      return "investor_partner";
+    case "masyarakat":
+    default:
+      return "tourist";
+  }
+}
 
 /** Authentication helpers for demo accounts and users returned by the Laravel API. */
 export const auth = {
@@ -27,6 +38,7 @@ export const auth = {
   logout() {
     const request = getAuthToken() ? authService.logout() : null;
     setAuthToken(null);
+    setStoredUser(null);
     db.set({ sessionUserId: null });
     if (request) {
       void request.catch((error: unknown) => {
@@ -37,19 +49,44 @@ export const auth = {
   emailTaken(email: string): boolean {
     return db.list("users").some((u) => u.email.toLowerCase() === email.trim().toLowerCase());
   },
-  register(input: { name: string; email: string; password: string; phone: string; role: Role; villageId?: string; org?: string }): User {
-    const user: User = { id: uid("usr"), active: true, ...input };
-    db.create("users", user);
-    if (input.role === "umkm" && input.villageId) {
-      const v = db.find("villages", input.villageId);
-      db.create("umkm", {
-        id: uid("u"), villageId: input.villageId, ownerId: user.id, name: input.org || `Usaha ${input.name}`,
-        category: "Kuliner", description: "Profil usaha belum dilengkapi.", image: "kuliner", address: v?.address ?? "",
-        phone: input.phone, owner: input.name, since: new Date().getFullYear(), lat: v?.lat ?? -7.2, lng: v?.lng ?? 110.2,
-      });
-    }
-    db.notify((u) => u.role === "super", { title: "Pengguna baru terdaftar", text: `${user.name} mendaftar di DESANUSA.`, link: "/dashboard/pengguna" });
-    db.set({ sessionUserId: user.id });
+  async register(input: {
+    name: string;
+    email: string;
+    password: string;
+    phone: string;
+    role: Role;
+    villageId?: string;
+    org?: string;
+  }): Promise<User> {
+    const numericVillageId =
+      input.villageId && /^\d+$/.test(input.villageId.trim())
+        ? Number(input.villageId.trim())
+        : null;
+
+    const apiResponse = await authService.register({
+      name: input.name.trim(),
+      email: input.email.trim(),
+      password: input.password,
+      password_confirmation: input.password,
+      phone: input.phone.trim() || null,
+      role: mapAppRoleToApiRegisterRole(input.role),
+      village_id: numericVillageId,
+    });
+
+    const user: User = {
+      ...mapAuthUser(apiResponse.user),
+      ...(numericVillageId === null ? {} : { villageId: String(numericVillageId) }),
+      org: input.org,
+    };
+
+    const existingUsers = db
+      .list("users")
+      .filter((u) => u.id !== user.id && u.email !== user.email);
+    db.set({
+      users: [user, ...existingUsers],
+      sessionUserId: user.id,
+    });
+
     return user;
   },
   resetPassword(email: string, password: string): boolean {

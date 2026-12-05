@@ -13,21 +13,38 @@ export const ROLE_LABEL: Record<Role, string> = {
 
 /** Account types a visitor can pick when registering. Administrative roles are provisioned by the platform. */
 export const PUBLIC_ROLES: { role: Role; label: string; description: string }[] = [
-  { role: "umkm", label: "Pemilik UMKM", description: "Kelola profil usaha dan katalog produk Anda." },
-  { role: "mitra", label: "Investor / Mitra", description: "Temukan peluang, ajukan proposal, dan berdiskusi dengan desa." },
+  {
+    role: "umkm",
+    label: "Pemilik UMKM",
+    description: "Kelola profil usaha dan katalog produk Anda.",
+  },
+  {
+    role: "mitra",
+    label: "Investor / Mitra",
+    description: "Temukan peluang, ajukan proposal, dan berdiskusi dengan desa.",
+  },
 ];
 
 const API_ROLE_MAP: Record<string, Role> = {
   // Nama role dari database / API Laravel
   village_admin: "desa",
   village_staff: "desa",
+  "admin desa": "desa",
+  "staf desa": "desa",
   district_admin: "kecamatan",
+  "admin kecamatan": "kecamatan",
   regency_admin: "kabupaten",
+  "admin kabupaten/kota": "kabupaten",
   province_admin: "provinsi",
+  "admin provinsi": "provinsi",
   super_admin: "super",
+  "super admin": "super",
   umkm_owner: "umkm",
+  "pemilik umkm": "umkm",
   investor_partner: "mitra",
+  "investor/mitra": "mitra",
   tourist: "masyarakat",
+  wisatawan: "masyarakat",
 
   // Fallback jika sudah memakai nama role frontend
   desa: "desa",
@@ -42,7 +59,7 @@ const API_ROLE_MAP: Record<string, Role> = {
 
 export function mapApiRoleToAppRole(
   rawRole?: string | null,
-  rawRoles?: Array<string | { name?: string; slug?: string }> | null
+  rawRoles?: Array<string | { name?: string; slug?: string }> | null,
 ): Role | null {
   const candidates: string[] = [];
 

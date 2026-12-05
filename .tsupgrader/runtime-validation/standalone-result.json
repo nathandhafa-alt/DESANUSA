@@ -1,0 +1,103 @@
+{
+  "planHash": "d94395f88a34d85ecd98b894ac52e47f66b41955fcbf00b7b866c40afcbb17b9",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-05T06:25:28.7254494Z",
+  "retryCount": 0,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 0,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "frontend-builds",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E build\r\n\u003E vite build\r\n\r\n\u001B[33mThe plugin \u0022vite-tsconfig-paths\u0022 is detected. Vite now supports tsconfig paths resolution natively via the \u001B[1mresolve.tsconfigPaths\u001B[22m option. You can remove the plugin and set \u001B[1mresolve.tsconfigPaths: true\u001B[22m in your Vite config instead.\u001B[39m\r\n\u001B[36mvite v8.1.7 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\n\u001B[2K\r\ntransforming...\u2713 2945 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\n.output/public/assets/sikunir-Dj-SVK_D.jpg                    178.17 kB\r\n.output/public/assets/batik-Dj8sdwO-.jpg                      206.12 kB\r\n.output/public/assets/candi-arjuna-WUQHqxgR.jpg               214.59 kB\r\n.output/public/assets/susu-olahan-BcvPyTBo.jpg                215.45 kB\r\n.output/public/assets/menoreh-zMcWakGh.jpg                    215.82 kB\r\n.output/public/assets/carica-DXhJkoZe.jpg                     216.99 kB\r\n.output/public/assets/karimunjawa-B_vlaKvP.jpg                221.38 kB\r\n.output/public/assets/musyawarah-CTYtYHWB.jpg                 223.85 kB\r\n.output/public/assets/jumog-BL40er-B.jpg                      237.92 kB\r\n.output/public/assets/teh-produk-BdKAxaAn.jpg                 241.39 kB\r\n.output/public/assets/telaga-warna-Bn8E_m0R.jpg               242.42 kB\r\n.output/public/assets/dieng-BIrIZOHC.jpg                      249.09 kB\r\n.output/public/assets/hero-jateng-C6HIb8tD.jpg                258.28 kB\r\n.output/public/assets/samiran-BtkwosJf.jpg                    262.94 kB\r\n.output/public/assets/sapi-perah-Cbj6xPEf.jpg                 265.77 kB\r\n.output/public/assets/kopi-t09LUEZ7.jpg                       271.48 kB\r\n.output/public/assets/kemuning-DkeUnG2W.jpg                   272.01 kB\r\n.output/public/assets/sayur-dhq4qm68.jpg                      272.57 kB\r\n.output/public/assets/kuliner-CUjo-Q_Q.jpg                    286.07 kB\r\n.output/public/assets/candirejo-CaUljK4H.jpg                  322.80 kB\r\n.output/public/assets/anyaman-CwVCPvCq.jpg                    324.40 kB\r\n.output/public/assets/lerep-ryDChpU7.jpg                      329.72 kB\r\n.output/public/assets/homestay-BCWn0yQw.jpg                   335.95 kB\r\n.output/public/assets/kirab-J7IPGCUw.jpg                      341.98 kB\r\n.output/public/assets/ponggok-CZWjhI4_.jpg                    346.48 kB\r\n.output/public/assets/styles-CSYHYgv-.css                     128.75 kB \u2502 gzip:  25.54 kB\r\n.output/public/assets/lupa-sandi-CHb9OhB4.js                    0.07 kB \u2502 gzip:   0.08 kB\r\n.output/public/assets/masuk-bsxhgLC2.js                         0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/pilih-akun-PdoGF2h8.js                    0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/desa._slug.berita.index-DmjN6njC.js       0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/desa._slug.index-DWJOqjgx.js              0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/desa._slug.investasi.index-DFCwan2F.js    0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/desa._slug.kontak-lldgUMX7.js             0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/desa._slug.potensi.index-BDjpdMMo.js      0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/desa._slug.profil-lyXDOUq2.js             0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/desa._slug.status-ZS1dDROA.js             0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/desa._slug.umkm.index-6sWG8Y2p.js         0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/desa._slug.wisata.index-BVxBhLPM.js       0.07 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/berita.index-BbUlNkC0.js                  0.08 kB \u2502 gzip:   0.10 kB\r\n.output/public/assets/desa.index-COGgrjXs.js                    0.08 kB \u2502 gzip:   0.10 kB\r\n.output/public/assets/investasi.index-Brvn9yC5.js               0.08 kB \u2502 gzip:   0.10 kB\r\n.output/public/assets/potensi-DWevv7Lp.js                       0.08 kB \u2502 gzip:   0.10 kB\r\n.output/public/assets/tentang-C33vPeqk.js                       0.08 kB \u2502 gzip:   0.09 kB\r\n.output/public/assets/umkm.index-DeOtjnwO.js                    0.08 kB \u2502 gzip:   0.10 kB\r\n.output/public/assets/wilayah-CqqJGc--.js                       0.08 kB \u2502 gzip:   0.\n\u2026[truncated]",
+        "durationMs": 6956
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E test\r\n\u003E vitest run\r\n\r\n\r\n RUN  v4.1.12 D:/Sekolah/DESANUSA/DESANUSA\r\n\r\n\r\n Test Files  6 passed (6)\r\n      Tests  19 passed (19)\r\n   Start at  13:25:13\r\n   Duration  5.89s (transform 1.77s, setup 2.32s, import 5.03s, tests 65ms, environment 8.50s)\r\n\r\n",
+        "durationMs": 7255,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 19,
+          "testsPassed": 19,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "profile-route-served",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!DOCTYPE html\u003E\u003Chtml lang=\u0022id\u0022 data-tsd-source=\u0022/src/routes/__root.tsx:115:5\u0022\u003E\u003Chead data-tsd-source=\u0022/src/routes/__root.tsx:116:7\u0022\u003E\u003Cmeta charSet=\u0022utf-8\u0022/\u003E\u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/src/styles.css\u0022 data-precedence=\u0022default\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022https://fonts.googleapis.com/css2?family=Big\u002BShoulders\u002BDisplay:wght@600;700;800;900\u0026amp;family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500\u0026amp;family=Plus\u002BJakarta\u002BSans:wght@400;500;600;700\u0026amp;display=swap\u0022 data-precedence=\u0022default\u0022/\u003E\u003Clink rel=\u0022stylesheet\u0022 href=\u0022/@tanstack-start/styles.css?routes=__root__%2C%2Fdashboard%2C%2Fdashboard%2F%24page%2F\u0022 data-tanstack-router-dev-styles=\u0022true\u0022 data-precedence=\u0022default\u0022/\u003E\u003Ctitle\u003EDashboard \u2014 DESANUSA\u003C/title\u003E\u003Cmeta name=\u0022author\u0022 content=\u0022DESANUSA\u0022/\u003E\u003Cmeta property=\u0022og:title\u0022 content=\u0022DESANUSA \u2014 Platform Desa Cerdas Jawa Tengah\u0022/\u003E\u003Cmeta property=\u0022og:description\u0022 content=\u0022Jelajahi desa, temukan potensi lokal, dan hubungkan peluang di Jawa Tengah.\u0022/\u003E\u003Cmeta property=\u0022og:type\u0022 content=\u0022website\u0022/\u003E\u003Cmeta name=\u0022twitter:card\u0022 content=\u0022summary_large_image\u0022/\u003E\u003Cmeta name=\u0022description\u0022 content=\u0022Dashboard pengguna DESANUSA sesuai peran: warga, UMKM, mitra, perangkat desa, dan pemerintah daerah.\u0022/\u003E\u003Cmeta name=\u0022robots\u0022 content=\u0022noindex\u0022/\u003E\u003Clink rel=\u0022modulepreload\u0022 href=\u0022/@id/virtual:tanstack-start-dev-client-entry\u0022/\u003E\u003Clink rel=\u0022icon\u0022 href=\u0022/logoDesaNusa.png\u0022 type=\u0022image/x-icon\u0022/\u003E\u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.googleapis.com\u0022/\u003E\u003Clink rel=\u0022preconnect\u0022 href=\u0022https://fonts.gstatic.com\u0022 crossorigin=\u0022anonymous\u0022/\u003E\u003C/head\u003E\u003Cbody data-tsd-source=\u0022/src/routes/__root.tsx:119:7\u0022\u003E\u003C!--$--\u003E\u003Cdiv class=\u0022flex flex-col items-center justify-center gap-3 text-muted-foreground min-h-screen\u0022 data-tsd-source=\u0022/src/components/common/States.tsx:22:5\u0022\u003E\u003Csvg xmlns=\u0022http://www.w3.org/2000/svg\u0022 width=\u002224\u0022 height=\u002224\u0022 viewBox=\u00220 0 24 24\u0022 fill=\u0022none\u0022 stroke=\u0022currentColor\u0022 stroke-width=\u00222\u0022 stroke-linecap=\u0022round\u0022 stroke-linejoin=\u0022round\u0022 class=\u0022lucide lucide-loader-circle size-6 animate-spin\u0022 aria-hidden=\u0022true\u0022 data-tsd-source=\u0022/src/components/common/States.tsx:23:7\u0022\u003E\u003Cpath d=\u0022M21 12a9 9 0 1 1-6.219-8.56\u0022\u003E\u003C/path\u003E\u003C/svg\u003E\u003Cp class=\u0022text-sm\u0022 data-tsd-source=\u0022/src/components/common/States.tsx:24:7\u0022\u003EMenyiapkan dashboard\u2026\u003C/p\u003E\u003C/div\u003E\u003Cscript\u003E(function(a,f){let l;try{l=JSON.parse(sessionStorage.getItem(a)||\u0022{}\u0022)}catch{return}const n=l?.[f||history.state?.__TSR_key];let c=!1;for(const t in n){const e=n[t],o=e?.scrollX,s=e?.scrollY;if(Number.isFinite(o)\u0026\u0026Number.isFinite(s)){if(t===\u0022window\u0022)scrollTo(o,s),c=!0;else if(t)try{const r=document.querySelector(t);r\u0026\u0026(r.scrollLeft=o,r.scrollTop=s)}catch{}}}if(c)return;const i=location.hash.slice(1);if(i){const t=history.state?.__hashScrollIntoViewOptions??!0;if(t){const e=document.getElementById(i);e\u0026\u0026e.scrollIntoView(t)}return}scrollTo(0,0)})(\u0022tsr-scroll-restoration-v1_3\u0022);document.currentScript.remove()\u003C/script\u003E\u003C!--/$--\u003E\u003Csection aria-label=\u0022Notifications alt\u002BT\u0022 tabindex=\u0022-1\u0022 aria-live=\u0022polite\u0022 aria-relevant=\u0022additions text\u0022 aria-atomic=\u0022false\u0022 data-react-aria-top-layer=\u0022true\u0022\u003E\u003C/section\u003E\u003Cscript data-tsr-stream-part=\u0022\u0022\u003E(self.$R=self.$R||{})[\u0022tsr\u0022]=[];self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated\u0026\u0026this.streamEnded\u0026\u0026(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]};$_TSR.router=($R=\u003E$R[0]={manifest:$R[1]={routes:$R[2]={__root__:$R[3]={preloads:$R[4]=[\u0022/@id/virtual:tanstack-start-dev-client-entry\u0022],scripts:$R[5]=[$R[6]={attrs:$R[7]={type:\u0022module\u0022,async:!0,src:\u0022/@id/virtual:tanstack-start-dev-client-entry\u0022}}],css:$R[8]=[$R[9]={href:\u0022/@tanstack-start/styles.css?routes=__root__%2C%2Fdashboard%2C%2Fdashboard%2F%24page%2F\u0022,\u0022data-tanstack-router-dev-styles\u0022:!0}]}}},matches:$R[10]=[$R[11]={i:\u0022__root__#\u0022,u:1796451928529,s:\u0022success\u0022,ssr:!0},$R[12]={i:\u0022#dashboard#dashboard\u0022,u:1796451928529,s:\u0022success\u0022,ssr:!0},$R[13]={i:\u0022#dashboard#$page##dashboard#profil#\u0022,u:1796451928529,s:\u0022success\u0022,ssr:!0}]})($R[\u0022tsr\u0022]);$_TSR.e();{let s=document.currentScript,p;while\n\u2026[truncated]",
+        "durationMs": 8691
+      }
+    ],
+    "executions": [
+      {
+        "source": "frontend-builds",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "D:\\Sekolah\\DESANUSA\\DESANUSA",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "test"
+        ],
+        "cwd": "D:\\Sekolah\\DESANUSA\\DESANUSA",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      },
+      {
+        "source": "profile-route-served",
+        "resolvedExecutable": "C:\\Program Files\\nodejs\\npm.CMD",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "8081",
+          "--strictPort"
+        ],
+        "cwd": "D:\\Sekolah\\DESANUSA\\DESANUSA",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32"
+      }
+    ]
+  }
+}

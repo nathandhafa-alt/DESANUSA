@@ -1,169 +1,71 @@
 import {
-  LayoutDashboard,
   Bell,
   Building2,
-  Sprout,
-  MapPin,
-  Store,
   Handshake,
-  FileText,
-  MessageSquare,
-  Briefcase,
+  LayoutDashboard,
+  MapPinned,
   Newspaper,
-  CalendarDays,
-  Images,
+  Sprout,
+  Store,
   Users,
-  Settings,
-  Megaphone,
-  FilePlus2,
 } from "lucide-react";
+import { AdminOverview } from "@/components/dashboard/AdminOverview";
+import { DatabaseCrudPage } from "@/components/dashboard/DatabaseCrudPage";
 import { NotificationsPage } from "@/components/dashboard/NotificationsPage";
-import { ProfileShortcut, RoleOverview, ActivityList } from "@/components/dashboard/RolePages";
-import { ContentSubmissionsPage } from "@/components/dashboard/ContentSubmissionsPage";
-import { PartnershipReviewPage } from "@/components/dashboard/PartnershipReviewPage";
+import {
+  newsCrud,
+  opportunityCrud,
+  potentialCrud,
+  tourismCrud,
+  umkmCrud,
+  villageProfileCrud,
+  villageStaffCrud,
+} from "@/dashboard/adminCrud";
 import type { MenuItem } from "../types";
 
 export const menu: MenuItem[] = [
-  { key: "ringkasan", label: "Ringkasan", icon: LayoutDashboard, component: RoleOverview },
+  { key: "ringkasan", label: "Ringkasan", icon: LayoutDashboard, component: AdminOverview },
   {
     key: "profil-desa",
     label: "Profil Desa",
     icon: Building2,
-    component: () => (
-      <ActivityList
-        kind="villages"
-        title="Profil Desa"
-        description="Kelola identitas, tata ruang, dan informasi desa."
-      />
-    ),
+    component: () => <DatabaseCrudPage config={villageProfileCrud} />,
   },
   {
     key: "potensi",
     label: "Potensi Desa",
     icon: Sprout,
-    component: () => (
-      <ActivityList
-        kind="tourism"
-        title="Potensi Desa"
-        description="Kelola data potensi desa dan kawasan unggulan."
-      />
-    ),
+    component: () => <DatabaseCrudPage config={potentialCrud} />,
   },
   {
     key: "wisata",
-    label: "Wisata",
-    icon: MapPin,
-    component: () => (
-      <ActivityList
-        kind="tourism"
-        title="Wisata Desa"
-        description="Kelola destinasi dan informasi kunjungan."
-      />
-    ),
+    label: "Destinasi Wisata",
+    icon: MapPinned,
+    component: () => <DatabaseCrudPage config={tourismCrud} />,
   },
   {
     key: "umkm",
     label: "UMKM",
     icon: Store,
-    component: () => (
-      <ActivityList
-        kind="umkm"
-        title="UMKM Desa"
-        description="Pantau usaha lokal dan katalog produk."
-      />
-    ),
-  },
-  {
-    key: "pengajuan-konten",
-    label: "Kelola Destinasi & UMKM",
-    icon: FilePlus2,
-    component: ContentSubmissionsPage,
+    component: () => <DatabaseCrudPage config={umkmCrud} />,
   },
   {
     key: "peluang",
     label: "Peluang Investasi",
     icon: Handshake,
-    component: () => (
-      <ActivityList
-        kind="opportunities"
-        title="Peluang Investasi"
-        description="Kelola peluang kemitraan desa."
-      />
-    ),
-  },
-  {
-    key: "proposal",
-    label: "Proposal Masuk",
-    icon: FileText,
-    component: PartnershipReviewPage,
-  },
-  {
-    key: "komunikasi",
-    label: "Komunikasi Mitra",
-    icon: MessageSquare,
-    component: PartnershipReviewPage,
-  },
-  {
-    key: "proyek",
-    label: "Pemantauan Proyek",
-    icon: Briefcase,
-    component: () => (
-      <ActivityList
-        kind="projects"
-        title="Proyek Desa"
-        description="Pantau progress kerja sama desa."
-      />
-    ),
-  },
-  {
-    key: "laporan-warga",
-    label: "Laporan Warga",
-    icon: Megaphone,
-    component: () => (
-      <ActivityList
-        kind="reports"
-        title="Laporan Warga"
-        description="Tanggapi pengaduan dan aspirasi warga."
-      />
-    ),
+    component: () => <DatabaseCrudPage config={opportunityCrud} />,
   },
   {
     key: "berita",
-    label: "Berita",
+    label: "Berita Desa",
     icon: Newspaper,
-    component: () => (
-      <ActivityList
-        kind="news"
-        title="Berita Desa"
-        description="Kelola informasi dan cerita desa."
-      />
-    ),
+    component: () => <DatabaseCrudPage config={newsCrud} />,
   },
   {
-    key: "agenda",
-    label: "Agenda",
-    icon: CalendarDays,
-    component: () => (
-      <ActivityList
-        kind="events"
-        title="Agenda Desa"
-        description="Kelola acara dan kegiatan desa."
-      />
-    ),
+    key: "staf",
+    label: "Staf Desa",
+    icon: Users,
+    component: () => <DatabaseCrudPage config={villageStaffCrud} />,
   },
-  {
-    key: "galeri",
-    label: "Galeri",
-    icon: Images,
-    component: () => (
-      <ActivityList
-        kind="villages"
-        title="Galeri Desa"
-        description="Kelola dokumentasi foto kegiatan desa."
-      />
-    ),
-  },
-  { key: "staf", label: "Staf Desa", icon: Users, component: ProfileShortcut },
-  { key: "pengaturan", label: "Pengaturan", icon: Settings, component: ProfileShortcut },
   { key: "notifikasi", label: "Notifikasi", icon: Bell, component: NotificationsPage },
 ];

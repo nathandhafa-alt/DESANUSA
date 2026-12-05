@@ -1,17 +1,28 @@
-import { apiFetch, ApiResponse, setAuthToken } from "@/lib/api";
+import { ApiException, apiFetch, ApiResponse, setAuthToken } from "@/lib/api";
 import { mapApiRoleToAppRole } from "@/utils/roles";
-import type { Role } from "@/types";
+import type { Role, User } from "@/types";
+
+type ApiRole = string | { name?: string; slug?: string };
 
 export interface AuthUser {
-  id: number;
+  id: number | string;
   name: string;
   email: string;
-  role?: Role;
+  role?: ApiRole;
   phone?: string | null;
   is_active?: boolean;
   roles?: string[] | Array<{ name?: string; slug?: string }>;
   permissions?: string[];
   assignments?: unknown[];
+  village_id?: number | string | null;
+}
+
+export interface ApiVillage {
+  id: number;
+  code: string;
+  name: string;
+  district_name: string;
+  regency_name: string;
 }
 
 export interface LoginResponseData {
@@ -21,6 +32,16 @@ export interface LoginResponseData {
   roles?: string[] | Array<{ name?: string; slug?: string }>;
   permissions?: string[];
   assignments?: unknown[];
+}
+
+export interface RegisterPayload {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  phone?: string | null;
+  role: "umkm_owner" | "tourist" | "investor_partner";
+  village_id?: number | null;
 }
 
 interface MeResponseData {
@@ -87,10 +108,11 @@ function normalizeAuthUser(
   user: AuthUser,
   topRoles?: string[] | Array<{ name?: string; slug?: string }>,
   topPermissions?: string[],
-  topAssignments?: unknown[]
+  topAssignments?: unknown[],
 ): AuthUser {
   const mergedRoles = user.roles ?? topRoles ?? [];
-  const mappedRole = mapApiRoleToAppRole(user.role, mergedRoles);
+  const rawRole = typeof user.role === "string" ? user.role : (user.role?.name ?? user.role?.slug);
+  const mappedRole = mapApiRoleToAppRole(rawRole, mergedRoles);
 
   return {
     ...user,
@@ -101,36 +123,82 @@ function normalizeAuthUser(
   };
 }
 
+export function mapAuthUser(user: AuthUser): User {
+  const rawRole = typeof user.role === "string" ? user.role : (user.role?.name ?? user.role?.slug);
+  const role = mapApiRoleToAppRole(rawRole, user.roles);
+  if (!role) {
+    throw new ApiException("Peran akun dari server tidak dikenali.", 502);
+  }
+
+  const assignment = user.assignments?.find(
+    (item): item is { village_id?: number | string | null } =>
+      typeof item === "object" && item !== null && "village_id" in item,
+  );
+  const villageId = user.village_id ?? assignment?.village_id;
+
+  return {
+    id: String(user.id),
+    name: user.name,
+    email: user.email,
+    password: "",
+    role,
+    phone: user.phone ?? "",
+    active: user.is_active ?? true,
+    ...(villageId === null || villageId === undefined ? {} : { villageId: String(villageId) }),
+  };
+}
+
 export const authService = {
-  async login(email: string, password: string): Promise<LoginResponseData> {
+  async register(payload: RegisterPayload): Promise<LoginResponseData> {
     const res = await apiFetch<ApiResponse<LoginResponseData> | LoginResponseData>(
-      "/auth/login",
+      "/auth/register",
       {
         method: "POST",
-        body: JSON.stringify({ email, password }),
-      }
+        body: JSON.stringify(payload),
+      },
     );
 
     const data = extractItem<LoginResponseData>(res);
-    if (data?.token) {
-      setAuthToken(data.token);
+    if (!data?.token || !data.user) {
+      throw new ApiException("Respons registrasi dari server tidak lengkap.", 502);
     }
-    if (data?.user) {
-      const normalizedUser = normalizeAuthUser(
-        data.user,
-        data.roles,
-        data.permissions,
-        data.assignments
-      );
-      data.user = normalizedUser;
-      setStoredUser(normalizedUser);
+    const normalizedUser = normalizeAuthUser(
+      data.user,
+      data.roles,
+      data.permissions,
+      data.assignments,
+    );
+    data.user = normalizedUser;
+    setAuthToken(data.token);
+    setStoredUser(normalizedUser);
+    return data;
+  },
+
+  async login(email: string, password: string): Promise<LoginResponseData> {
+    const res = await apiFetch<ApiResponse<LoginResponseData> | LoginResponseData>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+
+    const data = extractItem<LoginResponseData>(res);
+    if (!data?.token || !data.user) {
+      throw new ApiException("Respons login dari server tidak lengkap.", 502);
     }
+    const normalizedUser = normalizeAuthUser(
+      data.user,
+      data.roles,
+      data.permissions,
+      data.assignments,
+    );
+    data.user = normalizedUser;
+    setAuthToken(data.token);
+    setStoredUser(normalizedUser);
     return data;
   },
 
   async me(): Promise<AuthUser> {
     const res = await apiFetch<ApiResponse<MeResponseData | AuthUser> | MeResponseData | AuthUser>(
-      "/auth/me"
+      "/auth/me",
     );
     const extracted = extractItem<MeResponseData & Partial<AuthUser>>(res);
     const rawUser = extracted?.user ?? (extracted as AuthUser);
@@ -138,7 +206,7 @@ export const authService = {
       rawUser,
       extracted?.roles,
       extracted?.permissions,
-      extracted?.assignments
+      extracted?.assignments,
     );
     if (normalizedUser?.id) {
       setStoredUser(normalizedUser);
@@ -157,53 +225,52 @@ export const authService = {
 };
 
 export const desanusaService = {
-  async getPotentials<T = Record<string, unknown>>(
-    params?: Record<string, string | number>
-  ): Promise<T[]> {
+  async getVillages(params?: Record<string, string | number>): Promise<ApiVillage[]> {
     const query = params
       ? "?" +
         new URLSearchParams(
-          Object.entries(params).map(([k, v]) => [k, String(v)])
+          Object.entries(params).map(([key, value]) => [key, String(value)]),
         ).toString()
+      : "";
+    const response = await apiFetch<unknown>(`/villages${query}`);
+    return extractList<ApiVillage>(response);
+  },
+
+  async getPotentials<T = Record<string, unknown>>(
+    params?: Record<string, string | number>,
+  ): Promise<T[]> {
+    const query = params
+      ? "?" + new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString()
       : "";
     const res = await apiFetch<unknown>(`/potentials${query}`);
     return extractList<T>(res);
   },
 
   async getUmkms<T = Record<string, unknown>>(
-    params?: Record<string, string | number>
+    params?: Record<string, string | number>,
   ): Promise<T[]> {
     const query = params
-      ? "?" +
-        new URLSearchParams(
-          Object.entries(params).map(([k, v]) => [k, String(v)])
-        ).toString()
+      ? "?" + new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString()
       : "";
     const res = await apiFetch<unknown>(`/umkms${query}`);
     return extractList<T>(res);
   },
 
   async getTourism<T = Record<string, unknown>>(
-    params?: Record<string, string | number>
+    params?: Record<string, string | number>,
   ): Promise<T[]> {
     const query = params
-      ? "?" +
-        new URLSearchParams(
-          Object.entries(params).map(([k, v]) => [k, String(v)])
-        ).toString()
+      ? "?" + new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString()
       : "";
     const res = await apiFetch<unknown>(`/tourism${query}`);
     return extractList<T>(res);
   },
 
   async getNews<T = Record<string, unknown>>(
-    params?: Record<string, string | number>
+    params?: Record<string, string | number>,
   ): Promise<T[]> {
     const query = params
-      ? "?" +
-        new URLSearchParams(
-          Object.entries(params).map(([k, v]) => [k, String(v)])
-        ).toString()
+      ? "?" + new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString()
       : "";
     const res = await apiFetch<unknown>(`/news${query}`);
     return extractList<T>(res);

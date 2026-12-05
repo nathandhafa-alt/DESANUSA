@@ -1,112 +1,76 @@
 import {
-  LayoutDashboard,
   Bell,
-  Map,
   Building2,
-  MapPinned,
-  Store,
-  Handshake,
-  ChartNoAxesColumnIncreasing,
-  FileBarChart,
   ClipboardCheck,
+  Handshake,
+  LayoutDashboard,
+  MapPinned,
+  Newspaper,
+  Sprout,
+  Store,
 } from "lucide-react";
+import { AdminContentReviewPage } from "@/components/dashboard/AdminContentReviewPage";
+import { AdminOverview } from "@/components/dashboard/AdminOverview";
+import { DatabaseCrudPage } from "@/components/dashboard/DatabaseCrudPage";
 import { NotificationsPage } from "@/components/dashboard/NotificationsPage";
-import { RoleOverview, ActivityList } from "@/components/dashboard/RolePages";
-import { ContentSubmissionsPage } from "@/components/dashboard/ContentSubmissionsPage";
+import {
+  newsCrud,
+  opportunityCrud,
+  potentialCrud,
+  tourismCrud,
+  umkmCrud,
+  villageDirectoryCrud,
+} from "@/dashboard/adminCrud";
 import type { MenuItem } from "../types";
 
 export const menu: MenuItem[] = [
-  { key: "ringkasan", label: "Ringkasan Provinsi", icon: LayoutDashboard, component: RoleOverview },
   {
-    key: "kabupaten",
-    label: "Kabupaten / Kota",
-    icon: Building2,
-    component: () => (
-      <ActivityList
-        kind="villages"
-        title="Kabupaten / Kota"
-        description="Direktori kabupaten dan kota di Jawa Tengah."
-      />
-    ),
+    key: "ringkasan",
+    label: "Ringkasan Provinsi",
+    icon: LayoutDashboard,
+    component: AdminOverview,
   },
-  { key: "peta", label: "Peta Wilayah", icon: Map, component: RoleOverview },
   {
     key: "desa",
-    label: "Distribusi Desa",
-    icon: MapPinned,
-    component: () => (
-      <ActivityList
-        kind="villages"
-        title="Distribusi Desa"
-        description="Sebaran desa dan potensi lintas kabupaten."
-      />
-    ),
-  },
-  {
-    key: "wisata",
-    label: "Statistik Wisata",
-    icon: ChartNoAxesColumnIncreasing,
-    component: () => (
-      <ActivityList
-        kind="tourism"
-        title="Statistik Wisata"
-        description="Pemantauan destinasi wisata provinsi."
-      />
-    ),
-  },
-  {
-    key: "umkm",
-    label: "Statistik UMKM",
-    icon: Store,
-    component: () => (
-      <ActivityList
-        kind="umkm"
-        title="Statistik UMKM"
-        description="Direktori dan perkembangan UMKM provinsi."
-      />
-    ),
+    label: "Direktori Desa",
+    icon: Building2,
+    component: () => <DatabaseCrudPage config={villageDirectoryCrud} />,
   },
   {
     key: "persetujuan-konten",
-    label: "Persetujuan Destinasi & UMKM",
+    label: "Persetujuan Konten",
     icon: ClipboardCheck,
-    component: ContentSubmissionsPage,
+    component: AdminContentReviewPage,
+  },
+  {
+    key: "potensi",
+    label: "Potensi Desa",
+    icon: Sprout,
+    component: () => <DatabaseCrudPage config={potentialCrud} />,
+  },
+  {
+    key: "wisata",
+    label: "Destinasi Wisata",
+    icon: MapPinned,
+    component: () => <DatabaseCrudPage config={tourismCrud} />,
+  },
+  {
+    key: "umkm",
+    label: "UMKM",
+    icon: Store,
+    component: () => <DatabaseCrudPage config={umkmCrud} />,
   },
   {
     key: "investasi",
-    label: "Investasi & Kemitraan",
+    label: "Peluang Investasi",
     icon: Handshake,
-    component: () => (
-      <ActivityList
-        kind="opportunities"
-        title="Investasi Provinsi"
-        description="Peluang dan kemitraan lintas wilayah."
-      />
-    ),
+    component: () => <DatabaseCrudPage config={opportunityCrud} />,
   },
   {
-    key: "pembangunan",
-    label: "Pemantauan Pembangunan",
-    icon: ChartNoAxesColumnIncreasing,
-    component: () => (
-      <ActivityList
-        kind="projects"
-        title="Pembangunan Provinsi"
-        description="Progress program dan proyek pembangunan desa."
-      />
-    ),
-  },
-  {
-    key: "laporan",
-    label: "Laporan",
-    icon: FileBarChart,
-    component: () => (
-      <ActivityList
-        kind="reports"
-        title="Laporan Provinsi"
-        description="Rekap laporan lintas kabupaten."
-      />
-    ),
+    key: "berita",
+    label: "Berita Desa",
+    icon: Newspaper,
+    component: () => <DatabaseCrudPage config={newsCrud} />,
   },
   { key: "notifikasi", label: "Notifikasi", icon: Bell, component: NotificationsPage },
 ];

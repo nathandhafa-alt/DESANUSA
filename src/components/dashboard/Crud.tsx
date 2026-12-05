@@ -328,7 +328,7 @@ export function CrudDetail<K extends CollectionKey>({ config, id }: { config: Cr
           </div>
         )}
         <Panel className={imageField ? "lg:col-span-2" : "lg:col-span-3"}>
-          <DetailList items={fields.filter((f) => f.type !== "image").map((f) => ({ label: f.label, value: display(f, rec[f.name]) }))} />
+          <DetailList items={fields.filter((f) => f.type !== "image" && f.type !== "password").map((f) => ({ label: f.label, value: display(f, rec[f.name]) }))} />
         </Panel>
       </div>
       {config.detailExtra && <div className="mt-6">{config.detailExtra(item, ctx)}</div>}

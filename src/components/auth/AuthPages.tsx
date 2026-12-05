@@ -1,16 +1,19 @@
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, KeyRound, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { FormInput, FormSelect } from "@/components/forms/Fields";
 import { Logo } from "@/components/navigation/Logo";
 import { Button } from "@/components/ui/button";
-import { useDb } from "@/services/store";
 import { auth } from "@/hooks/use-auth";
-import { authService } from "@/services/desanusaService";
+import {
+  authService,
+  desanusaService,
+  mapAuthUser,
+  type ApiVillage,
+} from "@/services/desanusaService";
 import { ApiException } from "@/lib/api";
 import { PUBLIC_ROLES } from "@/utils/roles";
-import type { Role } from "@/types";
 
 type PublicRole = "umkm" | "mitra";
 
@@ -75,9 +78,8 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       const result = await authService.login(email, password);
-      auth.loginWithUser(result.user);
+      auth.loginWithUser(mapAuthUser(result.user));
       toast.success(`Berhasil masuk sebagai ${result.user.name}`);
-      setSubmitting(false);
       await navigate({ to: "/dashboard" });
     } catch (err) {
       if (err instanceof ApiException) {
@@ -85,6 +87,7 @@ export function LoginPage() {
       } else {
         toast.error("Tidak dapat terhubung ke server API.");
       }
+    } finally {
       setSubmitting(false);
     }
   }
@@ -125,37 +128,72 @@ export function LoginPage() {
   );
 }
 
-export function RegisterPage({
-  initialRole = "umkm",
-}: {
-  initialRole?: PublicRole;
-}) {
+export function RegisterPage({ initialRole = "umkm" }: { initialRole?: PublicRole }) {
   const navigate = useNavigate();
-  const s = useDb();
   const publicRoles = PUBLIC_ROLES as unknown as PublicRoleOption[];
+  const [villages, setVillages] = useState<ApiVillage[]>([]);
+  const [loadingVillages, setLoadingVillages] = useState(true);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [role, setRole] = useState<PublicRole>(toPublicRole(initialRole));
-  const [villageId, setVillageId] = useState(s.villages[0]?.id ?? "");
+  const [villageId, setVillageId] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    desanusaService
+      .getVillages({ per_page: 100 })
+      .then((items) => {
+        if (active) setVillages(items);
+      })
+      .catch(() => {
+        if (active) toast.error("Daftar desa tidak dapat dimuat dari server.");
+      })
+      .finally(() => {
+        if (active) setLoadingVillages(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <AuthShell title="Buat akun DESANUSA" subtitle="Pilih peran yang sesuai untuk Anda.">
       <form
         className="grid gap-4"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          auth.register({
-            name,
-            email,
-            password,
-            phone,
-            role: role as Role,
-            villageId: role === "umkm" ? villageId : undefined,
-          });
-          toast.success("Akun demo berhasil dibuat");
-          void navigate({ to: "/dashboard" });
+          setSubmitting(true);
+          try {
+            const user = await auth.register({
+              name,
+              email,
+              password,
+              phone,
+              role,
+              villageId: role === "umkm" ? villageId : undefined,
+            });
+            toast.success(`Akun ${user.name} berhasil terdaftar.`);
+            void navigate({ to: "/dashboard" }).catch((error: unknown) => {
+              console.error("Pendaftaran berhasil, tetapi dashboard tidak dapat dibuka.", error);
+              toast.error("Akun berhasil dibuat. Silakan masuk untuk melanjutkan.");
+            });
+          } catch (error) {
+            console.error("Pendaftaran akun gagal.", error);
+            toast.error(
+              error instanceof ApiException
+                ? error.message
+                : error instanceof TypeError
+                  ? "API tidak dapat dijangkau dari browser. Periksa alamat API dan CORS."
+                  : error instanceof Error
+                    ? `Pendaftaran gagal: ${error.message}`
+                    : "Pendaftaran gagal karena terjadi kesalahan yang tidak diketahui.",
+            );
+          } finally {
+            setSubmitting(false);
+          }
         }}
       >
         <FormInput
@@ -183,6 +221,8 @@ export function RegisterPage({
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
+          minLength={8}
+          help="Minimal 8 karakter."
         />
         <FormSelect
           label="Jenis akun"
@@ -195,11 +235,22 @@ export function RegisterPage({
             label="Desa"
             value={villageId}
             onChange={(e) => setVillageId(e.target.value)}
-            options={s.villages.map((v) => ({ value: v.id, label: v.name }))}
+            options={villages.map((village) => ({
+              value: String(village.id),
+              label: `${village.name} - ${village.district_name}, ${village.regency_name}`,
+            }))}
+            placeholder={loadingVillages ? "Memuat desa..." : "Pilih desa"}
+            disabled={loadingVillages || villages.length === 0}
+            required
           />
         )}
-        <Button type="submit" className="mt-2 w-full" size="lg">
-          <UserPlus /> Daftar
+        <Button
+          type="submit"
+          className="mt-2 w-full"
+          size="lg"
+          disabled={submitting || loadingVillages || (role === "umkm" && villages.length === 0)}
+        >
+          <UserPlus /> {submitting ? "Mendaftarkan..." : "Daftar"}
         </Button>
       </form>
     </AuthShell>

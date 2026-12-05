@@ -1,14 +1,17 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, Building2, FileText, Handshake, LayoutDashboard, Map, Store, TrendingUp, Users } from "lucide-react";
+import { Bell, Building2, FileText, Handshake, LayoutDashboard, Map, RefreshCw, Store, TrendingUp, Users } from "lucide-react";
 import { BarChartCard, PieChartCard, countBy } from "@/components/dashboard/Charts";
 import { PageHeader, Panel } from "@/components/dashboard/PageHeader";
 import { DataTable } from "@/components/common/DataTable";
+import { EmptyState } from "@/components/common/States";
 import { Button } from "@/components/ui/button";
 import { FormInput, FormSelect, FormTextarea } from "@/components/forms/Fields";
 import { useAuth } from "@/hooks/use-auth";
-import { db, useDb } from "@/services/store";
+import { useDb } from "@/services/store";
+import { authService, mapAuthUser } from "@/services/desanusaService";
 import { submitReport } from "@/services/workflows";
+import { ROLE_LABEL } from "@/utils/roles";
 import { toast } from "sonner";
 
 export function RoleOverview() {
@@ -43,6 +46,60 @@ export function ReportForm() {
 }
 
 export function ProfileShortcut() {
-  const s=useDb(); const {user}=useAuth();
-  return <><PageHeader title="Profil akun" description="Data akun demo yang sedang digunakan."/><Panel><dl className="grid gap-5 sm:grid-cols-2"><div><dt className="text-xs text-muted-foreground">Nama</dt><dd className="mt-1 font-semibold">{user?.name}</dd></div><div><dt className="text-xs text-muted-foreground">Email</dt><dd className="mt-1 font-semibold">{user?.email}</dd></div><div><dt className="text-xs text-muted-foreground">Telepon</dt><dd className="mt-1 font-semibold">{user?.phone}</dd></div><div><dt className="text-xs text-muted-foreground">Organisasi</dt><dd className="mt-1 font-semibold">{user?.org||"-"}</dd></div></dl></Panel></>;
+  const { user, loginWithUser } = useAuth();
+  const [profile, setProfile] = useState<ReturnType<typeof mapAuthUser> | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  const loadProfile = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const currentUser = mapAuthUser(await authService.me());
+      loginWithUser(currentUser);
+      setProfile(currentUser);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Profil tidak dapat dimuat dari API.");
+    } finally {
+      setLoading(false);
+    }
+  }, [loginWithUser]);
+
+  useEffect(() => {
+    void loadProfile();
+  }, [loadProfile]);
+
+  return (
+    <>
+      <PageHeader
+        title="Profil akun"
+        description="Data profil dimuat langsung dari database melalui API."
+        actions={
+          <Button variant="outline" onClick={() => void loadProfile()} disabled={loading}>
+            <RefreshCw className={loading ? "animate-spin" : ""} /> Muat ulang
+          </Button>
+        }
+      />
+      {error ? (
+        <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+          Gagal memuat profil dari API: {error}
+        </p>
+      ) : loading ? (
+        <EmptyState title="Memuat profil…" description="Mengambil data akun terbaru dari server." />
+      ) : profile ? (
+        <Panel title="Data akun" description="Terhubung ke API DESANUSA.">
+          <dl className="grid gap-5 sm:grid-cols-2">
+            <div><dt className="text-xs text-muted-foreground">ID akun</dt><dd className="mt-1 font-semibold">{profile.id}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Nama</dt><dd className="mt-1 font-semibold">{profile.name}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Email</dt><dd className="mt-1 font-semibold">{profile.email}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Telepon</dt><dd className="mt-1 font-semibold">{profile.phone || "—"}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">Peran</dt><dd className="mt-1 font-semibold">{ROLE_LABEL[profile.role]}</dd></div>
+            <div><dt className="text-xs text-muted-foreground">ID desa</dt><dd className="mt-1 font-semibold">{profile.villageId ?? "—"}</dd></div>
+          </dl>
+        </Panel>
+      ) : !user ? (
+        <EmptyState title="Sesi tidak ditemukan" description="Silakan masuk kembali untuk memuat profil dari API." />
+      ) : null}
+    </>
+  );
 }
