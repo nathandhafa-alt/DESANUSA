@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch, ApiException } from "@/lib/api";
 import { tanggal } from "@/utils/format";
+import { notifyVillageDataChanged } from "@/services/villageData";
 
 type SubmissionType =
   "profil_desa" | "potensi" | "destinasi" | "umkm" | "peluang" | "berita" | "pengumuman" | "agenda";
@@ -42,6 +43,7 @@ const typeLabels: Record<SubmissionType, string> = {
 
 const detailFields: { key: string; label: string }[] = [
   { key: "history", label: "Sejarah" },
+  { key: "village_name", label: "Usulan nama desa" },
   { key: "vision", label: "Visi" },
   { key: "mission", label: "Misi" },
   { key: "description", label: "Deskripsi" },
@@ -54,6 +56,8 @@ const detailFields: { key: string; label: string }[] = [
   { key: "address", label: "Alamat" },
   { key: "population_count", label: "Jumlah penduduk" },
   { key: "area_hectares", label: "Luas wilayah (hektare)" },
+  { key: "latitude", label: "Latitude" },
+  { key: "longitude", label: "Longitude" },
 ];
 
 export function AdminContentReviewPage() {
@@ -101,6 +105,9 @@ export function AdminContentReviewPage() {
           ? "Konten disetujui dan dipublikasikan."
           : "Konten ditolak dan catatan dikirim.",
       );
+      if (selected.type === "profil_desa" && decision === "approve") {
+        notifyVillageDataChanged();
+      }
       setSelected(null);
       setNotes("");
       await load();

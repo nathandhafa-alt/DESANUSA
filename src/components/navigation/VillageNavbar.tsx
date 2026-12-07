@@ -5,6 +5,7 @@ import { NotificationDropdown, ProfileDropdown } from "./Dropdowns";
 import { useAuth } from "@/hooks/use-auth";
 import { useScrolled } from "@/hooks/use-data";
 import { cn } from "@/lib/utils";
+import { formatRegencyName } from "@/utils/format";
 import type { Village } from "@/types";
 
 export const VILLAGE_LINKS = [
@@ -32,7 +33,7 @@ export function VillageNavbar({ village }: { village: Village }) {
           <span className="display flex size-10 items-center justify-center rounded-full border border-gold text-lg text-gold">{short[0]}</span>
           <span className="leading-tight">
             <span className="display block text-xl">{short}</span>
-            <span className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Kab. {village.regency}</span>
+            <span className="block text-[10px] uppercase tracking-[0.2em] text-muted-foreground">{formatRegencyName(village.regency)}</span>
           </span>
         </Link>
         <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Navigasi desa">

@@ -5,7 +5,7 @@ import { FormInput, FormTextarea } from "@/components/forms/Fields";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { db, useDb } from "@/services/store";
-import { initials } from "@/utils/format";
+import { formatRegencyName, initials } from "@/utils/format";
 import { ROLE_LABEL } from "@/utils/roles";
 
 interface Values {
@@ -34,9 +34,9 @@ export function ProfilePage({ title = "Profil Saya", orgLabel = "Organisasi / In
           <span className="mx-auto flex size-20 items-center justify-center rounded-full bg-gold text-2xl font-bold text-gold-foreground">{initials(user.name)}</span>
           <p className="mt-4 text-lg font-semibold">{user.name}</p>
           <p className="text-sm text-muted-foreground">{ROLE_LABEL[user.role]}</p>
-          {village && <p className="mt-2 text-sm text-muted-foreground">{village.name}, Kab. {village.regency}</p>}
+          {village && <p className="mt-2 text-sm text-muted-foreground">{village.name}, {formatRegencyName(village.regency)}</p>}
           {user.district && <p className="mt-2 text-sm text-muted-foreground">Kec. {user.district}</p>}
-          {!user.district && user.regency && <p className="mt-2 text-sm text-muted-foreground">Kab. {user.regency}</p>}
+          {!user.district && user.regency && <p className="mt-2 text-sm text-muted-foreground">{formatRegencyName(user.regency)}</p>}
         </Panel>
         <Panel title="Data akun" className="lg:col-span-2">
           <form

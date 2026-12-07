@@ -18,11 +18,29 @@ export interface AuthUser {
 }
 
 export interface ApiVillage {
-  id: number;
+  id: number | string;
   code: string;
   name: string;
-  district_name: string;
-  regency_name: string;
+  district_id?: number | string;
+  regency_id?: number | string;
+  province_id?: number | string;
+  district_name?: string | null;
+  regency_name?: string | null;
+  province_name?: string | null;
+  address?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+  population?: number | string | null;
+  area?: number | string | null;
+  phone?: string | null;
+  email?: string | null;
+  history?: string | null;
+  vision?: string | null;
+  mission?: string | string[] | null;
+  description?: string | null;
+  tagline?: string | null;
+  image?: string | null;
+  is_active?: boolean | number;
 }
 
 export interface LoginResponseData {
@@ -102,6 +120,18 @@ function extractList<T>(raw: unknown): T[] {
     }
   }
   return [];
+}
+
+function getLastPage(raw: unknown): number | undefined {
+  if (!raw || typeof raw !== "object") return undefined;
+  const outer = raw as { meta?: { last_page?: unknown }; data?: unknown };
+  const inner =
+    outer.data && typeof outer.data === "object" && !Array.isArray(outer.data)
+      ? (outer.data as { meta?: { last_page?: unknown } })
+      : undefined;
+  const value = outer.meta?.last_page ?? inner?.meta?.last_page;
+  const lastPage = Number(value);
+  return Number.isInteger(lastPage) && lastPage > 0 ? lastPage : undefined;
 }
 
 function normalizeAuthUser(
@@ -226,14 +256,25 @@ export const authService = {
 
 export const desanusaService = {
   async getVillages(params?: Record<string, string | number>): Promise<ApiVillage[]> {
-    const query = params
-      ? "?" +
-        new URLSearchParams(
-          Object.entries(params).map(([key, value]) => [key, String(value)]),
-        ).toString()
-      : "";
-    const response = await apiFetch<unknown>(`/villages${query}`);
-    return extractList<ApiVillage>(response);
+    const queryParams = new URLSearchParams(
+      Object.entries({ per_page: 100, ...params }).map(([key, value]) => [
+        key,
+        String(value),
+      ]),
+    );
+    const villages: ApiVillage[] = [];
+    let page = Number(params?.page ?? 1);
+    let lastPage = page;
+
+    do {
+      queryParams.set("page", String(page));
+      const response = await apiFetch<unknown>(`/villages?${queryParams.toString()}`);
+      villages.push(...extractList<ApiVillage>(response));
+      lastPage = getLastPage(response) ?? page;
+      page += 1;
+    } while (page <= lastPage);
+
+    return villages;
   },
 
   async getPotentials<T = Record<string, unknown>>(

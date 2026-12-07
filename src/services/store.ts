@@ -1,20 +1,19 @@
 /**
- * Client-side data store for the frontend-only phase.
+ * Client-side cache for API-backed data and transient UI state.
  *
- * Everything the UI reads or writes goes through this module. It keeps the demo data in memory,
- * mirrors it to localStorage, and notifies React through useSyncExternalStore.
- * When the Laravel REST API exists, replace the bodies of `db.*` with HTTP calls
- * (see src/services/api.ts for the resource-shaped facade the pages can migrate to).
+ * Keeps API-backed data and transient UI state in memory, mirrors it to localStorage,
+ * and notifies React through useSyncExternalStore. Runtime data starts empty; demo
+ * fixtures remain available through an explicit reset for local workflows and tests.
  */
 import { useSyncExternalStore } from "react";
-import { seed } from "@/data/mock/seed";
+import { emptyDb } from "@/data/emptyDb";
 import type { CollectionKey, Db, Item, User } from "@/types";
 import { nowIso, uid } from "@/utils/format";
 import { ROLE_LABEL } from "@/utils/roles";
 
-const STORAGE_KEY = "desanusa-db-v1";
+const STORAGE_KEY = "desanusa-db-v2";
 
-let state: Db = seed;
+let state: Db = emptyDb;
 let loaded = false;
 const listeners = new Set<() => void>();
 
@@ -23,9 +22,9 @@ function load() {
   loaded = true;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) state = { ...seed, ...(JSON.parse(raw) as Partial<Db>) };
+    if (raw) state = { ...emptyDb, ...(JSON.parse(raw) as Partial<Db>) };
   } catch {
-    state = seed;
+    state = emptyDb;
   }
 }
 
@@ -51,7 +50,7 @@ function getSnapshot(): Db {
   return state;
 }
 
-const getServerSnapshot = (): Db => seed;
+const getServerSnapshot = (): Db => emptyDb;
 
 const AUDIT_LABEL: Partial<Record<CollectionKey, string>> = {
   users: "Pengguna",
@@ -164,7 +163,7 @@ export const db = {
   },
 
   reset() {
-    commit({ ...seed });
+    commit({ ...emptyDb });
   },
 };
 

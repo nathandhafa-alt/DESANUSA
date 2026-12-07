@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
 import { Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { DataTable, type Column } from "@/components/common/DataTable";
@@ -8,6 +8,7 @@ import { FormInput, FormSelect, FormTextarea, type Option } from "@/components/f
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { PageHeader } from "./PageHeader";
+import { parseGoogleMapsCoordinates } from "@/services/villageData";
 import type { User } from "@/types";
 
 export type DatabaseCrudRow = Record<string, unknown> & { id: string };
@@ -21,8 +22,11 @@ export interface DatabaseCrudField {
   placeholder?: string;
   help?: string;
   min?: number;
+  max?: number;
+  step?: number | "any";
   options?: (string | Option)[];
-  loadOptions?: (user: User) => Promise<Option[]>;
+  loadOptions?: (user: User, values: DatabaseCrudValues) => Promise<Option[]>;
+  dependsOn?: string[];
 }
 
 export interface DatabaseCrudConfig {
@@ -94,6 +98,14 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
   }, [reload]);
 
   const fields = user && form ? config.fields(user, form.row) : [];
+  const optionValuesKey = JSON.stringify(
+    Object.fromEntries(
+      Array.from(new Set(fields.flatMap((field) => field.dependsOn ?? []))).map((dependency) => [
+        dependency,
+        values[dependency] ?? "",
+      ]),
+    ),
+  );
   useEffect(() => {
     if (!form || !user) {
       setOptions({});
@@ -101,12 +113,26 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
     }
 
     let active = true;
+    const optionValues = JSON.parse(optionValuesKey) as DatabaseCrudValues;
     const optionFields = config.fields(user, form.row).filter((field) => field.loadOptions);
     Promise.all(
-      optionFields.map(async (field) => [field.name, await field.loadOptions!(user)] as const),
+      optionFields.map(async (field) => [
+        field.name,
+        await field.loadOptions!(user, optionValues),
+      ] as const),
     )
       .then((loaded) => {
-        if (active) setOptions(Object.fromEntries(loaded));
+        if (!active) return;
+        setOptions(Object.fromEntries(loaded));
+
+        const provinces = loaded.find(([name]) => name === "province_id")?.[1] ?? [];
+        if (provinces.length === 1 && !String(optionValues.province_id ?? "").trim()) {
+          setValues((current) =>
+            String(current.province_id ?? "").trim()
+              ? current
+              : { ...current, province_id: provinces[0].value },
+          );
+        }
       })
       .catch((error: unknown) => {
         if (active) toast.error(messageFrom(error));
@@ -115,7 +141,7 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
     return () => {
       active = false;
     };
-  }, [config, form, user]);
+  }, [config, form, user, optionValuesKey]);
 
   if (!user) return null;
 
@@ -167,8 +193,29 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
 
   const renderField = (field: DatabaseCrudField) => {
     const value = values[field.name] ?? (field.type === "switch" ? false : "");
-    const setValue = (next: string | boolean) =>
-      setValues((current) => ({ ...current, [field.name]: next }));
+    const setValue = (next: string | boolean) => {
+      if (field.name === "province_id") {
+        setOptions((current) => ({ ...current, regency_id: [], district_id: [] }));
+      } else if (field.name === "regency_id") {
+        setOptions((current) => ({ ...current, district_id: [] }));
+      }
+      setValues((current) => {
+        const updates: DatabaseCrudValues = { [field.name]: next };
+        if (field.name === "province_id") {
+          updates.regency_id = "";
+          updates.district_id = "";
+        } else if (field.name === "regency_id") {
+          updates.district_id = "";
+        } else if (field.name === "maps_url" && typeof next === "string") {
+          const coordinates = parseGoogleMapsCoordinates(next);
+          if (coordinates) {
+            updates.latitude = String(coordinates.latitude);
+            updates.longitude = String(coordinates.longitude);
+          }
+        }
+        return { ...current, ...updates };
+      });
+    };
     const optionsForField = options[field.name] ?? field.options ?? [];
     if (field.type === "select") {
       return (
@@ -176,6 +223,9 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
           key={field.name}
           label={field.label}
           required={field.required}
+          disabled={Boolean(
+            field.dependsOn?.some((dependency) => !String(values[dependency] ?? "").trim()),
+          )}
           options={optionsForField}
           placeholder={field.placeholder ?? "Pilih…"}
           help={field.help}
@@ -215,17 +265,44 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
       );
     }
     return (
-      <FormInput
-        key={field.name}
-        label={field.label}
-        type={field.type ?? "text"}
-        required={field.required}
-        min={field.type === "number" ? field.min : undefined}
-        placeholder={field.placeholder}
-        help={field.help}
-        value={String(value)}
-        onChange={(event) => setValue(event.target.value)}
-      />
+      <Fragment key={field.name}>
+        <FormInput
+          label={field.label}
+          type={field.type ?? "text"}
+          required={field.required}
+          min={field.type === "number" ? field.min : undefined}
+          max={field.type === "number" ? field.max : undefined}
+          step={field.type === "number" ? field.step : undefined}
+          placeholder={field.placeholder}
+          help={field.help}
+          value={String(value)}
+          onChange={(event) => setValue(event.target.value)}
+        />
+        {field.name === "maps_url" &&
+          String(value).trim() &&
+          !parseGoogleMapsCoordinates(String(value)) && (
+            <p className="text-xs text-muted-foreground sm:col-span-2">
+              Koordinat tidak terbaca dari tautan ini. Isi latitude dan longitude secara manual.
+            </p>
+          )}
+        {field.name === "longitude" && (
+          <p className="text-xs text-muted-foreground sm:col-span-2">
+            <a
+              href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                String(values.latitude ?? "").trim() && String(values.longitude ?? "").trim()
+                  ? `${String(values.latitude).trim()},${String(values.longitude).trim()}`
+                  : String(values.address ?? "").trim() || "desa",
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-medium text-primary underline underline-offset-2"
+            >
+              Buka Google Maps untuk memeriksa lokasi
+            </a>
+            {" · "}Pastikan titik, alamat, dan koordinat sesuai sebelum menyimpan.
+          </p>
+        )}
+      </Fragment>
     );
   };
 

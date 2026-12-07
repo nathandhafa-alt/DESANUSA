@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MainLayout } from "@/layouts/MainLayout";
 import { useDb } from "@/services/store";
+import { formatRegencyName } from "@/utils/format";
 
 function PageShell({ title, eyebrow, children }: { title: string; eyebrow?: string; children: ReactNode }) {
   return (
@@ -66,7 +67,7 @@ export function RegionalExplorer() {
       <div className="grid gap-6 lg:grid-cols-[1.25fr_.75fr]">
         <MapComponent points={villages.map((v) => ({ id: v.id, name: v.name, lat: v.lat, lng: v.lng, slug: v.slug }))} className="min-h-[440px]" />
         <div className="grid content-start gap-3">
-          {villages.map((v) => <Link key={v.id} to="/desa/$slug" params={{ slug: v.slug }} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 transition hover:-translate-y-0.5 hover:shadow-soft"><Photo src={v.image} alt={v.name} className="size-16 rounded-xl" /><div><p className="font-semibold">{v.name}</p><p className="text-xs text-muted-foreground">Kec. {v.district} · Kab. {v.regency}</p></div></Link>)}
+          {villages.map((v) => <Link key={v.id} to="/desa/$slug" params={{ slug: v.slug }} className="flex items-center gap-4 rounded-2xl border border-border bg-card p-4 transition hover:-translate-y-0.5 hover:shadow-soft"><Photo src={v.image} alt={v.name} className="size-16 rounded-xl" /><div><p className="font-semibold">{v.name}</p><p className="text-xs text-muted-foreground">Kec. {v.district} · {formatRegencyName(v.regency)}</p></div></Link>)}
         </div>
       </div>
     </PageShell>
@@ -99,7 +100,7 @@ export function TourismDetail({ id }: { id: string }) {
   const s = useDb(); const item = s.tourism.find((x) => x.id === id); const village = item && s.villages.find((v) => v.id === item.villageId);
   if (!item) return <PageShell title="Wisata tidak ditemukan" eyebrow="Destinasi"><EmptyState title="Data tidak tersedia" /></PageShell>;
   return <PageShell title={item.name} eyebrow={`${item.category} · ${village?.name}`}>
-    <div className="grid gap-8 lg:grid-cols-[1.4fr_.6fr]"><Photo src={item.image} alt={item.name} className="aspect-[16/10] rounded-3xl" /><aside className="space-y-4 rounded-3xl border border-border bg-card p-6"><p><MapPin className="mr-2 inline size-4" />{village?.name}, Kab. {village?.regency}</p><p>Jam: {item.hours}</p><p>Tiket: {item.ticket}</p><Button asChild><Link to="/desa/$slug" params={{ slug: village?.slug ?? "kemuning" }}>Kunjungi portal desa</Link></Button></aside></div>
+    <div className="grid gap-8 lg:grid-cols-[1.4fr_.6fr]"><Photo src={item.image} alt={item.name} className="aspect-[16/10] rounded-3xl" /><aside className="space-y-4 rounded-3xl border border-border bg-card p-6"><p><MapPin className="mr-2 inline size-4" />{village?.name}{village ? `, ${formatRegencyName(village.regency)}` : ""}</p><p>Jam: {item.hours}</p><p>Tiket: {item.ticket}</p>{village ? <Button asChild><Link to="/desa/$slug" params={{ slug: village.slug }}>Kunjungi portal desa</Link></Button> : <Button disabled>Portal desa belum tersedia</Button>}</aside></div>
   </PageShell>;
 }
 

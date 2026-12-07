@@ -4,6 +4,7 @@ import {
   potentialCrud,
   userCrud,
   villageMasterCrud,
+  villageProfileCrud,
   villageStaffCrud,
 } from "@/dashboard/adminCrud";
 
@@ -25,12 +26,32 @@ describe("database-backed admin permissions", () => {
     expect(userCrud.canCreate?.(user("desa"))).toBe(false);
     expect(villageMasterCrud.canCreate?.(user("super"))).toBe(true);
     expect(villageMasterCrud.canCreate?.(user("provinsi"))).toBe(false);
+    expect(villageProfileCrud.canEdit?.(user("desa"))).toBe(true);
+    expect(villageProfileCrud.canEdit?.(user("super"))).toBe(false);
   });
 
-  it("allows village admins to manage scoped content but not create staff accounts", () => {
+  it("requires complete, valid map coordinates for both village forms", () => {
+    const values = {
+      province_id: "1",
+      regency_id: "2",
+      district_id: "3",
+      address: "Alamat desa",
+      latitude: "-7.25",
+      longitude: "110.3",
+    };
+    expect(villageMasterCrud.validate?.(values)).toBeUndefined();
+    expect(villageProfileCrud.validate?.(values)).toBeUndefined();
+    expect(villageMasterCrud.validate?.({ ...values, longitude: "" })).toContain("wajib diisi");
+    expect(villageProfileCrud.validate?.({ ...values, address: "" })).toContain("Alamat");
+    expect(villageProfileCrud.validate?.({ ...values, latitude: "-91" })).toContain("Latitude");
+  });
+
+  it("allows village admins to create staff accounts only through the staff workflow", () => {
     expect(potentialCrud.canCreate?.(user("desa"))).toBe(true);
     expect(potentialCrud.canCreate?.(user("kecamatan"))).toBe(false);
-    expect(villageStaffCrud.canCreate?.(user("desa"))).toBe(false);
+    expect(villageStaffCrud.canCreate?.(user("desa"))).toBe(true);
+    expect(villageStaffCrud.canCreate?.(user("super"))).toBe(true);
+    expect(villageStaffCrud.canCreate?.(user("provinsi"))).toBe(false);
     expect(villageStaffCrud.canEdit?.(user("desa"))).toBe(true);
   });
 

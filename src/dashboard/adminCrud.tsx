@@ -7,6 +7,7 @@ import type {
   DatabaseCrudValues,
 } from "@/components/dashboard/DatabaseCrudPage";
 import type { Option } from "@/components/forms/Fields";
+import { notifyVillageDataChanged } from "@/services/villageData";
 
 type ApiRecord = Record<string, unknown> & { id: string | number };
 
@@ -115,13 +116,28 @@ function villageOptions(user: User): Promise<Option[]> {
   );
 }
 
-function districtOptions(): Promise<Option[]> {
-  return list("/districts").then((rows) =>
-    rows.map((row) => ({
-      value: row.id,
-      label: String(row.name ?? row.id),
-    })),
+function regionOptions(path: string): Promise<Option[]> {
+  return list(path).then((rows) =>
+    rows.map((row) => ({ value: row.id, label: String(row.name ?? row.id) })),
   );
+}
+
+function provinceOptions(): Promise<Option[]> {
+  return regionOptions("/provinces");
+}
+
+function regencyOptions(_user: User, values: DatabaseCrudValues): Promise<Option[]> {
+  const provinceId = stringValue(values, "province_id");
+  return provinceId
+    ? regionOptions(`/regencies?province_id=${encodeURIComponent(provinceId)}`)
+    : Promise.resolve([]);
+}
+
+function districtOptions(_user: User, values: DatabaseCrudValues): Promise<Option[]> {
+  const regencyId = stringValue(values, "regency_id");
+  return regencyId
+    ? regionOptions(`/districts?regency_id=${encodeURIComponent(regencyId)}`)
+    : Promise.resolve([]);
 }
 
 function catalogOptions(path: string): Promise<Option[]> {
@@ -158,6 +174,26 @@ const villageField: DatabaseCrudField = {
 function rowValue(row: DatabaseCrudRow, key: string): string {
   const value = row[key];
   return value === null || value === undefined ? "—" : String(value);
+}
+
+function validateVillageLocation(values: DatabaseCrudValues): string | undefined {
+  if (!values.province_id || !values.regency_id || !values.district_id) {
+    return "Pilih provinsi, kabupaten/kota, dan kecamatan desa.";
+  }
+  if (!String(values.address ?? "").trim()) return "Alamat kantor desa wajib diisi.";
+  const latitude = String(values.latitude ?? "").trim();
+  const longitude = String(values.longitude ?? "").trim();
+  if (!latitude || !longitude) return "Alamat dan koordinat latitude serta longitude wajib diisi.";
+
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+    return "Latitude harus berupa angka antara -90 dan 90.";
+  }
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+    return "Longitude harus berupa angka antara -180 dan 180.";
+  }
+  return undefined;
 }
 
 function statusField(name = "status", label = "Status"): DatabaseCrudField {
@@ -212,17 +248,35 @@ export const villageMasterCrud: DatabaseCrudConfig = {
   fields: (_user, row) => [
     { name: "name", label: "Nama desa", required: true },
     ...(!row
-      ? [
-          { name: "code", label: "Kode desa", required: true } satisfies DatabaseCrudField,
-          {
-            name: "district_id",
-            label: "Kecamatan",
-            type: "select" as const,
-            required: true,
-            loadOptions: districtOptions,
-          },
-        ]
+      ? [{ name: "code", label: "Kode desa", required: true } satisfies DatabaseCrudField]
       : []),
+    {
+      name: "province_id",
+      label: "Provinsi",
+      type: "select",
+      required: true,
+      loadOptions: provinceOptions,
+    },
+    {
+      name: "regency_id",
+      label: "Kabupaten/Kota",
+      type: "select",
+      required: true,
+      dependsOn: ["province_id"],
+      placeholder: "Pilih kabupaten/kota di Jawa Tengah",
+      help: "Daftar kabupaten/kota dimuat dari data wilayah Jawa Tengah.",
+      loadOptions: regencyOptions,
+    },
+    {
+      name: "district_id",
+      label: "Kecamatan",
+      type: "select",
+      required: true,
+      dependsOn: ["regency_id"],
+      placeholder: "Pilih kecamatan",
+      help: "Daftar kecamatan akan menyesuaikan kabupaten/kota yang dipilih.",
+      loadOptions: districtOptions,
+    },
     { name: "history", label: "Sejarah desa", type: "textarea" },
     { name: "vision", label: "Visi", type: "textarea" },
     { name: "mission", label: "Misi", type: "textarea" },
@@ -236,17 +290,42 @@ export const villageMasterCrud: DatabaseCrudConfig = {
     { name: "population_count", label: "Jumlah penduduk", type: "number", min: 0, required: true },
     { name: "hamlet_count", label: "Jumlah dusun", type: "number", min: 0, required: true },
     { name: "address", label: "Alamat kantor desa", type: "textarea", required: true },
+    {
+      name: "maps_url",
+      label: "Tautan Google Maps (opsional)",
+      placeholder: "Tempel tautan lokasi desa",
+      help: "Jika tautan memuat koordinat, latitude dan longitude akan terisi otomatis. Tautan tidak disimpan.",
+    },
     { name: "contact_phone", label: "Telepon kantor" },
     { name: "contact_email", label: "Email desa", type: "email" },
-    { name: "latitude", label: "Latitude", type: "number" },
-    { name: "longitude", label: "Longitude", type: "number" },
+    {
+      name: "latitude",
+      label: "Latitude",
+      type: "number",
+      min: -90,
+      max: 90,
+      step: "any",
+      required: true,
+      help: "Klik kanan titik kantor desa di Google Maps untuk menyalin koordinat.",
+    },
+    {
+      name: "longitude",
+      label: "Longitude",
+      type: "number",
+      min: -180,
+      max: 180,
+      step: "any",
+      required: true,
+    },
     ...(row ? [{ name: "is_active", label: "Desa aktif", type: "switch" as const }] : []),
   ],
   list: () => list("/admin/villages"),
-  create: (values) =>
-    mutate("/admin/villages", "POST", {
+  create: async (values) => {
+    await mutate("/admin/villages", "POST", {
       name: stringValue(values, "name"),
       code: stringValue(values, "code"),
+      province_id: numberOrNull(values, "province_id"),
+      regency_id: numberOrNull(values, "regency_id"),
       district_id: numberOrNull(values, "district_id"),
       history: stringValue(values, "history") || null,
       vision: stringValue(values, "vision") || null,
@@ -259,11 +338,16 @@ export const villageMasterCrud: DatabaseCrudConfig = {
       contact_email: stringValue(values, "contact_email") || null,
       latitude: numberOrNull(values, "latitude"),
       longitude: numberOrNull(values, "longitude"),
-    }),
-  update: (id, values) =>
-    mutate(`/admin/villages/${id}`, "PUT", {
+    });
+    notifyVillageDataChanged();
+  },
+  update: async (id, values) => {
+    await mutate(`/admin/villages/${id}`, "PUT", {
       name: stringValue(values, "name"),
       is_active: Boolean(values.is_active),
+      province_id: numberOrNull(values, "province_id"),
+      regency_id: numberOrNull(values, "regency_id"),
+      district_id: numberOrNull(values, "district_id"),
       history: stringValue(values, "history") || null,
       vision: stringValue(values, "vision") || null,
       mission: stringValue(values, "mission") || null,
@@ -275,11 +359,17 @@ export const villageMasterCrud: DatabaseCrudConfig = {
       contact_email: stringValue(values, "contact_email") || null,
       latitude: numberOrNull(values, "latitude"),
       longitude: numberOrNull(values, "longitude"),
-    }),
-  archive: (id) => mutate(`/admin/villages/${id}`, "DELETE"),
+    });
+    notifyVillageDataChanged();
+  },
+  archive: async (id) => {
+    await mutate(`/admin/villages/${id}`, "DELETE");
+    notifyVillageDataChanged();
+  },
   canCreate: isSuper,
   canEdit: isSuper,
   canArchive: isSuper,
+  validate: validateVillageLocation,
 };
 
 export const villageDirectoryCrud: DatabaseCrudConfig = {
@@ -297,33 +387,63 @@ export const villageProfileCrud: DatabaseCrudConfig = {
   description: "Perbarui informasi dasar dan profil publik desa Anda.",
   singular: "profil desa",
   columns: [
-    { key: "name", label: "Desa", render: (row) => <span className="font-semibold">{rowValue(row, "name")}</span> },
+    {
+      key: "name",
+      label: "Desa",
+      render: (row) => <span className="font-semibold">{rowValue(row, "name")}</span>,
+    },
     { key: "address", label: "Alamat", render: (row) => rowValue(row, "address") },
     {
       key: "population_count",
       label: "Penduduk",
-      render: (row) => row.population_count == null ? "—" : Number(row.population_count).toLocaleString("id-ID"),
+      render: (row) =>
+        row.population_count == null ? "—" : Number(row.population_count).toLocaleString("id-ID"),
     },
     { key: "contact_phone", label: "Telepon", render: (row) => rowValue(row, "contact_phone") },
   ],
   searchText: (row) => `${row.name ?? ""} ${row.address ?? ""}`,
   fields: () => [
+    { name: "name", label: "Nama desa", required: true },
     { name: "history", label: "Sejarah desa", type: "textarea" },
     { name: "vision", label: "Visi", type: "textarea" },
     { name: "mission", label: "Misi", type: "textarea" },
     { name: "area_hectares", label: "Luas wilayah (hektare)", type: "number", min: 0 },
     { name: "population_count", label: "Jumlah penduduk", type: "number", min: 0 },
     { name: "hamlet_count", label: "Jumlah dusun", type: "number", min: 0 },
-    { name: "address", label: "Alamat kantor desa", type: "textarea" },
+    { name: "address", label: "Alamat kantor desa", type: "textarea", required: true },
+    {
+      name: "maps_url",
+      label: "Tautan Google Maps (opsional)",
+      placeholder: "Tempel tautan lokasi desa",
+      help: "Koordinat yang terbaca akan terisi otomatis; tautan tidak disimpan.",
+    },
     { name: "contact_phone", label: "Telepon kantor" },
     { name: "contact_email", label: "Email desa", type: "email" },
-    { name: "latitude", label: "Latitude", type: "number" },
-    { name: "longitude", label: "Longitude", type: "number" },
+    {
+      name: "latitude",
+      label: "Latitude",
+      type: "number",
+      min: -90,
+      max: 90,
+      step: "any",
+      required: true,
+      help: "Klik kanan titik kantor desa di Google Maps untuk menyalin koordinat.",
+    },
+    {
+      name: "longitude",
+      label: "Longitude",
+      type: "number",
+      min: -180,
+      max: 180,
+      step: "any",
+      required: true,
+    },
     statusField(),
   ],
   list: () => list("/admin/villages"),
   update: (id, values) =>
     mutate(`/villages/${id}/profile`, "PUT", {
+      name: stringValue(values, "name"),
       history: stringValue(values, "history") || null,
       vision: stringValue(values, "vision") || null,
       mission: stringValue(values, "mission") || null,
@@ -338,6 +458,7 @@ export const villageProfileCrud: DatabaseCrudConfig = {
       status: stringValue(values, "status") || "draft",
     }),
   canEdit: (user) => user.role === "desa",
+  validate: validateVillageLocation,
 };
 
 export const auditLogCrud: DatabaseCrudConfig = {
@@ -497,7 +618,7 @@ export const userCrud: DatabaseCrudConfig = {
 export const villageAccountCrud: DatabaseCrudConfig = {
   ...userCrud,
   title: "Akun Desa",
-  description: "Kelola akun admin desa. Pembuatan akun baru hanya dapat dilakukan Super Admin.",
+  description: "Super Admin membuat akun Kepala Desa atau Admin Desa untuk desa yang dipilih.",
   singular: "akun desa",
   columns: userCrud.columns.filter((column) => column.key !== "role_label"),
   fields: (_user, row) =>
@@ -532,14 +653,37 @@ export const villageAccountCrud: DatabaseCrudConfig = {
 export const villageStaffCrud: DatabaseCrudConfig = {
   ...userCrud,
   title: "Staf Desa",
-  description: "Kelola akun staf dalam cakupan desa. Penambahan akun tetap khusus Super Admin.",
+  description: "Admin Desa mengelola staf di desanya; Super Admin dapat mengelola staf lintas desa.",
   singular: "staf",
-  create: undefined,
+  fields: (user, row) =>
+    row
+      ? userEditFields
+      : [
+          { name: "name", label: "Nama lengkap", required: true },
+          { name: "email", label: "Email", type: "email", required: true },
+          { name: "password", label: "Kata sandi awal", type: "password", required: true },
+          { name: "phone", label: "Nomor telepon" },
+          ...(isSuper(user) ? [villageField] : []),
+        ],
+  create: (values) =>
+    mutate("/admin/users", "POST", {
+      name: stringValue(values, "name"),
+      email: stringValue(values, "email"),
+      password: stringValue(values, "password"),
+      phone: stringValue(values, "phone") || null,
+      role: "village_staff",
+      scope_type: "village",
+      scope_id: numberOrNull(values, "village_id"),
+      village_id: numberOrNull(values, "village_id"),
+    }),
   list: () =>
     list("/admin/users").then((rows) => rows.filter((row) => row.role_name === "village_staff")),
-  canCreate: () => false,
+  canCreate: (user) => isSuper(user) || user.role === "desa",
   canEdit: (user) => isSuper(user) || user.role === "desa",
   canArchive: (user) => isSuper(user) || user.role === "desa",
+  defaults: (user) =>
+    user.role === "desa" && user.villageId ? { village_id: user.villageId } : {},
+  validate: (values) => (values.village_id ? undefined : "Pilih desa untuk akun staf ini."),
 };
 
 const tourismCreateFields: DatabaseCrudField[] = [

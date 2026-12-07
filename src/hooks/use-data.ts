@@ -6,7 +6,8 @@ export function useVillage(id: string | undefined) {
 }
 
 export function useVillageBySlug(slug: string) {
-  return useDb().villages.find((v) => v.slug === slug);
+  const villages = useDb().villages;
+  return villages.find((v) => v.slug === slug) ?? villages.find((v) => slug.endsWith(`-${v.id}`));
 }
 
 /** True after the first client render; use to gate UI that depends on localStorage. */

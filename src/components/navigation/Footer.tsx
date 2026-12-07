@@ -4,6 +4,7 @@ import { Logo } from "./Logo";
 import { MAIN_LINKS } from "./MainNavbar";
 import { useDb } from "@/services/store";
 import type { Village } from "@/types";
+import { formatRegencyName } from "@/utils/format";
 
 /** Shared footer. Inside a village portal it shows the village's own contact details. */
 export function Footer({ village }: { village?: Village }) {
@@ -20,7 +21,7 @@ export function Footer({ village }: { village?: Village }) {
           <Logo className="text-primary" />
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
             {village
-              ? `Portal resmi ${village.name}, Kecamatan ${village.district}, Kabupaten ${village.regency} — bagian dari ekosistem DESANUSA.`
+              ? `Portal resmi ${village.name}, Kecamatan ${village.district}, ${formatRegencyName(village.regency)} — bagian dari ekosistem DESANUSA.`
               : "Platform desa cerdas dan pembangunan wilayah yang menghubungkan masyarakat desa, wisatawan, UMKM, mitra pembangunan, dan pemerintah daerah di Jawa Tengah."}
           </p>
           <div className="mt-5 flex gap-2">
@@ -52,9 +53,9 @@ export function Footer({ village }: { village?: Village }) {
         <div className="md:col-span-4">
           <p className="eyebrow mb-4 text-muted-foreground">Kontak</p>
           <ul className="space-y-3 text-sm text-muted-foreground">
-            <li className="flex gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-gold" />{village ? village.address : "Jl. Pahlawan No. 9, Kota Semarang, Jawa Tengah"}</li>
-            <li className="flex gap-3"><Phone className="mt-0.5 size-4 shrink-0 text-gold" />{village ? village.phone : settings.supportPhone}</li>
-            <li className="flex gap-3"><Mail className="mt-0.5 size-4 shrink-0 text-gold" />{village ? village.email : settings.supportEmail}</li>
+            <li className="flex gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-gold" />{village ? village.address || "Alamat desa belum diatur" : "Jawa Tengah"}</li>
+            <li className="flex gap-3"><Phone className="mt-0.5 size-4 shrink-0 text-gold" />{village ? village.phone || "Nomor telepon belum diatur" : settings.supportPhone || "Nomor dukungan belum diatur"}</li>
+            <li className="flex gap-3"><Mail className="mt-0.5 size-4 shrink-0 text-gold" />{village ? village.email || "Email belum diatur" : settings.supportEmail || "Email dukungan belum diatur"}</li>
           </ul>
           {village && (
             <Link to="/" className="mt-5 inline-block text-sm font-semibold text-gold hover:underline">← Kembali ke DESANUSA</Link>

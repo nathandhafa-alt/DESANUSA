@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/common/StatusBadge";
 import { useVillage } from "@/hooks/use-data";
 import { cn } from "@/lib/utils";
 import type { News, Opportunity, Potential, Product, Tourism, Umkm, Village } from "@/types";
-import { rupiah, tanggal } from "@/utils/format";
+import { formatRegencyName, rupiah, tanggal } from "@/utils/format";
 
 const cardBase = "group block overflow-hidden rounded-3xl border border-border bg-card shadow-soft transition duration-500 hover:-translate-y-1 hover:shadow-elevated";
 const chip = "glass rounded-full px-3 py-1 text-xs font-semibold text-on-image";
@@ -18,7 +18,7 @@ export function VillageCard({ village, layout = "grid", index }: { village: Vill
           <Photo src={village.image} alt={village.name} className="img-zoom" />
         </div>
         <div className="flex flex-1 flex-col justify-center gap-3 p-6">
-          <p className="eyebrow text-sage">Kab. {village.regency} · Kec. {village.district}</p>
+          <p className="eyebrow text-sage">{formatRegencyName(village.regency)} · Kec. {village.district}</p>
           <h3 className="display text-3xl text-foreground">{village.name}</h3>
           <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{village.description}</p>
           <div className="flex flex-wrap items-center gap-2">
@@ -36,7 +36,7 @@ export function VillageCard({ village, layout = "grid", index }: { village: Vill
       <Photo src={village.image} alt={village.name} className="img-zoom" />
       <div className="scrim-bottom absolute inset-0" />
       <div className="absolute inset-x-0 top-0 flex items-start justify-between p-5">
-        <span className={chip}><MapPin className="mr-1 inline size-3" />Kab. {village.regency}</span>
+        <span className={chip}><MapPin className="mr-1 inline size-3" />{formatRegencyName(village.regency)}</span>
         {index !== undefined && <span className="text-sm font-semibold text-on-image/80">{String(index + 1).padStart(2, "0")}</span>}
       </div>
       <div className="absolute inset-x-0 bottom-0 p-6 text-on-image">
@@ -88,7 +88,7 @@ export function UmkmCard({ item, portal }: { item: Umkm; portal?: string }) {
       <div className="space-y-2 p-5">
         <h3 className="text-lg font-semibold text-foreground">{item.name}</h3>
         <p className="line-clamp-2 text-sm text-muted-foreground">{item.description}</p>
-        <p className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Store className="size-3.5" />{village?.name}, Kab. {village?.regency}</p>
+        <p className="inline-flex items-center gap-1 text-xs text-muted-foreground"><Store className="size-3.5" />{village?.name}, {village ? formatRegencyName(village.regency) : ""}</p>
       </div>
     </>
   );
@@ -130,7 +130,7 @@ export function InvestmentCard({ item, portal }: { item: Opportunity; portal?: s
         <h3 className="display text-2xl text-foreground">{item.title}</h3>
         <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{item.description}</p>
         <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-          <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{village?.name}, Kab. {village?.regency}</span>
+          <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{village?.name}, {village ? formatRegencyName(village.regency) : ""}</span>
           <span className="inline-flex items-center gap-1"><Handshake className="size-3.5" />{item.cooperation}</span>
           <span className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-primary">Lihat peluang <ArrowUpRight className="size-4" /></span>
         </div>

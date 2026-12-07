@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { emptyDb } from "@/data/emptyDb";
+import { seed } from "@/data/mock/seed";
+import {
+  mapApiVillageToDomain,
+  parseGoogleMapsCoordinates,
+  villageGoogleMapsUrl,
+} from "@/services/villageData";
+import { formatRegencyName } from "@/utils/format";
+
+describe("API-backed village data", () => {
+  it("starts with empty application records and leaves demo fixtures available", () => {
+    expect(emptyDb.villages).toEqual([]);
+    expect(emptyDb.users).toEqual([]);
+    expect(emptyDb.tourism).toEqual([]);
+    expect(seed.villages.length).toBeGreaterThan(0);
+  });
+
+  it("maps database location and profile fields into stable village routes", () => {
+    const village = mapApiVillageToDomain({
+      id: 17,
+      code: "3301010001",
+      name: "Desa Baru",
+      district_name: "Kecamatan Satu",
+      regency_name: "Kabupaten Contoh",
+      province_name: "Jawa Tengah",
+      address: "Jalan Desa No. 1",
+      latitude: "-7.25",
+      longitude: "110.4",
+      mission: "Misi pertama\nMisi kedua",
+    });
+
+    expect(village.slug).toBe("desa-baru-17");
+    expect(village.lat).toBe(-7.25);
+    expect(village.lng).toBe(110.4);
+    expect(village.mission).toEqual(["Misi pertama", "Misi kedua"]);
+    expect(villageGoogleMapsUrl(village)).toContain("query=-7.25%2C110.4");
+  });
+
+  it("extracts coordinates from common Google Maps URLs and rejects invalid points", () => {
+    expect(
+      parseGoogleMapsCoordinates("https://maps.google.com/@-7.25,110.4,15z"),
+    ).toEqual({ latitude: -7.25, longitude: 110.4 });
+    expect(
+      parseGoogleMapsCoordinates("https://www.google.com/maps/place/X/data=!3d-7.2!4d110.5"),
+    ).toEqual({ latitude: -7.2, longitude: 110.5 });
+    expect(parseGoogleMapsCoordinates("https://maps.google.com/?q=-7.3,110.6")).toEqual({
+      latitude: -7.3,
+      longitude: 110.6,
+    });
+    expect(parseGoogleMapsCoordinates("https://maps.google.com/?q=99,220")).toBeNull();
+  });
+
+  it("formats Kabupaten/Kota names without duplicating region prefixes", () => {
+    expect(formatRegencyName("Kabupaten Banjarnegara")).toBe("Kabupaten Banjarnegara");
+    expect(formatRegencyName("Kota Semarang")).toBe("Kota Semarang");
+    expect(formatRegencyName("Karanganyar")).toBe("Kabupaten Karanganyar");
+  });
+});

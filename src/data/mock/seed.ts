@@ -18,7 +18,7 @@ import {
   users,
 } from "./workflow";
 
-/** Initial demo data. Replaced by API responses once a backend exists. */
+/** Demo fixtures retained for tests and explicit development seeding. */
 export const seed: Db = {
   sessionUserId: null,
   users,
@@ -46,3 +46,4 @@ export const seed: Db = {
   inquiries: [],
   settings,
 };
+

@@ -22,6 +22,12 @@ export function angka(n: number): string {
   return n.toLocaleString("id-ID");
 }
 
+export function formatRegencyName(name: string): string {
+  const value = name.trim();
+  if (!value) return "";
+  return /^(kabupaten|kota)\s/i.test(value) ? value : `Kabupaten ${value}`;
+}
+
 export function nowIso(): string {
   const d = new Date();
   const p = (x: number) => String(x).padStart(2, "0");

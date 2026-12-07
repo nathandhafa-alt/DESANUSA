@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { seed } from "@/data/mock/seed";
 import { db } from "@/services/store";
 import { sendMessage, setProposalStatus } from "@/services/workflows";
@@ -11,6 +11,7 @@ if (!villageAdmin || !provinceAdmin || !proposal) {
   throw new Error("Missing sample accounts or proposal required by partnership tests.");
 }
 
+beforeEach(() => db.set(seed));
 afterEach(() => db.reset());
 
 describe("village partnership review and communication", () => {

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { seed } from "@/data/mock/seed";
 import { db } from "@/services/store";
 import {
@@ -16,6 +16,7 @@ if (!provinceAdmin || !villageAdmin || !village || !existingTourism) {
   throw new Error("Missing role or sample destination required by content-submission tests.");
 }
 
+beforeEach(() => db.set(seed));
 afterEach(() => db.reset());
 
 describe("province-reviewed tourism and UMKM CRUD", () => {
