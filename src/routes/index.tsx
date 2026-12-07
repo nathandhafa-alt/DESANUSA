@@ -61,23 +61,25 @@ function Index() {
   return (
     <MainLayout overlay>
       {/* 1. Hero */}
-      <section className="p-2 md:p-3">
-        <div className="relative flex min-h-[92vh] items-end overflow-hidden rounded-[2rem]">
+      <section className="m-0 p-0">
+        <div className="relative m-0 flex min-h-screen w-full items-center justify-center overflow-hidden">
           <motion.div className="absolute inset-0" initial={{ scale: 1.1 }} animate={{ scale: 1 }} transition={{ duration: 1.8, ease: "easeOut" }}>
             <Photo src="hero-jateng" alt="Panorama sawah berundak dan gunung berapi di Jawa Tengah saat matahari terbit" eager />
           </motion.div>
           <div className="scrim-hero absolute inset-0" />
-          <div className="container-page relative pb-10 pt-40 text-on-image md:pb-16">
+          
+          {/* Centered container with mx-auto and text-center */}
+          <div className="container-page relative py-28 text-center text-on-image xl:py-24">
             <motion.div initial={{ opacity: 0, y: 36 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.9, delay: 0.2 }}>
-              <p className="eyebrow mb-5 text-gold">Smart Village · Jawa Tengah</p>
-              <h1 className="display max-w-5xl text-[13vw] leading-[0.95] sm:text-7xl lg:text-8xl xl:text-9xl">
+              <p className="eyebrow mx-auto mb-5 text-gold">Smart Village · Jawa Tengah</p>
+              <h1 className="display mx-auto max-w-5xl text-[13vw] leading-[0.95] sm:text-7xl lg:text-8xl xl:text-9xl">
                 Discover the Potential of <em className="text-gold">Central Java.</em>
               </h1>
-              <p className="mt-6 max-w-xl text-lg text-on-image/85 md:text-xl">
+              <p className="mx-auto mt-6 max-w-xl text-lg text-on-image/85 md:text-xl">
                 Jelajahi desa, temukan kekayaan lokal, dan hubungkan peluang — dalam satu ekosistem digital.
               </p>
             </motion.div>
-            <motion.div className="mt-9 flex flex-col gap-4 lg:flex-row lg:items-center" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.5 }}>
+            <motion.div className="mt-9 flex flex-col items-center justify-center gap-4 lg:flex-row" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.5 }}>
               <form
                 className="glass flex w-full max-w-xl items-center gap-2 rounded-full p-1.5 pl-5"
                 role="search"
@@ -97,7 +99,7 @@ function Index() {
                 />
                 <Button type="submit" variant="hero" size="lg">Cari</Button>
               </form>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap justify-center gap-3">
                 <Button asChild variant="gold" size="xl"><Link to="/desa">Jelajahi Desa <ArrowRight /></Link></Button>
                 <Button asChild variant="glass" size="xl"><Link to="/investasi">Temukan Peluang</Link></Button>
               </div>

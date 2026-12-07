@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Search, X } from "lucide-react";
+import { Search } from "lucide-react";
 import { useState } from "react";
 import { NotificationDropdown, ProfileDropdown } from "./Dropdowns";
 import { GlobalSearch } from "./GlobalSearch";
@@ -24,9 +24,8 @@ export const MAIN_LINKS = [
 export function MainNavbar({ overlay = false }: { overlay?: boolean }) {
   const scrolled = useScrolled();
   const { user } = useAuth();
-  const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
-  const floating = overlay && !scrolled && !menu;
+  const floating = overlay && !scrolled;
 
   return (
     <header
@@ -64,27 +63,8 @@ export function MainNavbar({ overlay = false }: { overlay?: boolean }) {
               <Link to="/masuk">Masuk</Link>
             </Button>
           )}
-          <button type="button" onClick={() => setMenu((m) => !m)} aria-label={menu ? "Tutup menu" : "Buka menu"} aria-expanded={menu} className="flex size-10 items-center justify-center rounded-full transition hover:bg-current/10 xl:hidden">
-            {menu ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
         </div>
       </div>
-      {menu && (
-        <nav className="border-t border-border bg-background xl:hidden" aria-label="Navigasi seluler">
-          <div className="container-page flex flex-col py-4">
-            {MAIN_LINKS.map((l) => (
-              <Link key={l.to} to={l.to} onClick={() => setMenu(false)} activeOptions={{ exact: l.to === "/" }} className="rounded-xl px-3 py-3 text-base font-medium text-foreground" activeProps={{ className: "bg-secondary text-primary" }}>
-                {l.label}
-              </Link>
-            ))}
-            {!user && (
-              <Button asChild className="mt-3">
-                <Link to="/masuk" onClick={() => setMenu(false)}>Masuk / Daftar</Link>
-              </Button>
-            )}
-          </div>
-        </nav>
-      )}
       <GlobalSearch open={search} onOpenChange={setSearch} />
     </header>
   );

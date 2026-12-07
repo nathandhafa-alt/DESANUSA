@@ -11,7 +11,7 @@ export function MainLayout({ children, overlay = false }: { children: ReactNode;
       <MainNavbar overlay={overlay} />
       <main className={cn("flex-1 pb-20 xl:pb-0", !overlay && "pt-18")}>{children}</main>
       <Footer />
-      <MobileBottomNav />
+      <MobileBottomNav overlay={overlay} />
     </div>
   );
 }
