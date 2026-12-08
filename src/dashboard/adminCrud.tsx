@@ -418,7 +418,7 @@ export const villageProfileCrud: DatabaseCrudConfig = {
     },
     { key: "contact_phone", label: "Telepon", render: (row) => rowValue(row, "contact_phone") },
     { key: "is_connected", label: "Koneksi", render: (row) => (row.is_connected ? "Terhubung" : "Belum terhubung") },
-    { key: "status", label: "Publikasi", render: (row) => (row.status === "published" ? "Terbit" : "Draf") },
+    { key: "status", label: "Publikasi", render: (row) => (row.status === "published" ? "Terbit" : row.status === "archived" ? "Tidak terbit" : "Draf") },
   ],
   searchText: (row) => `${row.name ?? ""} ${row.address ?? ""}`,
   fields: () => [
@@ -465,6 +465,7 @@ export const villageProfileCrud: DatabaseCrudConfig = {
       options: [
         { value: "draft", label: "Simpan sebagai draf" },
         { value: "published", label: "Terbitkan di halaman umum" },
+        { value: "archived", label: "Tarik dari tampilan umum" },
       ],
       help: "Profil yang diterbitkan dan memiliki akun admin aktif akan tampil di halaman umum.",
     },

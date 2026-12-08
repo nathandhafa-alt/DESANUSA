@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { FilePlus2 } from "lucide-react";
+import { FilePlus2, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/common/States";
 import { PageHeader, Panel } from "@/components/dashboard/PageHeader";
@@ -17,9 +17,29 @@ interface VillageOption {
   name: string;
 }
 
+interface RegistrationRequest {
+  id: number;
+  village_code: string;
+  village_name: string;
+  status: "pending" | "approved" | "rejected";
+  review_notes: string | null;
+  created_at: string;
+  province_name: string;
+  regency_name: string;
+  district_name: string;
+}
+
 interface ListResponse<T> {
   success: boolean;
   data: T[];
+}
+
+async function loadMyRequests(): Promise<RegistrationRequest[]> {
+  const response = await apiFetch<ListResponse<RegistrationRequest>>("/admin/village-registration-requests");
+  if (!response.success || !Array.isArray(response.data)) {
+    throw new ApiException("Riwayat pengajuan tidak dapat dimuat.", 502);
+  }
+  return response.data;
 }
 
 async function loadOptions<T>(path: string): Promise<T[]> {
@@ -43,6 +63,8 @@ export function VillageRegistrationRequestPage() {
   const [regencies, setRegencies] = useState<RegionOption[]>([]);
   const [districts, setDistricts] = useState<RegionOption[]>([]);
   const [villages, setVillages] = useState<VillageOption[]>([]);
+  const [requests, setRequests] = useState<RegistrationRequest[]>([]);
+  const [loadingRequests, setLoadingRequests] = useState(true);
   const [provinceId, setProvinceId] = useState("");
   const [regencyId, setRegencyId] = useState("");
   const [districtId, setDistrictId] = useState("");
@@ -59,6 +81,23 @@ export function VillageRegistrationRequestPage() {
   const [mission, setMission] = useState("");
   const [loadingRegions, setLoadingRegions] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    loadMyRequests()
+      .then((rows) => {
+        if (active) setRequests(rows);
+      })
+      .catch((error: unknown) => {
+        if (active) toast.error(error instanceof Error ? error.message : "Riwayat pengajuan gagal dimuat.");
+      })
+      .finally(() => {
+        if (active) setLoadingRequests(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -172,6 +211,9 @@ export function VillageRegistrationRequestPage() {
       });
       if (!response.success) throw new ApiException(response.message || "Pengajuan desa gagal dikirim.", 502);
       toast.success(response.message || "Pengajuan desa dikirim ke Super Admin.");
+      void loadMyRequests().then(setRequests).catch((error: unknown) => {
+        toast.error(error instanceof Error ? error.message : "Riwayat pengajuan gagal dimuat.");
+      });
       setDistrictId("");
       setVillageCode("");
       setVillageName("");
@@ -184,6 +226,7 @@ export function VillageRegistrationRequestPage() {
       setHistory("");
       setVision("");
       setMission("");
+      setManualNewVillage(false);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Pengajuan desa gagal dikirim.");
     } finally {
@@ -200,6 +243,22 @@ export function VillageRegistrationRequestPage() {
       <PageHeader
         title="Ajukan penambahan desa"
         description="Pilih desa yang belum memiliki akun admin atau ajukan kode desa baru. Super Admin harus menyetujui sebelum akun Anda dihubungkan."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            disabled={loadingRequests}
+            onClick={() => {
+              setLoadingRequests(true);
+              void loadMyRequests()
+                .then(setRequests)
+                .catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Riwayat gagal dimuat."))
+                .finally(() => setLoadingRequests(false));
+            }}
+          >
+            <RefreshCw className={loadingRequests ? "animate-spin" : ""} /> Muat ulang
+          </Button>
+        }
       />
       <Panel title="Data pengajuan">
         <form className="space-y-5" onSubmit={(event) => void submit(event)}>
@@ -335,6 +394,34 @@ export function VillageRegistrationRequestPage() {
             </Button>
           </div>
         </form>
+      </Panel>
+      <Panel title="Riwayat pengajuan" className="mt-6">
+        {requests.length === 0 ? (
+          <p className="text-sm text-muted-foreground">
+            {loadingRequests ? "Memuat riwayat…" : "Belum ada pengajuan desa."}
+          </p>
+        ) : (
+          <div className="space-y-3">
+            {requests.map((request) => (
+              <article key={request.id} className="rounded-xl border border-border p-4">
+                <div className="flex flex-col justify-between gap-2 sm:flex-row">
+                  <div>
+                    <p className="font-semibold">{request.village_name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {request.district_name}, {request.regency_name} · Kode {request.village_code}
+                    </p>
+                  </div>
+                  <span className="text-sm font-semibold">
+                    {request.status === "pending" ? "Menunggu persetujuan" : request.status === "approved" ? "Disetujui — admin terhubung" : "Ditolak"}
+                  </span>
+                </div>
+                {request.review_notes && (
+                  <p className="mt-2 text-sm text-muted-foreground">Catatan: {request.review_notes}</p>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
       </Panel>
     </>
   );
