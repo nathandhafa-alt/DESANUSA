@@ -190,7 +190,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
                   <article
                     key={`${village.id}-${index}`}
                     aria-hidden="true"
-                    className={`relative aspect-[2/3] w-[228px] shrink-0 overflow-hidden rounded-xl border-2 transition-[border-color,box-shadow] duration-300 md:w-[264px] ${
+                    className={`relative aspect-[2/3] w-[228px] shrink-0 overflow-hidden rounded-xl border-2 transition-[transform,opacity,border-color,box-shadow] duration-700 ease-in-out motion-reduce:transition-none md:w-[264px] ${
                       index === selectedIndex
                         ? "border-white shadow-[0_26px_56px_rgba(20,20,18,0.38)]"
                         : "border-white/75 shadow-[0_14px_32px_rgba(20,20,18,0.22)]"

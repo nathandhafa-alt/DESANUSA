@@ -1,6 +1,6 @@
-import type { ApiTourism, ApiVillage } from "@/services/desanusaService";
+import type { ApiProduct, ApiTourism, ApiUmkm, ApiVillage } from "@/services/desanusaService";
 import { API_BASE_URL } from "@/lib/api";
-import type { Tourism, Village } from "@/types";
+import type { Product, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
 
 export const VILLAGE_DATA_CHANGED_EVENT = "desanusa:villages-changed";
@@ -28,7 +28,7 @@ export function publicImageUrl(value: unknown): string {
   const image = text(value);
   if (!image) return "";
   if (image.startsWith("data:image/") || /^https?:\/\//i.test(image)) return image;
-  if (!/^(tourism|villages)\/[a-f0-9-]+\.jpg$/i.test(image)) return "";
+  if (!/^(tourism|villages|umkm|products)\/[a-f0-9-]+\.jpg$/i.test(image)) return "";
   return `${API_BASE_URL}/media/${image.split("/").map(encodeURIComponent).join("/")}`;
 }
 
@@ -105,6 +105,39 @@ export function mapApiTourismToDomain(destination: ApiTourism): Tourism {
     lat: numberValue(destination.latitude),
     lng: numberValue(destination.longitude),
     featured: false,
+  };
+}
+
+export function mapApiUmkmToDomain(item: ApiUmkm): Umkm {
+  const image = publicImageUrl(item.image);
+  return {
+    id: String(item.id),
+    villageId: String(item.village_id),
+    ownerId: item.owner_id == null ? undefined : String(item.owner_id),
+    name: text(item.name) || "UMKM",
+    category: text(item.category_name) || "UMKM",
+    description: text(item.description),
+    image,
+    address: text(item.address),
+    phone: text(item.contact_phone) || text(item.contact_whatsapp),
+    owner: text(item.owner_name) || "Pelaku UMKM",
+    since: 0,
+    lat: numberValue(item.latitude),
+    lng: numberValue(item.longitude),
+  };
+}
+
+export function mapApiProductToDomain(item: ApiProduct): Product {
+  return {
+    id: String(item.id),
+    umkmId: String(item.umkm_id),
+    name: text(item.name) || "Produk",
+    category: text(item.umkm_name) || "Produk lokal",
+    price: numberValue(item.price),
+    stock: item.availability_status === "out_of_stock" ? 0 : 1,
+    sold: 0,
+    description: text(item.description),
+    image: publicImageUrl(item.image),
   };
 }
 

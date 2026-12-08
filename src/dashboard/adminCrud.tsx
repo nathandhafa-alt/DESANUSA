@@ -1,4 +1,6 @@
 import { apiFetch, ApiException } from "@/lib/api";
+import { Photo } from "@/components/common/Photo";
+import { UmkmReviewActions } from "@/components/dashboard/UmkmReviewActions";
 import type { User } from "@/types";
 import type {
   DatabaseCrudConfig,
@@ -7,7 +9,7 @@ import type {
   DatabaseCrudValues,
 } from "@/components/dashboard/DatabaseCrudPage";
 import type { Option } from "@/components/forms/Fields";
-import { notifyVillageDataChanged } from "@/services/villageData";
+import { notifyVillageDataChanged, publicImageUrl } from "@/services/villageData";
 
 type ApiRecord = Record<string, unknown> & { id: string | number };
 
@@ -1141,6 +1143,23 @@ const umkmCreateFields: DatabaseCrudField[] = [
     type: "select",
     loadOptions: () => catalogOptions("/umkm-categories"),
   },
+  { name: "image", label: "Foto UMKM", type: "image", required: true, help: "Foto wajib dilampirkan sebelum pengajuan disimpan." },
+  { name: "contact_phone", label: "Nomor telepon" },
+  { name: "contact_whatsapp", label: "WhatsApp" },
+  { name: "external_link", label: "Tautan eksternal" },
+];
+
+const umkmOwnerCreateFields: DatabaseCrudField[] = [
+  { name: "name", label: "Nama UMKM", required: true },
+  { name: "description", label: "Deskripsi", type: "textarea" },
+  { name: "address", label: "Alamat", type: "textarea" },
+  {
+    name: "umkm_category_id",
+    label: "Kategori UMKM",
+    type: "select",
+    loadOptions: () => catalogOptions("/umkm-categories"),
+  },
+  { name: "image", label: "Foto UMKM", type: "image", required: true, help: "Foto wajib dilampirkan sebelum pengajuan disimpan." },
   { name: "contact_phone", label: "Nomor telepon" },
   { name: "contact_whatsapp", label: "WhatsApp" },
   { name: "external_link", label: "Tautan eksternal" },
@@ -1156,6 +1175,7 @@ const umkmEditFields: DatabaseCrudField[] = [
     type: "select",
     loadOptions: () => catalogOptions("/umkm-categories"),
   },
+  { name: "image", label: "Foto UMKM", type: "image", help: "Unggah foto baru jika ingin mengganti foto saat ini." },
   { name: "contact_phone", label: "Nomor telepon" },
   { name: "contact_whatsapp", label: "WhatsApp" },
   { name: "external_link", label: "Tautan eksternal" },
@@ -1166,9 +1186,20 @@ const umkmEditFields: DatabaseCrudField[] = [
 export const umkmCrud: DatabaseCrudConfig = {
   title: "UMKM Desa",
   description:
-    "Kelola UMKM dalam cakupan wilayah. Setiap data harus ditautkan ke akun pemilik terdaftar.",
+    "Pemilik UMKM dapat mengajukan usaha dengan foto. Admin Desa memeriksa dan menyetujui sebelum UMKM tampil untuk umum.",
   singular: "UMKM",
   columns: [
+    {
+      key: "image",
+      label: "Foto",
+      render: (row) => (
+        <Photo
+          src={publicImageUrl(row.image)}
+          alt={`Foto ${rowValue(row, "name")}`}
+          className="size-12 rounded-lg object-cover"
+        />
+      ),
+    },
     {
       key: "name",
       label: "UMKM",
@@ -1189,34 +1220,171 @@ export const umkmCrud: DatabaseCrudConfig = {
   ],
   searchText: (row) =>
     `${row.name ?? ""} ${row.village_name ?? ""} ${row.verification_status ?? ""}`,
-  fields: (_user, row) => (row ? umkmEditFields : umkmCreateFields),
-  list: () => list("/admin/umkms?include_unverified=1&per_page=100"),
-  create: (values) =>
-    mutate("/admin/umkms", "POST", {
+  fields: (user, row) =>
+    row ? umkmEditFields : user.role === "umkm" ? umkmOwnerCreateFields : umkmCreateFields,
+  list: (user) =>
+    list(
+      user.role === "umkm"
+        ? "/umkms?include_unverified=1&per_page=100"
+        : "/admin/umkms?include_unverified=1&per_page=100",
+    ),
+  create: async (values, user) => {
+    const payload = {
       name: stringValue(values, "name"),
-      village_id: numberOrNull(values, "village_id"),
-      owner_id: numberOrNull(values, "owner_id"),
-      description: stringValue(values, "description") || null,
-      address: stringValue(values, "address") || null,
+      description: stringValue(values, "description"),
+      image: stringValue(values, "image"),
+      address: stringValue(values, "address"),
       contact_phone: stringValue(values, "contact_phone") || null,
       contact_whatsapp: stringValue(values, "contact_whatsapp") || null,
       external_link: stringValue(values, "external_link") || null,
       umkm_category_id: numberOrNull(values, "umkm_category_id"),
-    }),
-  update: (id, values) =>
-    mutate(`/umkms/${id}`, "PUT", {
+    };
+    if (user.role === "umkm") {
+      const villageId = Number(user.villageId);
+      if (!Number.isInteger(villageId) || villageId <= 0) {
+        throw new ApiException("Akun pemilik UMKM belum terhubung ke desa.", 422);
+      }
+      await mutate("/umkms", "POST", { ...payload, village_id: villageId });
+    } else {
+      await mutate("/admin/umkms", "POST", {
+        ...payload,
+        village_id: numberOrNull(values, "village_id"),
+        owner_id: numberOrNull(values, "owner_id"),
+      });
+    }
+    notifyVillageDataChanged();
+  },
+  update: async (id, values) => {
+    await mutate(`/umkms/${id}`, "PUT", {
       name: stringValue(values, "name"),
       description: stringValue(values, "description") || null,
       address: stringValue(values, "address") || null,
+      image: stringValue(values, "image"),
       contact_phone: stringValue(values, "contact_phone") || null,
       contact_whatsapp: stringValue(values, "contact_whatsapp") || null,
       external_link: stringValue(values, "external_link") || null,
       umkm_category_id: numberOrNull(values, "umkm_category_id"),
       status: stringValue(values, "status"),
-    }),
+    });
+    notifyVillageDataChanged();
+  },
   archive: (id) => mutate(`/umkms/${id}`, "DELETE"),
   defaults: villageDefault,
-  canCreate: isContentEditor,
+  canCreate: (user) => (user.role === "umkm" ? Boolean(user.villageId) : isContentEditor(user)),
   canEdit: isContentEditor,
   canArchive: isContentEditor,
+  hasRowActions: (user) => user.role === "desa",
+  rowActions: (row, user, refresh) =>
+    user.role === "desa" && row.verification_status === "pending" ? (
+      <UmkmReviewActions id={row.id} refresh={refresh} />
+    ) : null,
+};
+
+const productCreateFields: DatabaseCrudField[] = [
+  {
+    name: "umkm_id",
+    label: "Profil UMKM",
+    type: "select",
+    required: true,
+    loadOptions: async () =>
+      list("/umkms?include_unverified=1&per_page=100").then((rows) =>
+        rows.map((row) => ({ value: row.id, label: String(row.name ?? row.id) })),
+      ),
+  },
+  { name: "name", label: "Nama dagangan", required: true },
+  { name: "description", label: "Deskripsi", type: "textarea" },
+  { name: "price", label: "Harga", type: "number", min: 0, step: "any", required: true },
+  { name: "unit", label: "Satuan", placeholder: "contoh: bungkus, kg, botol" },
+  { name: "image", label: "Foto dagangan", type: "image", required: true },
+];
+
+const productEditFields: DatabaseCrudField[] = [
+  { name: "name", label: "Nama dagangan", required: true },
+  { name: "description", label: "Deskripsi", type: "textarea" },
+  { name: "price", label: "Harga", type: "number", min: 0, step: "any", required: true },
+  { name: "unit", label: "Satuan", placeholder: "contoh: bungkus, kg, botol" },
+  {
+    name: "availability_status",
+    label: "Ketersediaan",
+    type: "select",
+    options: [
+      { value: "available", label: "Tersedia" },
+      { value: "out_of_stock", label: "Habis" },
+    ],
+  },
+  { name: "image", label: "Foto dagangan", type: "image", help: "Unggah foto baru jika ingin mengganti foto saat ini." },
+];
+
+export const productCrud: DatabaseCrudConfig = {
+  title: "Dagangan Saya",
+  description:
+    "Tambahkan dan kelola dagangan pada profil UMKM milik Anda. Dagangan baru ditampilkan setelah profil UMKM disetujui.",
+  singular: "Dagangan",
+  columns: [
+    {
+      key: "image",
+      label: "Foto",
+      render: (row) => (
+        <Photo
+          src={publicImageUrl(row.image)}
+          alt={`Foto ${rowValue(row, "name")}`}
+          className="size-12 rounded-lg object-cover"
+        />
+      ),
+    },
+    { key: "name", label: "Dagangan", render: (row) => rowValue(row, "name") },
+    { key: "umkm_name", label: "Profil UMKM", render: (row) => rowValue(row, "umkm_name") },
+    {
+      key: "price",
+      label: "Harga",
+      render: (row) =>
+        row.price == null
+          ? "—"
+          : `Rp${Number(row.price).toLocaleString("id-ID")}${row.unit ? ` / ${String(row.unit)}` : ""}`,
+    },
+    {
+      key: "availability_status",
+      label: "Ketersediaan",
+      render: (row) => statusLabel(row.availability_status),
+    },
+  ],
+  searchText: (row) =>
+    `${row.name ?? ""} ${row.umkm_name ?? ""} ${row.availability_status ?? ""}`,
+  fields: (_user, row) => (row ? productEditFields : productCreateFields),
+  list: async () => {
+    const businesses = await list("/umkms?include_unverified=1&per_page=100");
+    const products = await Promise.all(
+      businesses.map((business) =>
+        list(`/umkms/${business.id}/products?include_unavailable=1&per_page=100`),
+      ),
+    );
+    return products.flat();
+  },
+  create: async (values) => {
+    const umkmId = numberOrNull(values, "umkm_id");
+    if (!umkmId) throw new ApiException("Pilih profil UMKM sebelum menambahkan dagangan.", 422);
+    await mutate(`/umkms/${umkmId}/products`, "POST", {
+      name: stringValue(values, "name"),
+      description: stringValue(values, "description") || null,
+      price: numberOrNull(values, "price"),
+      unit: stringValue(values, "unit") || null,
+      image: stringValue(values, "image"),
+    });
+    notifyVillageDataChanged();
+  },
+  update: async (id, values) => {
+    await mutate(`/products/${id}`, "PUT", {
+      name: stringValue(values, "name"),
+      description: stringValue(values, "description") || null,
+      price: numberOrNull(values, "price"),
+      unit: stringValue(values, "unit") || null,
+      availability_status: stringValue(values, "availability_status") || "available",
+      image: stringValue(values, "image"),
+    });
+    notifyVillageDataChanged();
+  },
+  archive: (id) => mutate(`/products/${id}`, "DELETE"),
+  canCreate: (user) => user.role === "umkm",
+  canEdit: (user) => user.role === "umkm",
+  canArchive: (user) => user.role === "umkm",
 };

@@ -59,6 +59,35 @@ export interface ApiTourism {
   access_info?: string | null;
 }
 
+export interface ApiUmkm {
+  id: number | string;
+  village_id: number | string;
+  owner_id?: number | string | null;
+  owner_name?: string | null;
+  name: string;
+  category_name?: string | null;
+  description?: string | null;
+  image?: string | null;
+  address?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+  contact_phone?: string | null;
+  contact_whatsapp?: string | null;
+}
+
+export interface ApiProduct {
+  id: number | string;
+  umkm_id: number | string;
+  umkm_name?: string | null;
+  village_id?: number | string | null;
+  name: string;
+  description?: string | null;
+  price?: number | string | null;
+  unit?: string | null;
+  availability_status?: string | null;
+  image?: string | null;
+}
+
 export interface LoginResponseData {
   token: string;
   token_type?: string;
@@ -318,11 +347,65 @@ export const desanusaService = {
   async getUmkms<T = Record<string, unknown>>(
     params?: Record<string, string | number>,
   ): Promise<T[]> {
-    const query = params
-      ? "?" + new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString()
-      : "";
-    const res = await apiFetch<unknown>(`/umkms${query}`);
-    return extractList<T>(res);
+    const queryParams = new URLSearchParams(
+      Object.entries({ per_page: 100, ...params }).map(([key, value]) => [key, String(value)]),
+    );
+    const firstPage = Number(params?.page ?? 1);
+    queryParams.set("page", String(firstPage));
+    const firstResponse = await apiFetch<unknown>(`/umkms?${queryParams.toString()}`);
+    const umkms = extractList<T>(firstResponse);
+    const lastPage = getLastPage(firstResponse) ?? firstPage;
+
+    for (let batchStart = firstPage + 1; batchStart <= lastPage; batchStart += 8) {
+      const pages = Array.from(
+        { length: Math.min(8, lastPage - batchStart + 1) },
+        (_, index) => batchStart + index,
+      );
+      const responses = await Promise.all(
+        pages.map((page) => {
+          const pageParams = new URLSearchParams(queryParams);
+          pageParams.set("page", String(page));
+          return apiFetch<unknown>(`/umkms?${pageParams.toString()}`);
+        }),
+      );
+      for (const response of responses) {
+        umkms.push(...extractList<T>(response));
+      }
+    }
+
+    return umkms;
+  },
+
+  async getProducts<T = Record<string, unknown>>(
+    params?: Record<string, string | number>,
+  ): Promise<T[]> {
+    const queryParams = new URLSearchParams(
+      Object.entries({ per_page: 100, ...params }).map(([key, value]) => [key, String(value)]),
+    );
+    const firstPage = Number(params?.page ?? 1);
+    queryParams.set("page", String(firstPage));
+    const firstResponse = await apiFetch<unknown>(`/products?${queryParams.toString()}`);
+    const products = extractList<T>(firstResponse);
+    const lastPage = getLastPage(firstResponse) ?? firstPage;
+
+    for (let batchStart = firstPage + 1; batchStart <= lastPage; batchStart += 8) {
+      const pages = Array.from(
+        { length: Math.min(8, lastPage - batchStart + 1) },
+        (_, index) => batchStart + index,
+      );
+      const responses = await Promise.all(
+        pages.map((page) => {
+          const pageParams = new URLSearchParams(queryParams);
+          pageParams.set("page", String(page));
+          return apiFetch<unknown>(`/products?${pageParams.toString()}`);
+        }),
+      );
+      for (const response of responses) {
+        products.push(...extractList<T>(response));
+      }
+    }
+
+    return products;
   },
 
   async getTourism<T = Record<string, unknown>>(

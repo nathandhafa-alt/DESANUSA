@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import { emptyDb } from "@/data/emptyDb";
 import { seed } from "@/data/mock/seed";
 import {
+  mapApiProductToDomain,
   mapApiTourismToDomain,
+  mapApiUmkmToDomain,
   mapApiVillageToDomain,
   parseGoogleMapsCoordinates,
   publicImageUrl,
@@ -15,6 +17,7 @@ describe("API-backed village data", () => {
     expect(emptyDb.villages).toEqual([]);
     expect(emptyDb.users).toEqual([]);
     expect(emptyDb.tourism).toEqual([]);
+    expect(emptyDb.products).toEqual([]);
     expect(seed.villages.length).toBeGreaterThan(0);
   });
 
@@ -59,6 +62,46 @@ describe("API-backed village data", () => {
     expect(destination.gallery).toEqual([destination.image]);
     expect(publicImageUrl("data:image/jpeg;base64,ZmFrZQ==")).toBe(
       "data:image/jpeg;base64,ZmFrZQ==",
+    );
+  });
+
+  it("maps approved UMKM and stored photos into public listings", () => {
+    const item = mapApiUmkmToDomain({
+      id: 32,
+      village_id: 17,
+      owner_id: 8,
+      owner_name: "Siti",
+      name: "Keripik Desa",
+      category_name: "Makanan",
+      image: "umkm/7c12f206-6db8-4d12-8d42-6a1350e54283.jpg",
+      contact_phone: "08123456789",
+    });
+
+    expect(item.villageId).toBe("17");
+    expect(item.owner).toBe("Siti");
+    expect(item.phone).toBe("08123456789");
+    expect(item.image).toMatch(
+      /\/api\/media\/umkm\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/,
+    );
+  });
+
+  it("maps products and stored photos into the public catalog", () => {
+    const product = mapApiProductToDomain({
+      id: 45,
+      umkm_id: 32,
+      umkm_name: "Keripik Desa",
+      name: "Keripik Singkong",
+      price: "15000.00",
+      availability_status: "available",
+      image: "products/7c12f206-6db8-4d12-8d42-6a1350e54283.jpg",
+    });
+
+    expect(product.umkmId).toBe("32");
+    expect(product.category).toBe("Keripik Desa");
+    expect(product.price).toBe(15000);
+    expect(product.stock).toBe(1);
+    expect(product.image).toMatch(
+      /\/api\/media\/products\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/,
     );
   });
 

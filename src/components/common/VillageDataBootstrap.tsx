@@ -1,9 +1,16 @@
 import { useEffect } from "react";
 import { toast } from "sonner";
-import { desanusaService, type ApiTourism } from "@/services/desanusaService";
+import {
+  desanusaService,
+  type ApiProduct,
+  type ApiTourism,
+  type ApiUmkm,
+} from "@/services/desanusaService";
 import { db } from "@/services/store";
 import {
+  mapApiProductToDomain,
   mapApiTourismToDomain,
+  mapApiUmkmToDomain,
   mapApiVillageToDomain,
   VILLAGE_DATA_CHANGED_EVENT,
 } from "@/services/villageData";
@@ -15,9 +22,11 @@ export function VillageDataBootstrap() {
 
     const loadPublicData = async () => {
       const currentRequestId = ++requestId;
-      const [villagesResult, tourismResult] = await Promise.allSettled([
+      const [villagesResult, tourismResult, umkmResult, productsResult] = await Promise.allSettled([
         desanusaService.getVillages(),
         desanusaService.getTourism<ApiTourism>(),
+        desanusaService.getUmkms<ApiUmkm>({ per_page: 100 }),
+        desanusaService.getProducts<ApiProduct>({ per_page: 100 }),
       ]);
       if (!active || currentRequestId !== requestId) return;
 
@@ -33,6 +42,20 @@ export function VillageDataBootstrap() {
       } else {
         console.error("Gagal memuat destinasi wisata dari API.", tourismResult.reason);
         toast.error("Destinasi wisata gagal dimuat dari server. Periksa koneksi API lalu muat ulang.");
+      }
+
+      if (umkmResult.status === "fulfilled") {
+        db.set({ umkm: umkmResult.value.map(mapApiUmkmToDomain) });
+      } else {
+        console.error("Gagal memuat daftar UMKM dari API.", umkmResult.reason);
+        toast.error("Data UMKM gagal dimuat dari server. Periksa koneksi API lalu muat ulang.");
+      }
+
+      if (productsResult.status === "fulfilled") {
+        db.set({ products: productsResult.value.map(mapApiProductToDomain) });
+      } else {
+        console.error("Gagal memuat daftar produk UMKM dari API.", productsResult.reason);
+        toast.error("Data produk UMKM gagal dimuat dari server. Periksa koneksi API lalu muat ulang.");
       }
     };
 

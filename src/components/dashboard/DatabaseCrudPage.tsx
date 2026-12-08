@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useState, type FormEvent } from "react";
+import { Fragment, useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { DataTable, type Column } from "@/components/common/DataTable";
@@ -15,6 +15,7 @@ import type { User } from "@/types";
 
 export type DatabaseCrudRow = Record<string, unknown> & { id: string };
 export type DatabaseCrudValues = Record<string, string | boolean>;
+type AuthenticatedUser = NonNullable<ReturnType<typeof useAuth>["user"]>;
 
 export interface DatabaseCrudField {
   name: string;
@@ -41,15 +42,17 @@ export interface DatabaseCrudConfig {
     user: NonNullable<ReturnType<typeof useAuth>["user"]>,
     row?: DatabaseCrudRow,
   ) => DatabaseCrudField[];
-  list: () => Promise<DatabaseCrudRow[]>;
-  create?: (values: DatabaseCrudValues) => Promise<void>;
+  list: (user: AuthenticatedUser) => Promise<DatabaseCrudRow[]>;
+  create?: (values: DatabaseCrudValues, user: AuthenticatedUser) => Promise<void>;
   update?: (id: string, values: DatabaseCrudValues) => Promise<void>;
   archive?: (id: string) => Promise<void>;
   showRowNumbers?: boolean;
-  canCreate?: (user: NonNullable<ReturnType<typeof useAuth>["user"]>) => boolean;
-  canEdit?: (user: NonNullable<ReturnType<typeof useAuth>["user"]>) => boolean;
-  canArchive?: (user: NonNullable<ReturnType<typeof useAuth>["user"]>) => boolean;
-  defaults?: (user: NonNullable<ReturnType<typeof useAuth>["user"]>) => DatabaseCrudValues;
+  canCreate?: (user: AuthenticatedUser) => boolean;
+  canEdit?: (user: AuthenticatedUser) => boolean;
+  canArchive?: (user: AuthenticatedUser) => boolean;
+  hasRowActions?: (user: AuthenticatedUser) => boolean;
+  rowActions?: (row: DatabaseCrudRow, user: AuthenticatedUser, refresh: () => void) => ReactNode;
+  defaults?: (user: AuthenticatedUser) => DatabaseCrudValues;
   validate?: (values: DatabaseCrudValues) => string | undefined;
 }
 
@@ -86,16 +89,17 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
   const [pendingArchive, setPendingArchive] = useState<DatabaseCrudRow | null>(null);
 
   const reload = useCallback(async () => {
+    if (!user) return;
     setLoading(true);
     setLoadError("");
     try {
-      setRows(await config.list());
+      setRows(await config.list(user));
     } catch (error) {
       setLoadError(messageFrom(error));
     } finally {
       setLoading(false);
     }
-  }, [config]);
+  }, [config, user]);
 
   useEffect(() => {
     void reload();
@@ -152,6 +156,7 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
   const canCreate = Boolean(config.create && (config.canCreate?.(user) ?? true));
   const canEdit = Boolean(config.update && (config.canEdit?.(user) ?? true));
   const canArchive = Boolean(config.archive && (config.canArchive?.(user) ?? true));
+  const canUseRowActions = Boolean(config.rowActions && (config.hasRowActions?.(user) ?? true));
   const openForm = (row?: DatabaseCrudRow) => {
     const nextForm = row ? { row } : {};
     const nextFields = config.fields(user, row);
@@ -172,7 +177,7 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
     setSaving(true);
     try {
       if (form.row) await config.update?.(form.row.id, values);
-      else await config.create?.(values);
+      else await config.create?.(values, user);
       toast.success(`${config.singular} berhasil ${form.row ? "diperbarui" : "ditambahkan"}.`);
       closeForm();
       await reload();
@@ -352,6 +357,7 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
 
   const actions = (row: DatabaseCrudRow) => (
     <>
+      {canUseRowActions && config.rowActions?.(row, user, () => void reload())}
       {canEdit && (
         <Button
           variant="ghost"
@@ -415,7 +421,7 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
           columns={config.columns}
           searchText={config.searchText}
           searchPlaceholder={`Cari ${config.singular}…`}
-          actions={canEdit || canArchive ? actions : undefined}
+          actions={canEdit || canArchive || canUseRowActions ? actions : undefined}
           showRowNumbers={config.showRowNumbers}
           emptyTitle={`Belum ada ${config.singular}`}
           emptyDescription={
