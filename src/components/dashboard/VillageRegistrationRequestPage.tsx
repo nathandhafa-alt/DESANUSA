@@ -303,6 +303,7 @@ export function VillageRegistrationRequestPage() {
                 setDistrictId(event.target.value);
                 setVillageCode("");
                 setVillageName("");
+                setManualNewVillage(false);
               }}
               placeholder="Pilih kecamatan"
             />
@@ -376,8 +377,8 @@ export function VillageRegistrationRequestPage() {
               onChange={(event) => setLongitude(event.target.value)}
               placeholder="110.1234567"
             />
-            <FormInput label="Telepon kantor" value={contactPhone} onChange={(event) => setContactPhone(event.target.value)} />
-            <FormInput label="Email desa" type="email" value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} />
+              <FormInput label="Telepon kantor" value={contactPhone} onChange={(event) => setContactPhone(event.target.value)} />
+              <FormInput label="Email desa" type="email" value={contactEmail} onChange={(event) => setContactEmail(event.target.value)} />
           </div>
           <details className="rounded-xl border border-border p-4">
             <summary className="cursor-pointer text-sm font-medium">Informasi profil tambahan (opsional)</summary>

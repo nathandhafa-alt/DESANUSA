@@ -1,5 +1,6 @@
-import type { ApiVillage } from "@/services/desanusaService";
-import type { Village } from "@/types";
+import type { ApiTourism, ApiVillage } from "@/services/desanusaService";
+import { API_BASE_URL } from "@/lib/api";
+import type { Tourism, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
 
 export const VILLAGE_DATA_CHANGED_EVENT = "desanusa:villages-changed";
@@ -21,6 +22,14 @@ function slugify(value: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+export function publicImageUrl(value: unknown): string {
+  const image = text(value);
+  if (!image) return "";
+  if (image.startsWith("data:image/") || /^https?:\/\//i.test(image)) return image;
+  if (!/^(tourism|villages)\/[a-f0-9-]+\.jpg$/i.test(image)) return "";
+  return `${API_BASE_URL}/media/${image.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 function missionItems(value: ApiVillage["mission"]): string[] {
@@ -64,7 +73,7 @@ export function mapApiVillageToDomain(village: ApiVillage): Village {
     demographics: [],
     facilities: [],
     government: [],
-    image: text(village.image),
+    image: publicImageUrl(village.image),
     gallery: [],
     lat,
     lng,
@@ -75,6 +84,26 @@ export function mapApiVillageToDomain(village: ApiVillage): Village {
     email: text(village.email),
     connected: village.is_connected === true || numberValue(village.is_connected) === 1,
     social: { instagram: "", facebook: "", youtube: "" },
+    featured: false,
+  };
+}
+
+export function mapApiTourismToDomain(destination: ApiTourism): Tourism {
+  const image = publicImageUrl(destination.image);
+  return {
+    id: String(destination.id),
+    villageId: String(destination.village_id),
+    name: text(destination.name) || "Destinasi wisata",
+    category: text(destination.category_name) || "Wisata",
+    description: text(destination.description),
+    image,
+    gallery: image ? [image] : [],
+    hours: text(destination.operational_hours),
+    ticket: destination.ticket_price == null ? "" : String(destination.ticket_price),
+    facilities: [],
+    accessibility: text(destination.access_info),
+    lat: numberValue(destination.latitude),
+    lng: numberValue(destination.longitude),
     featured: false,
   };
 }

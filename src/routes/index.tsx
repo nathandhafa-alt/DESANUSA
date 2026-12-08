@@ -65,9 +65,9 @@ function Index() {
   const [q, setQ] = useState("");
   const [product, setProduct] = useState<Product | null>(null);
 
-  const featured = s.villages.filter((v) => v.featured).slice(0, 4);
+  const publishedVillages = s.villages;
   const potentials = s.potentials.slice(0, 3);
-  const tourism = s.tourism.filter((t) => t.featured).slice(0, 3);
+  const tourism = s.tourism.slice(0, 3);
   const products = [...s.products].sort((a, b) => b.sold - a.sold).slice(0, 4);
   const opportunities = s.opportunities.filter((o) => o.status === "Terbuka").slice(0, 3);
   const news = [...s.news].sort((a, b) => b.date.localeCompare(a.date));
@@ -178,7 +178,7 @@ function Index() {
       </section>
 
       {/* 3. Featured villages */}
-      <FeaturedVillages villages={featured} />
+      <FeaturedVillages villages={publishedVillages} />
 
       {/* 4. Categories */}
       <section className="bg-card py-20">

@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import { emptyDb } from "@/data/emptyDb";
 import { seed } from "@/data/mock/seed";
 import {
+  mapApiTourismToDomain,
   mapApiVillageToDomain,
   parseGoogleMapsCoordinates,
+  publicImageUrl,
   villageGoogleMapsUrl,
 } from "@/services/villageData";
 import { formatRegencyName } from "@/utils/format";
@@ -35,6 +37,29 @@ describe("API-backed village data", () => {
     expect(village.lng).toBe(110.4);
     expect(village.mission).toEqual(["Misi pertama", "Misi kedua"]);
     expect(villageGoogleMapsUrl(village)).toContain("query=-7.25%2C110.4");
+  });
+
+  it("maps approved destinations and stored photos into public tourism cards", () => {
+    const destination = mapApiTourismToDomain({
+      id: 21,
+      village_id: 17,
+      name: "Air Terjun Desa",
+      category_name: "Alam",
+      image: "tourism/7c12f206-6db8-4d12-8d42-6a1350e54283.jpg",
+      ticket_price: "5000.00",
+      latitude: "-7.25",
+      longitude: "110.4",
+    });
+
+    expect(destination.id).toBe("21");
+    expect(destination.villageId).toBe("17");
+    expect(destination.image).toMatch(
+      /\/api\/media\/tourism\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/,
+    );
+    expect(destination.gallery).toEqual([destination.image]);
+    expect(publicImageUrl("data:image/jpeg;base64,ZmFrZQ==")).toBe(
+      "data:image/jpeg;base64,ZmFrZQ==",
+    );
   });
 
   it("extracts coordinates from common Google Maps URLs and rejects invalid points", () => {

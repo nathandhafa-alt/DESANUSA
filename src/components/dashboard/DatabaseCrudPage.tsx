@@ -3,12 +3,14 @@ import { Pencil, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { DataTable, type Column } from "@/components/common/DataTable";
 import { ConfirmationDialog, Modal } from "@/components/common/Modal";
+import { Photo } from "@/components/common/Photo";
 import { EmptyState } from "@/components/common/States";
 import { FormInput, FormSelect, FormTextarea, type Option } from "@/components/forms/Fields";
+import { readImageAsDataUrl } from "@/components/forms/FileUpload";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { PageHeader } from "./PageHeader";
-import { parseGoogleMapsCoordinates } from "@/services/villageData";
+import { parseGoogleMapsCoordinates, publicImageUrl } from "@/services/villageData";
 import type { User } from "@/types";
 
 export type DatabaseCrudRow = Record<string, unknown> & { id: string };
@@ -17,7 +19,7 @@ export type DatabaseCrudValues = Record<string, string | boolean>;
 export interface DatabaseCrudField {
   name: string;
   label: string;
-  type?: "text" | "email" | "password" | "textarea" | "number" | "select" | "switch";
+  type?: "text" | "email" | "password" | "textarea" | "number" | "select" | "switch" | "image";
   required?: boolean;
   placeholder?: string;
   help?: string;
@@ -79,6 +81,7 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
   const [values, setValues] = useState<DatabaseCrudValues>({});
   const [options, setOptions] = useState<Record<string, Option[]>>({});
   const [saving, setSaving] = useState(false);
+  const [readingImage, setReadingImage] = useState(false);
   const [pendingArchive, setPendingArchive] = useState<DatabaseCrudRow | null>(null);
 
   const reload = useCallback(async () => {
@@ -247,6 +250,46 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
         />
       );
     }
+    if (field.type === "image") {
+      const image = publicImageUrl(value);
+      return (
+        <div key={field.name} className="space-y-2 sm:col-span-2">
+          <label className="block text-sm font-medium" htmlFor={`upload-${field.name}`}>
+            {field.label} {field.required && <span className="text-destructive">*</span>}
+          </label>
+          {image && (
+            <div className="aspect-video w-full max-w-sm overflow-hidden rounded-xl border border-border bg-muted">
+              <Photo src={image} alt={`Pratinjau ${field.label.toLowerCase()}`} />
+            </div>
+          )}
+          <input
+            id={`upload-${field.name}`}
+            type="file"
+            accept="image/*"
+            required={field.required && !image}
+            disabled={readingImage}
+            className="block w-full text-sm text-muted-foreground file:mr-3 file:rounded-lg file:border-0 file:bg-secondary file:px-4 file:py-2 file:font-medium file:text-foreground"
+            onChange={(event) => {
+              const file = event.currentTarget.files?.[0];
+              event.currentTarget.value = "";
+              if (!file) return;
+              if (!file.type.startsWith("image/")) {
+                toast.error("Pilih berkas foto dengan format gambar.");
+                return;
+              }
+              setReadingImage(true);
+              void readImageAsDataUrl(file)
+                .then((dataUrl) => setValue(dataUrl))
+                .catch((error: unknown) =>
+                  toast.error(error instanceof Error ? error.message : "Foto tidak dapat dibaca."),
+                )
+                .finally(() => setReadingImage(false));
+            }}
+          />
+          {field.help && <p className="text-xs text-muted-foreground">{field.help}</p>}
+        </div>
+      );
+    }
     if (field.type === "switch") {
       return (
         <label
@@ -391,9 +434,11 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
           <form onSubmit={(event) => void submit(event)} className="grid gap-4 sm:grid-cols-2">
             {fields.map(renderField)}
             <div className="flex gap-2 sm:col-span-2">
-              <Button type="submit" disabled={saving}>
+              <Button type="submit" disabled={saving || readingImage}>
                 {saving
                   ? "Menyimpan…"
+                  : readingImage
+                    ? "Memproses foto…"
                   : form.row
                     ? "Simpan perubahan"
                     : `Tambah ${config.singular}`}

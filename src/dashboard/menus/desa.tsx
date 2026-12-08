@@ -1,7 +1,6 @@
 import {
   Bell,
   Building2,
-  FilePlus2,
   Handshake,
   LayoutDashboard,
   MapPinned,
@@ -13,7 +12,6 @@ import {
 import { AdminOverview } from "@/components/dashboard/AdminOverview";
 import { DatabaseCrudPage } from "@/components/dashboard/DatabaseCrudPage";
 import { NotificationsPage } from "@/components/dashboard/NotificationsPage";
-import { VillageRegistrationRequestPage } from "@/components/dashboard/VillageRegistrationRequestPage";
 import {
   newsCrud,
   opportunityCrud,
@@ -32,12 +30,6 @@ export const menu: MenuItem[] = [
     label: "Profil Desa",
     icon: Building2,
     component: () => <DatabaseCrudPage config={villageProfileCrud} />,
-  },
-  {
-    key: "ajukan-desa",
-    label: "Ajukan Penambahan Desa",
-    icon: FilePlus2,
-    component: VillageRegistrationRequestPage,
   },
   {
     key: "potensi",

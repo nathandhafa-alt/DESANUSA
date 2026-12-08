@@ -44,6 +44,21 @@ export interface ApiVillage {
   is_connected?: boolean | number;
 }
 
+export interface ApiTourism {
+  id: number | string;
+  village_id: number | string;
+  name: string;
+  category_name?: string | null;
+  description?: string | null;
+  image?: string | null;
+  address?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+  ticket_price?: number | string | null;
+  operational_hours?: string | null;
+  access_info?: string | null;
+}
+
 export interface LoginResponseData {
   token: string;
   token_type?: string;
@@ -313,11 +328,33 @@ export const desanusaService = {
   async getTourism<T = Record<string, unknown>>(
     params?: Record<string, string | number>,
   ): Promise<T[]> {
-    const query = params
-      ? "?" + new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString()
-      : "";
-    const res = await apiFetch<unknown>(`/tourism${query}`);
-    return extractList<T>(res);
+    const queryParams = new URLSearchParams(
+      Object.entries({ per_page: 100, ...params }).map(([key, value]) => [key, String(value)]),
+    );
+    const firstPage = Number(params?.page ?? 1);
+    queryParams.set("page", String(firstPage));
+    const firstResponse = await apiFetch<unknown>(`/tourism?${queryParams.toString()}`);
+    const destinations = extractList<T>(firstResponse);
+    const lastPage = getLastPage(firstResponse) ?? firstPage;
+
+    for (let batchStart = firstPage + 1; batchStart <= lastPage; batchStart += 8) {
+      const pages = Array.from(
+        { length: Math.min(8, lastPage - batchStart + 1) },
+        (_, index) => batchStart + index,
+      );
+      const responses = await Promise.all(
+        pages.map((page) => {
+          const pageParams = new URLSearchParams(queryParams);
+          pageParams.set("page", String(page));
+          return apiFetch<unknown>(`/tourism?${pageParams.toString()}`);
+        }),
+      );
+      for (const response of responses) {
+        destinations.push(...extractList<T>(response));
+      }
+    }
+
+    return destinations;
   },
 
   async getNews<T = Record<string, unknown>>(

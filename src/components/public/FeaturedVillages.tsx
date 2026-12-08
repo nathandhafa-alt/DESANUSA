@@ -8,19 +8,36 @@ import type { Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
 
 const REPEAT_COUNT = 5;
+const PAGE_SIZE = 8;
 
 export function FeaturedVillages({ villages }: { villages: Village[] }) {
-  const repeatedVillages = useMemo(
-    () => Array.from({ length: REPEAT_COUNT }, () => villages).flat(),
-    [villages],
+  const [page, setPage] = useState(0);
+  const pageCount = Math.ceil(villages.length / PAGE_SIZE);
+  const pageVillages = useMemo(
+    () => villages.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE),
+    [page, villages],
   );
-  const initialIndex = villages.length * Math.floor(REPEAT_COUNT / 2);
+  const repeatedVillages = useMemo(
+    () => Array.from({ length: REPEAT_COUNT }, () => pageVillages).flat(),
+    [pageVillages],
+  );
+  const initialIndex = pageVillages.length * Math.floor(REPEAT_COUNT / 2);
   const [carouselRef, carouselApi] = useEmblaCarousel({
     align: "center",
     loop: true,
     startIndex: initialIndex,
   });
-  const [selectedIndex, setSelectedIndex] = useState(initialIndex);
+  const [selectedIndex, setSelectedIndex] = useState(0);
+
+  useEffect(() => {
+    setPage((current) => Math.min(current, Math.max(0, pageCount - 1)));
+  }, [pageCount]);
+
+  useEffect(() => {
+    if (!carouselApi) return;
+    carouselApi.scrollTo(initialIndex, false);
+    setSelectedIndex(initialIndex);
+  }, [carouselApi, initialIndex]);
 
   const updateSelectedIndex = useCallback(() => {
     if (carouselApi) setSelectedIndex(carouselApi.selectedScrollSnap());
@@ -61,11 +78,12 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
     };
   }, [carouselApi, villages.length]);
 
-  const activeVillage = villages.length > 0 ? villages[selectedIndex % villages.length] : undefined;
+  const activeVillage =
+    pageVillages.length > 0 ? pageVillages[selectedIndex % pageVillages.length] : undefined;
 
   return (
     <section
-      aria-label="Desa pilihan"
+      aria-label="Desa yang sudah terbit"
       className="relative isolate overflow-hidden bg-[#f9f8f6] pb-9 pt-7 md:py-16"
     >
       <div
@@ -96,7 +114,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
       <header className="container-page relative z-10 flex flex-col gap-3 pb-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-3">
         <div>
           <p className="eyebrow mb-1 text-[10.5px] text-[#6f623d] sm:mb-2 sm:text-xs">
-            Desa pilihan
+            Desa terbit
           </p>
           <h2 className="display mb-2 text-[30px] text-foreground sm:mb-3 md:text-5xl">
             Setiap desa punya cerita
@@ -106,12 +124,39 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
             kenali potensinya.
           </p>
         </div>
-        <Link
-          to="/desa"
-          className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-foreground/15 bg-white/90 px-3.5 py-2 text-xs font-medium text-foreground shadow-soft transition hover:-translate-y-0.5 hover:border-foreground/35 hover:bg-white sm:gap-2 sm:px-5 sm:py-3 sm:text-sm"
-        >
-          Semua desa <ArrowUpRight className="size-4" />
-        </Link>
+        <div className="flex items-center gap-2">
+          {pageCount > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Halaman desa sebelumnya"
+                disabled={page === 0}
+                onClick={() => setPage((current) => Math.max(0, current - 1))}
+                className="flex size-9 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground disabled:opacity-40"
+              >
+                <ArrowLeft className="size-4" />
+              </button>
+              <span className="text-xs tabular-nums text-muted-foreground">
+                {page + 1}/{pageCount}
+              </span>
+              <button
+                type="button"
+                aria-label="Halaman desa berikutnya"
+                disabled={page >= pageCount - 1}
+                onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
+                className="flex size-9 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground disabled:opacity-40"
+              >
+                <ArrowRight className="size-4" />
+              </button>
+            </>
+          )}
+          <Link
+            to="/desa"
+            className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-foreground/15 bg-white/90 px-3.5 py-2 text-xs font-medium text-foreground shadow-soft transition hover:-translate-y-0.5 hover:border-foreground/35 hover:bg-white sm:gap-2 sm:px-5 sm:py-3 sm:text-sm"
+          >
+            Semua desa <ArrowUpRight className="size-4" />
+          </Link>
+        </div>
       </header>
 
       {activeVillage ? (
@@ -131,9 +176,11 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
             <div className="flex touch-pan-y gap-3 sm:gap-[18px]">
               {repeatedVillages.map((village, index) => {
                 const offset =
-                  ((index - selectedIndex + repeatedVillages.length * 1.5) %
-                    repeatedVillages.length) -
-                  repeatedVillages.length / 2;
+                  repeatedVillages.length === 0
+                    ? 0
+                    : ((index - selectedIndex + repeatedVillages.length * 1.5) %
+                        repeatedVillages.length) -
+                      repeatedVillages.length / 2;
                 const distance = Math.abs(offset);
                 const scale = Math.max(0.7, 1.08 - 0.17 * distance);
                 const rotateY = Math.max(-22, Math.min(22, -offset * 13));
@@ -168,7 +215,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
                         </span>
                       </span>
                       <span className="text-xs font-semibold tabular-nums text-white/90">
-                        {String((index % villages.length) + 1).padStart(2, "0")}
+                        {String((page * PAGE_SIZE + (index % pageVillages.length)) + 1).padStart(2, "0")}
                       </span>
                     </div>
                   </article>

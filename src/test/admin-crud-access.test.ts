@@ -38,12 +38,22 @@ describe("database-backed admin permissions", () => {
       address: "Alamat desa",
       latitude: "-7.25",
       longitude: "110.3",
+      status: "published",
     };
     expect(villageMasterCrud.validate?.(values)).toBeUndefined();
     expect(villageProfileCrud.validate?.(values)).toBeUndefined();
     expect(villageMasterCrud.validate?.({ ...values, longitude: "" })).toContain("wajib diisi");
     expect(villageProfileCrud.validate?.({ ...values, address: "" })).toContain("Alamat");
     expect(villageProfileCrud.validate?.({ ...values, latitude: "-91" })).toContain("Latitude");
+  });
+
+  it("allows saving a village profile draft before location details are complete", () => {
+    expect(
+      villageProfileCrud.validate?.({
+        name: "Desa Uji",
+        status: "draft",
+      }),
+    ).toBeUndefined();
   });
 
   it("allows village admins to create staff accounts only through the staff workflow", () => {

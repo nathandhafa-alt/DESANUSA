@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { Check, ClipboardCheck, RefreshCw, X } from "lucide-react";
 import { toast } from "sonner";
 import { DataTable, type Column } from "@/components/common/DataTable";
+import { Photo } from "@/components/common/Photo";
 import { EmptyState } from "@/components/common/States";
 import { PageHeader, Panel } from "@/components/dashboard/PageHeader";
 import { FormTextarea } from "@/components/forms/Fields";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch, ApiException } from "@/lib/api";
+import { publicImageUrl } from "@/services/villageData";
 import { tanggal } from "@/utils/format";
 import { notifyVillageDataChanged } from "@/services/villageData";
 
@@ -117,12 +119,15 @@ export function AdminContentReviewPage() {
       });
       toast.success(
         decision === "approve"
-        ? selected.type === "pendaftaran_desa"
-          ? "Desa disetujui dan akun pengaju telah terhubung."
-          : "Konten disetujui dan dipublikasikan."
+          ? selected.type === "pendaftaran_desa"
+            ? "Desa disetujui dan akun pengaju telah terhubung."
+            : "Konten disetujui dan dipublikasikan."
           : "Konten ditolak dan catatan dikirim.",
       );
-      if (["profil_desa", "pendaftaran_desa"].includes(selected.type) && decision === "approve") {
+      if (
+        ["profil_desa", "pendaftaran_desa", "destinasi"].includes(selected.type) &&
+        decision === "approve"
+      ) {
         notifyVillageDataChanged();
       }
       setSelected(null);
@@ -229,6 +234,14 @@ export function AdminContentReviewPage() {
           </DialogDescription>
           {selected && (
             <div className="max-h-56 space-y-3 overflow-y-auto rounded-2xl bg-muted/50 p-4 text-sm">
+              {publicImageUrl(selected.content.image) && (
+                  <div className="aspect-video w-full overflow-hidden rounded-xl border border-border">
+                    <Photo
+                      src={publicImageUrl(selected.content.image)}
+                      alt={`Foto ${selected.title}`}
+                    />
+                  </div>
+                )}
               {detailFields.map(({ key, label }) => {
                 const value = selected.content[key];
                 if (typeof value !== "string" && typeof value !== "number") return null;
