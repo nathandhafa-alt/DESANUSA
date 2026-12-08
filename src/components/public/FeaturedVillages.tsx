@@ -66,7 +66,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
   return (
     <section
       aria-label="Desa pilihan"
-      className="relative isolate overflow-hidden bg-[#f9f8f6] py-14 md:py-16"
+      className="relative isolate overflow-hidden bg-[#f9f8f6] pb-9 pt-7 md:py-16"
     >
       <div
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -82,41 +82,53 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.7 }}
             >
-              <Photo src={activeVillage.image} alt="" className="scale-105 blur-2xl" />
+              <Photo
+                src={activeVillage.image}
+                alt=""
+                className="scale-105 blur-[14px] sm:blur-2xl"
+              />
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_56%,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.7)_66%,rgba(255,255,255,0.88)_100%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_56%,rgba(255,255,255,0.28)_0%,rgba(255,255,255,0.58)_66%,rgba(255,255,255,0.82)_100%)] md:bg-[radial-gradient(ellipse_at_50%_56%,rgba(255,255,255,0.26)_0%,rgba(255,255,255,0.56)_66%,rgba(255,255,255,0.8)_100%)]" />
       </div>
 
-      <header className="container-page relative z-10 flex flex-col gap-6 pb-3 sm:flex-row sm:items-end sm:justify-between">
+      <header className="container-page relative z-10 flex flex-col gap-3 pb-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-3">
         <div>
-          <p className="eyebrow mb-2 text-[#6f623d]">Desa pilihan</p>
-          <h2 className="display mb-3 text-4xl text-foreground md:text-5xl">
+          <p className="eyebrow mb-1 text-[10.5px] text-[#6f623d] sm:mb-2 sm:text-xs">
+            Desa pilihan
+          </p>
+          <h2 className="display mb-2 text-[30px] text-foreground sm:mb-3 md:text-5xl">
             Setiap desa punya cerita
           </h2>
-          <p className="max-w-2xl text-sm leading-relaxed text-foreground/75 md:text-base">
+          <p className="mb-1 max-w-2xl text-[13px] leading-[1.5] text-foreground/75 sm:mb-0 md:text-base">
             Dari kebun teh lereng Lawu hingga negeri di atas awan — masuk ke portal tiap desa dan
             kenali potensinya.
           </p>
         </div>
         <Link
           to="/desa"
-          className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full border border-foreground/15 bg-white/90 px-5 py-3 text-sm font-medium text-foreground shadow-soft transition hover:-translate-y-0.5 hover:border-foreground/35 hover:bg-white"
+          className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-foreground/15 bg-white/90 px-3.5 py-2 text-xs font-medium text-foreground shadow-soft transition hover:-translate-y-0.5 hover:border-foreground/35 hover:bg-white sm:gap-2 sm:px-5 sm:py-3 sm:text-sm"
         >
           Semua desa <ArrowUpRight className="size-4" />
         </Link>
       </header>
 
       {activeVillage ? (
-        <div className="relative z-10 mt-2">
+        <div className="relative z-10 mt-0 sm:mt-2">
           <div
-            className="overflow-hidden px-3 py-8 sm:px-8 md:px-12"
+            className="overflow-hidden px-0 py-6 sm:px-8 sm:py-8 md:px-12"
             ref={carouselRef}
             role="region"
             aria-label="Jelajahi desa pilihan"
+            style={{
+              WebkitMaskImage:
+                "linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.6) 8%, #000 18%, #000 82%, rgba(0, 0, 0, 0.6) 92%, transparent 100%)",
+              maskImage:
+                "linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.6) 8%, #000 18%, #000 82%, rgba(0, 0, 0, 0.6) 92%, transparent 100%)",
+            }}
           >
-            <div className="flex touch-pan-y gap-[18px]">
+            <div className="flex touch-pan-y gap-3 sm:gap-[18px]">
               {repeatedVillages.map((village, index) => {
                 const offset =
                   ((index - selectedIndex + repeatedVillages.length * 1.5) %
@@ -131,7 +143,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
                   <article
                     key={`${village.id}-${index}`}
                     aria-hidden="true"
-                    className={`relative aspect-[2/3] w-[min(72vw,264px)] shrink-0 overflow-hidden rounded-xl border-2 transition-[border-color,box-shadow] duration-300 ${
+                    className={`relative aspect-[2/3] w-[228px] shrink-0 overflow-hidden rounded-xl border-2 transition-[border-color,box-shadow] duration-300 md:w-[264px] ${
                       index === selectedIndex
                         ? "border-white shadow-[0_26px_56px_rgba(20,20,18,0.38)]"
                         : "border-white/75 shadow-[0_14px_32px_rgba(20,20,18,0.22)]"
@@ -149,7 +161,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
                     />
                     <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/40 to-black/75" />
                     <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3 sm:p-4">
-                      <span className="inline-flex min-w-0 items-center gap-1 rounded-full border border-white/35 bg-white/20 px-2.5 py-1 text-[10px] font-medium text-white backdrop-blur-md sm:text-[11px]">
+                      <span className="inline-flex min-w-0 items-center gap-1 rounded-full border border-white/35 bg-white/20 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-md sm:px-2.5 sm:text-[11px]">
                         <MapPin className="size-3 shrink-0" />
                         <span className="truncate">
                           {formatRegencyName(village.regency).replace(/^Kabupaten /, "Kab. ")}
@@ -166,10 +178,10 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
           </div>
 
           <div
-            className="pointer-events-none absolute inset-0 flex items-center justify-center px-14 text-center sm:px-20"
+            className="pointer-events-none absolute inset-x-0 top-[58%] flex -translate-y-1/2 items-center justify-center px-14 text-center sm:px-20"
             aria-live="polite"
           >
-            <div className="pointer-events-auto max-w-[580px] text-white [text-shadow:0_3px_20px_rgba(0,0,0,0.8)]">
+            <div className="pointer-events-auto max-w-[330px] text-white [text-shadow:0_3px_20px_rgba(0,0,0,0.8)] sm:max-w-[580px]">
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={activeVillage.id}
@@ -178,20 +190,20 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
                   exit={{ opacity: 0, y: -8 }}
                   transition={{ duration: 0.25 }}
                 >
-                  <h3 className="font-sans text-2xl font-bold uppercase leading-tight tracking-[0.08em] sm:text-3xl">
+                  <h3 className="font-sans text-2xl font-bold uppercase leading-[1.14] tracking-[0.07em] sm:text-[34px] sm:tracking-[0.08em]">
                     {activeVillage.name}
                   </h3>
-                  <div className="mx-auto my-3 h-px w-9 bg-white/90" />
-                  <p className="mx-auto mb-4 max-w-[40ch] text-xs leading-relaxed text-white/95 sm:text-sm">
+                  <div className="mx-auto my-[11px] h-px w-7 bg-white/90 sm:my-3 sm:w-9" />
+                  <p className="mx-auto mb-3.5 max-w-[32ch] text-[12.5px] leading-[1.48] text-white/95 sm:mb-4 sm:max-w-[40ch] sm:text-sm">
                     {activeVillage.tagline}
                   </p>
                   <Link
                     to="/desa/$slug"
                     params={{ slug: activeVillage.slug }}
-                    className="inline-flex items-center gap-2 rounded-full bg-white/95 py-1.5 pl-4 pr-1.5 text-xs font-semibold text-foreground shadow-lg transition hover:bg-white"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/95 py-1.5 pl-3.5 pr-1.5 text-xs font-semibold text-foreground shadow-lg transition hover:bg-white sm:gap-2 sm:pl-4"
                   >
                     Jelajahi desa
-                    <span className="flex size-7 items-center justify-center rounded-full bg-foreground text-white">
+                    <span className="flex size-5 items-center justify-center rounded-full bg-foreground text-white sm:size-7">
                       <ArrowUpRight className="size-4" />
                     </span>
                   </Link>
@@ -204,7 +216,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
             type="button"
             onClick={() => carouselApi?.scrollPrev()}
             aria-label="Desa sebelumnya"
-            className="absolute left-2 top-1/2 z-20 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground shadow-soft backdrop-blur transition hover:bg-white sm:left-5 sm:size-11"
+            className="absolute left-2.5 top-1/2 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground shadow-soft backdrop-blur transition hover:bg-white sm:left-5 sm:size-11"
           >
             <ArrowLeft className="size-4" />
           </button>
@@ -212,7 +224,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
             type="button"
             onClick={() => carouselApi?.scrollNext()}
             aria-label="Desa berikutnya"
-            className="absolute right-2 top-1/2 z-20 flex size-9 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground shadow-soft backdrop-blur transition hover:bg-white sm:right-5 sm:size-11"
+            className="absolute right-2.5 top-1/2 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground shadow-soft backdrop-blur transition hover:bg-white sm:right-5 sm:size-11"
           >
             <ArrowRight className="size-4" />
           </button>
