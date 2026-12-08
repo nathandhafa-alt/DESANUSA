@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
+import AutoScroll from "embla-carousel-auto-scroll";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -22,12 +23,29 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
     [pageVillages],
   );
   const initialIndex = pageVillages.length * Math.floor(REPEAT_COUNT / 2);
-  const [carouselRef, carouselApi] = useEmblaCarousel({
-    align: "center",
-    loop: true,
-    startIndex: initialIndex,
-  });
+  const autoScroll = useMemo(
+    () =>
+      AutoScroll({
+        speed: 0.6,
+        startDelay: 0,
+        playOnInit: false,
+        stopOnFocusIn: false,
+        stopOnInteraction: false,
+        stopOnMouseEnter: false,
+      }),
+    [],
+  );
+  const [carouselRef, carouselApi] = useEmblaCarousel(
+    {
+      align: "center",
+      loop: true,
+      startIndex: initialIndex,
+    },
+    [autoScroll],
+  );
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isHovered, setIsHovered] = useState(false);
+  const [hasFocus, setHasFocus] = useState(false);
 
   useEffect(() => {
     setPage((current) => Math.min(current, Math.max(0, pageCount - 1)));
@@ -56,27 +74,15 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
 
   useEffect(() => {
     if (!carouselApi || villages.length < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    let timer: number;
-    const scheduleNext = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        carouselApi.scrollNext();
-        scheduleNext();
-      }, 7000);
-    };
-    const pauseOnInteraction = () => scheduleNext();
+    if (isHovered || hasFocus || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      autoScroll.stop();
+      return;
+    }
 
-    scheduleNext();
-    carouselApi.on("pointerDown", pauseOnInteraction);
-    carouselApi.on("select", pauseOnInteraction);
-    return () => {
-      window.clearTimeout(timer);
-      carouselApi.off("pointerDown", pauseOnInteraction);
-      carouselApi.off("select", pauseOnInteraction);
-    };
-  }, [carouselApi, villages.length]);
+    autoScroll.play();
+    return () => autoScroll.stop();
+  }, [autoScroll, carouselApi, hasFocus, isHovered, villages.length]);
 
   const activeVillage =
     pageVillages.length > 0 ? pageVillages[selectedIndex % pageVillages.length] : undefined;
@@ -160,7 +166,18 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
       </header>
 
       {activeVillage ? (
-        <div className="relative z-10 mt-0 sm:mt-2">
+        <div
+          className="relative z-10 mt-0 sm:mt-2"
+          onPointerEnter={() => setIsHovered(true)}
+          onPointerLeave={() => setIsHovered(false)}
+          onFocusCapture={() => setHasFocus(true)}
+          onBlurCapture={(event) => {
+            const nextTarget = event.relatedTarget;
+            if (!(nextTarget instanceof Node) || !event.currentTarget.contains(nextTarget)) {
+              setHasFocus(false);
+            }
+          }}
+        >
           <div
             className="overflow-hidden px-0 py-6 sm:px-8 sm:py-8 md:px-12"
             ref={carouselRef}
@@ -215,7 +232,10 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
                         </span>
                       </span>
                       <span className="text-xs font-semibold tabular-nums text-white/90">
-                        {String((page * PAGE_SIZE + (index % pageVillages.length)) + 1).padStart(2, "0")}
+                        {String(page * PAGE_SIZE + (index % pageVillages.length) + 1).padStart(
+                          2,
+                          "0",
+                        )}
                       </span>
                     </div>
                   </article>

@@ -5,7 +5,7 @@ import { DataTable, type Column } from "@/components/common/DataTable";
 import { Photo } from "@/components/common/Photo";
 import { EmptyState } from "@/components/common/States";
 import { PageHeader, Panel } from "@/components/dashboard/PageHeader";
-import { FormTextarea } from "@/components/forms/Fields";
+import { FormInput, FormTextarea } from "@/components/forms/Fields";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { apiFetch, ApiException } from "@/lib/api";
@@ -35,14 +35,27 @@ interface ReviewSubmission {
   content: Record<string, unknown>;
 }
 
+interface IssuedVillageAccount {
+  email: string;
+  temporary_password: string;
+}
+
 interface SubmissionResponse {
   success: boolean;
   data: ReviewSubmission[];
 }
 
+interface ReviewResponse {
+  success: boolean;
+  message?: string;
+  data?: {
+    account?: IssuedVillageAccount;
+  };
+}
+
 const typeLabels: Record<SubmissionType, string> = {
   profil_desa: "Profil desa",
-  pendaftaran_desa: "Pendaftaran desa baru",
+  pendaftaran_desa: "Pengajuan akun desa",
   potensi: "Potensi",
   destinasi: "Destinasi",
   umkm: "UMKM",
@@ -58,6 +71,8 @@ const detailFields: { key: string; label: string }[] = [
   { key: "village_code", label: "Kode desa" },
   { key: "requester_name", label: "Pengaju" },
   { key: "requester_email", label: "Email pengaju" },
+  { key: "requester_phone", label: "Telepon pengaju" },
+  { key: "representative_position", label: "Jabatan pengaju" },
   { key: "province_name", label: "Provinsi" },
   { key: "regency_name", label: "Kabupaten/Kota" },
   { key: "district_name", label: "Kecamatan" },
@@ -85,6 +100,7 @@ export function AdminContentReviewPage() {
   const [selected, setSelected] = useState<ReviewSubmission | null>(null);
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
+  const [issuedAccount, setIssuedAccount] = useState<IssuedVillageAccount | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -114,14 +130,18 @@ export function AdminContentReviewPage() {
     }
     setSaving(true);
     try {
-      await apiFetch(`/admin/content-submissions/${selected.type}/${selected.id}`, {
-        method: "PATCH",
-        body: JSON.stringify({ decision, notes: notes.trim() || null }),
-      });
+      const response = await apiFetch<ReviewResponse>(
+        `/admin/content-submissions/${selected.type}/${selected.id}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ decision, notes: notes.trim() || null }),
+        },
+      );
+      if (response.data?.account) setIssuedAccount(response.data.account);
       toast.success(
         decision === "approve"
           ? selected.type === "pendaftaran_desa"
-            ? "Desa disetujui dan akun pengaju telah terhubung."
+            ? "Pengajuan disetujui dan akun admin desa berhasil dibuat."
             : "Konten disetujui dan dipublikasikan."
           : "Konten ditolak dan catatan dikirim.",
       );
@@ -181,8 +201,8 @@ export function AdminContentReviewPage() {
   return (
     <>
       <PageHeader
-        title="Persetujuan konten desa"
-        description="Tinjau perubahan dalam cakupan wilayah. Konten yang disetujui akan dipublikasikan."
+        title="Persetujuan konten dan akun desa"
+        description="Tinjau konten desa dan pengajuan akun. Akun admin desa hanya dibuat setelah Super Admin menyetujui pengajuan."
         actions={
           <Button variant="outline" onClick={() => void load()} disabled={loading}>
             <RefreshCw className={loading ? "animate-spin" : ""} /> Muat ulang
@@ -227,7 +247,7 @@ export function AdminContentReviewPage() {
         }}
       >
         <DialogContent className="w-[calc(100%-1.5rem)] rounded-3xl sm:max-w-lg">
-          <DialogTitle>Tinjau konten desa</DialogTitle>
+          <DialogTitle>Tinjau pengajuan</DialogTitle>
           <DialogDescription>
             {selected
               ? `${typeLabels[selected.type]} · ${selected.village_name} · ${selected.title || "Profil desa"}`
@@ -236,13 +256,23 @@ export function AdminContentReviewPage() {
           {selected && (
             <div className="max-h-56 space-y-3 overflow-y-auto rounded-2xl bg-muted/50 p-4 text-sm">
               {publicImageUrl(selected.content.image) && (
-                  <div className="aspect-video w-full overflow-hidden rounded-xl border border-border">
-                    <Photo
-                      src={publicImageUrl(selected.content.image)}
-                      alt={`Foto ${selected.title}`}
-                    />
-                  </div>
-                )}
+                <div className="aspect-video w-full overflow-hidden rounded-xl border border-border">
+                  <Photo
+                    src={publicImageUrl(selected.content.image)}
+                    alt={`Foto ${selected.title}`}
+                  />
+                </div>
+              )}
+              {typeof selected.content.maps_url === "string" && selected.content.maps_url && (
+                <a
+                  href={selected.content.maps_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex font-medium text-primary underline"
+                >
+                  Buka lokasi pengajuan di Google Maps
+                </a>
+              )}
               {detailFields.map(({ key, label }) => {
                 const value = selected.content[key];
                 if (typeof value !== "string" && typeof value !== "number") return null;
@@ -274,9 +304,54 @@ export function AdminContentReviewPage() {
               <X /> Tolak & arsipkan
             </Button>
             <Button disabled={saving} onClick={() => void review("approve")}>
-              <Check /> {selected?.type === "pendaftaran_desa" ? "Setujui & hubungkan admin" : "Setujui & publikasikan"}
+              <Check />{" "}
+              {selected?.type === "pendaftaran_desa"
+                ? "Setujui & buat akun"
+                : "Setujui & publikasikan"}
             </Button>
           </div>
+        </DialogContent>
+      </Dialog>
+      <Dialog
+        open={issuedAccount !== null}
+        onOpenChange={(open) => {
+          if (!open) setIssuedAccount(null);
+        }}
+      >
+        <DialogContent className="w-[calc(100%-1.5rem)] rounded-3xl sm:max-w-lg">
+          <DialogTitle>Akun admin desa berhasil dibuat</DialogTitle>
+          <DialogDescription>
+            Sampaikan kata sandi sementara ini kepada perwakilan melalui jalur pribadi. Kata sandi
+            hanya ditampilkan pada kesempatan ini dan wajib diganti saat pertama kali masuk.
+          </DialogDescription>
+          {issuedAccount && (
+            <div className="space-y-4">
+              <FormInput label="Email akun desa" value={issuedAccount.email} readOnly />
+              <FormInput
+                label="Kata sandi sementara"
+                value={issuedAccount.temporary_password}
+                readOnly
+                autoComplete="off"
+              />
+              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                <Button variant="outline" onClick={() => setIssuedAccount(null)}>
+                  Selesai
+                </Button>
+                <Button
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(issuedAccount.temporary_password);
+                      toast.success("Kata sandi sementara disalin.");
+                    } catch {
+                      toast.error("Kata sandi tidak dapat disalin. Salin secara manual.");
+                    }
+                  }}
+                >
+                  Salin kata sandi
+                </Button>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </>

@@ -154,6 +154,9 @@ function Index() {
                 <Button asChild variant="glass" size="xl">
                   <Link to="/investasi">Temukan Peluang</Link>
                 </Button>
+                <Button asChild variant="glass" size="xl">
+                  <Link to="/gabung-desa">Ajukan Akun Desa</Link>
+                </Button>
               </div>
             </motion.div>
           </div>

@@ -1,12 +1,17 @@
 import { Link, useNavigate, useRouter } from "@tanstack/react-router";
-import { Bell, LayoutDashboard, LogOut } from "lucide-react";
+import { Bell, KeyRound, LayoutDashboard, LogOut } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { FormInput } from "@/components/forms/Fields";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useNotifications } from "@/hooks/use-notifications";
 import { cn } from "@/lib/utils";
+import { authService } from "@/services/desanusaService";
 import { initials, waktu } from "@/utils/format";
 import { ROLE_LABEL } from "@/utils/roles";
 
@@ -82,33 +87,123 @@ export function NotificationDropdown({ className }: { className?: string }) {
 }
 
 export function ProfileDropdown({ className }: { className?: string }) {
-  const { user, logout } = useAuth();
+  const { user, logout, loginWithUser } = useAuth();
   const navigate = useNavigate();
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [savingPassword, setSavingPassword] = useState(false);
+  const mustChangePassword = Boolean(user?.mustChangePassword);
+
+  useEffect(() => {
+    if (mustChangePassword) setPasswordDialogOpen(true);
+  }, [mustChangePassword]);
+
   if (!user) return null;
+
+  async function changePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (newPassword !== confirmPassword) {
+      toast.error("Konfirmasi kata sandi baru tidak sama.");
+      return;
+    }
+
+    setSavingPassword(true);
+    try {
+      await authService.changePassword({
+        current_password: currentPassword,
+        new_password: newPassword,
+        new_password_confirmation: confirmPassword,
+      });
+      loginWithUser({ ...user, mustChangePassword: false });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordDialogOpen(false);
+      toast.success("Kata sandi berhasil diubah.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Kata sandi gagal diubah.");
+    } finally {
+      setSavingPassword(false);
+    }
+  }
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className={cn("flex items-center gap-2 rounded-full p-1 pr-3 transition hover:bg-current/10", className)} aria-label="Menu profil">
-        <span className="flex size-8 items-center justify-center rounded-full bg-gold text-xs font-bold text-gold-foreground">{initials(user.name)}</span>
-        <span className="hidden max-w-28 truncate text-sm font-medium sm:block">{user.name.split(" ")[0]}</span>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60 rounded-2xl">
-        <DropdownMenuLabel>
-          <p className="truncate">{user.name}</p>
-          <p className="truncate text-xs font-normal text-muted-foreground">{ROLE_LABEL[user.role]} · {user.email}</p>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={() => void navigate({ to: "/dashboard" })}><LayoutDashboard /> Dashboard</DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={() => {
-            logout();
-            toast.success("Anda telah keluar.");
-            void navigate({ to: "/" });
-          }}
-        >
-          <LogOut /> Keluar
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger className={cn("flex items-center gap-2 rounded-full p-1 pr-3 transition hover:bg-current/10", className)} aria-label="Menu profil">
+          <span className="flex size-8 items-center justify-center rounded-full bg-gold text-xs font-bold text-gold-foreground">{initials(user.name)}</span>
+          <span className="hidden max-w-28 truncate text-sm font-medium sm:block">{user.name.split(" ")[0]}</span>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-60 rounded-2xl">
+          <DropdownMenuLabel>
+            <p className="truncate">{user.name}</p>
+            <p className="truncate text-xs font-normal text-muted-foreground">{ROLE_LABEL[user.role]} · {user.email}</p>
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onSelect={() => void navigate({ to: "/dashboard" })}><LayoutDashboard /> Dashboard</DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setPasswordDialogOpen(true)}><KeyRound /> Ubah kata sandi</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            onSelect={() => {
+              logout();
+              toast.success("Anda telah keluar.");
+              void navigate({ to: "/" });
+            }}
+          >
+            <LogOut /> Keluar
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Dialog
+        open={passwordDialogOpen}
+        onOpenChange={(open) => {
+          if (open || !mustChangePassword) setPasswordDialogOpen(open);
+        }}
+      >
+        <DialogContent className="w-[calc(100%-1.5rem)] rounded-3xl sm:max-w-md">
+          <DialogTitle>Ubah kata sandi</DialogTitle>
+          <DialogDescription>
+            {mustChangePassword
+              ? "Demi keamanan, ganti kata sandi sementara sebelum melanjutkan."
+              : "Gunakan kata sandi baru minimal 8 karakter."}
+          </DialogDescription>
+          <form className="space-y-4" onSubmit={(event) => void changePassword(event)}>
+            <FormInput
+              label="Kata sandi saat ini"
+              type="password"
+              required
+              autoComplete="current-password"
+              value={currentPassword}
+              onChange={(event) => setCurrentPassword(event.target.value)}
+            />
+            <FormInput
+              label="Kata sandi baru"
+              type="password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(event) => setNewPassword(event.target.value)}
+            />
+            <FormInput
+              label="Konfirmasi kata sandi baru"
+              type="password"
+              required
+              minLength={8}
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(event) => setConfirmPassword(event.target.value)}
+            />
+            <div className="flex justify-end">
+              <Button type="submit" disabled={savingPassword}>
+                {savingPassword ? "Menyimpan…" : "Simpan kata sandi"}
+              </Button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

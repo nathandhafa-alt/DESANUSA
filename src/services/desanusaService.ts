@@ -11,6 +11,7 @@ export interface AuthUser {
   role?: ApiRole;
   phone?: string | null;
   is_active?: boolean;
+  must_change_password?: boolean;
   roles?: string[] | Array<{ name?: string; slug?: string }>;
   permissions?: string[];
   assignments?: unknown[];
@@ -219,6 +220,7 @@ export function mapAuthUser(user: AuthUser): User {
     role,
     phone: user.phone ?? "",
     active: user.is_active ?? true,
+    mustChangePassword: user.must_change_password === true,
     ...(villageId === null || villageId === undefined ? {} : { villageId: String(villageId) }),
   };
 }
@@ -287,6 +289,24 @@ export const authService = {
       setStoredUser(normalizedUser);
     }
     return normalizedUser;
+  },
+
+  async changePassword(payload: {
+    current_password: string;
+    new_password: string;
+    new_password_confirmation: string;
+  }): Promise<void> {
+    const response = await apiFetch<ApiResponse<unknown> | { success: boolean }>(
+      "/auth/password",
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
+    const result = extractItem<{ success?: boolean }>(response);
+    if (!result?.success) {
+      throw new ApiException("Kata sandi gagal diubah.", 502);
+    }
   },
 
   async logout(): Promise<void> {

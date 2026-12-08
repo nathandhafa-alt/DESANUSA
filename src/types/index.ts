@@ -16,6 +16,7 @@ export interface User {
   org?: string;
   bio?: string;
   active: boolean;
+  mustChangePassword?: boolean;
 }
 
 export interface Village {

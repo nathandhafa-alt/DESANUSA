@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DaftarRouteImport } from './routes/daftar'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as GabungDesaRouteImport } from './routes/gabung-desa'
 import { Route as LupaSandiRouteImport } from './routes/lupa-sandi'
 import { Route as MasukRouteImport } from './routes/masuk'
 import { Route as PilihAkunRouteImport } from './routes/pilih-akun'
@@ -60,6 +61,11 @@ const DaftarRoute = DaftarRouteImport.update({
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GabungDesaRoute = GabungDesaRouteImport.update({
+  id: '/gabung-desa',
+  path: '/gabung-desa',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LupaSandiRoute = LupaSandiRouteImport.update({
@@ -237,6 +243,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/daftar': typeof DaftarRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/gabung-desa': typeof GabungDesaRoute
   '/lupa-sandi': typeof LupaSandiRoute
   '/masuk': typeof MasukRoute
   '/pilih-akun': typeof PilihAkunRoute
@@ -275,6 +282,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/daftar': typeof DaftarRoute
+  '/gabung-desa': typeof GabungDesaRoute
   '/lupa-sandi': typeof LupaSandiRoute
   '/masuk': typeof MasukRoute
   '/pilih-akun': typeof PilihAkunRoute
@@ -314,6 +322,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/daftar': typeof DaftarRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/gabung-desa': typeof GabungDesaRoute
   '/lupa-sandi': typeof LupaSandiRoute
   '/masuk': typeof MasukRoute
   '/pilih-akun': typeof PilihAkunRoute
@@ -355,6 +364,7 @@ export interface FileRouteTypes {
     | '/'
     | '/daftar'
     | '/dashboard'
+    | '/gabung-desa'
     | '/lupa-sandi'
     | '/masuk'
     | '/pilih-akun'
@@ -393,6 +403,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/daftar'
+    | '/gabung-desa'
     | '/lupa-sandi'
     | '/masuk'
     | '/pilih-akun'
@@ -431,6 +442,7 @@ export interface FileRouteTypes {
     | '/'
     | '/daftar'
     | '/dashboard'
+    | '/gabung-desa'
     | '/lupa-sandi'
     | '/masuk'
     | '/pilih-akun'
@@ -471,6 +483,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DaftarRoute: typeof DaftarRoute
   DashboardRoute: typeof DashboardRouteWithChildren
+  GabungDesaRoute: typeof GabungDesaRoute
   LupaSandiRoute: typeof LupaSandiRoute
   MasukRoute: typeof MasukRoute
   PilihAkunRoute: typeof PilihAkunRoute
@@ -511,6 +524,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gabung-desa': {
+      id: '/gabung-desa'
+      path: '/gabung-desa'
+      fullPath: '/gabung-desa'
+      preLoaderRoute: typeof GabungDesaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lupa-sandi': {
@@ -812,6 +832,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DaftarRoute: DaftarRoute,
   DashboardRoute: DashboardRouteWithChildren,
+  GabungDesaRoute: GabungDesaRoute,
   LupaSandiRoute: LupaSandiRoute,
   MasukRoute: MasukRoute,
   PilihAkunRoute: PilihAkunRoute,
