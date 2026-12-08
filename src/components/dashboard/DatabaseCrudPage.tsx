@@ -45,6 +45,7 @@ export interface DatabaseCrudConfig {
   create?: (values: DatabaseCrudValues) => Promise<void>;
   update?: (id: string, values: DatabaseCrudValues) => Promise<void>;
   archive?: (id: string) => Promise<void>;
+  showRowNumbers?: boolean;
   canCreate?: (user: NonNullable<ReturnType<typeof useAuth>["user"]>) => boolean;
   canEdit?: (user: NonNullable<ReturnType<typeof useAuth>["user"]>) => boolean;
   canArchive?: (user: NonNullable<ReturnType<typeof useAuth>["user"]>) => boolean;
@@ -415,6 +416,7 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
           searchText={config.searchText}
           searchPlaceholder={`Cari ${config.singular}…`}
           actions={canEdit || canArchive ? actions : undefined}
+          showRowNumbers={config.showRowNumbers}
           emptyTitle={`Belum ada ${config.singular}`}
           emptyDescription={
             canCreate

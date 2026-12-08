@@ -30,12 +30,28 @@ describe("database-backed admin permissions", () => {
     expect(villageProfileCrud.canEdit?.(user("super"))).toBe(false);
   });
 
+  it("keeps village accounts in account management and requires one public email", () => {
+    const createFields = villageMasterCrud.fields(user("super"));
+    const editFields = villageMasterCrud.fields(user("super"), {
+      id: "village-1",
+      is_connected: 0,
+    });
+
+    for (const fields of [createFields, editFields]) {
+      expect(fields.filter((field) => field.type === "email")).toHaveLength(1);
+      expect(fields.find((field) => field.name === "contact_email")?.required).toBe(true);
+      expect(fields.map((field) => field.name)).not.toContain("admin_email");
+      expect(fields.map((field) => field.name)).not.toContain("admin_password");
+    }
+  });
+
   it("requires complete, valid map coordinates for both village forms", () => {
     const values = {
       province_id: "1",
       regency_id: "2",
       district_id: "3",
       address: "Alamat desa",
+      contact_email: "kontak@desa.example",
       latitude: "-7.25",
       longitude: "110.3",
       status: "published",
@@ -43,6 +59,7 @@ describe("database-backed admin permissions", () => {
     expect(villageMasterCrud.validate?.(values)).toBeUndefined();
     expect(villageProfileCrud.validate?.(values)).toBeUndefined();
     expect(villageMasterCrud.validate?.({ ...values, longitude: "" })).toContain("wajib diisi");
+    expect(villageMasterCrud.validate?.({ ...values, contact_email: "" })).toContain("Email");
     expect(villageProfileCrud.validate?.({ ...values, address: "" })).toContain("Alamat");
     expect(villageProfileCrud.validate?.({ ...values, latitude: "-91" })).toContain("Latitude");
   });

@@ -190,6 +190,9 @@ function validateVillageLocation(values: DatabaseCrudValues): string | undefined
     return "Pilih provinsi, kabupaten/kota, dan kecamatan desa.";
   }
   if (!String(values.address ?? "").trim()) return "Alamat kantor desa wajib diisi.";
+  if (!String(values.contact_email ?? "").trim()) {
+    return "Email kontak desa wajib diisi agar profil dapat diterbitkan.";
+  }
   const latitude = String(values.latitude ?? "").trim();
   const longitude = String(values.longitude ?? "").trim();
   if (!latitude || !longitude) return "Alamat dan koordinat latitude serta longitude wajib diisi.";
@@ -208,6 +211,9 @@ function validateVillageLocation(values: DatabaseCrudValues): string | undefined
 function validateVillageProfile(values: DatabaseCrudValues): string | undefined {
   if (values.status !== "published") return undefined;
   if (!String(values.address ?? "").trim()) return "Alamat kantor desa wajib diisi.";
+  if (!String(values.contact_email ?? "").trim()) {
+    return "Email kontak desa wajib diisi sebelum profil diterbitkan.";
+  }
   const latitude = String(values.latitude ?? "").trim();
   const longitude = String(values.longitude ?? "").trim();
   if (!latitude || !longitude) return "Latitude dan longitude wajib diisi sebelum profil diterbitkan.";
@@ -267,9 +273,45 @@ export const villageMasterCrud: DatabaseCrudConfig = {
         row.area_hectares == null ? "—" : Number(row.area_hectares).toLocaleString("id-ID"),
     },
     { key: "code", label: "Kode", render: (row) => rowValue(row, "code") },
-    { key: "is_connected", label: "Koneksi admin", render: (row) => (row.is_connected ? "Terhubung" : "Belum ada akun admin") },
-    { key: "is_active", label: "Status", render: (row) => (row.is_active ? "Aktif" : "Nonaktif") },
+    {
+      key: "is_connected",
+      label: "Akun Admin",
+      render: (row) => {
+        const connected = Number(row.is_connected) === 1;
+        return (
+          <span
+            className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold ${
+              connected
+                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                : "bg-muted text-muted-foreground"
+            }`}
+          >
+            <span className={`size-1.5 rounded-full ${connected ? "bg-emerald-500" : "bg-muted-foreground/50"}`} />
+            {connected ? "Akun terhubung" : "Belum terhubung"}
+          </span>
+        );
+      },
+    },
+    {
+      key: "is_active",
+      label: "Status Desa",
+      render: (row) => {
+        const active = Number(row.is_active) === 1;
+        return (
+          <span
+            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
+              active
+                ? "bg-primary/10 text-primary"
+                : "bg-destructive/10 text-destructive"
+            }`}
+          >
+            {active ? "Aktif" : "Nonaktif"}
+          </span>
+        );
+      },
+    },
   ],
+  showRowNumbers: true,
   searchText: (row) =>
     `${row.name ?? ""} ${row.code ?? ""} ${row.district_name ?? ""} ${row.regency_name ?? ""}`,
   fields: (_user, row) => [
@@ -324,7 +366,13 @@ export const villageMasterCrud: DatabaseCrudConfig = {
       help: "Jika tautan memuat koordinat, latitude dan longitude akan terisi otomatis. Tautan tidak disimpan.",
     },
     { name: "contact_phone", label: "Telepon kantor" },
-    { name: "contact_email", label: "Email desa", type: "email" },
+    {
+      name: "contact_email",
+      label: "Email kontak publik",
+      type: "email",
+      required: true,
+      help: "Wajib diisi agar profil desa dapat ditampilkan kepada publik.",
+    },
     {
       name: "latitude",
       label: "Latitude",
@@ -348,7 +396,6 @@ export const villageMasterCrud: DatabaseCrudConfig = {
   create: async (values) => {
     await mutate("/admin/villages", "POST", {
       name: stringValue(values, "name"),
-      image: stringValue(values, "image") || null,
       code: stringValue(values, "code"),
       province_id: numberOrNull(values, "province_id"),
       regency_id: numberOrNull(values, "regency_id"),
@@ -452,7 +499,12 @@ export const villageProfileCrud: DatabaseCrudConfig = {
       help: "Koordinat yang terbaca akan terisi otomatis; tautan tidak disimpan.",
     },
     { name: "contact_phone", label: "Telepon kantor" },
-    { name: "contact_email", label: "Email desa", type: "email" },
+    {
+      name: "contact_email",
+      label: "Email kontak publik",
+      type: "email",
+      help: "Wajib diisi saat profil desa diterbitkan.",
+    },
     {
       name: "latitude",
       label: "Latitude",
@@ -753,6 +805,12 @@ const tourismCreateFields: DatabaseCrudField[] = [
     help: "Foto wajib dilampirkan sebelum pengajuan dikirim.",
   },
   { name: "description", label: "Deskripsi", type: "textarea" },
+  {
+    name: "submission_note",
+    label: "Pesan untuk Super Admin (opsional)",
+    type: "textarea",
+    help: "Sertakan keterangan tambahan yang hanya dilihat saat peninjauan.",
+  },
   { name: "address", label: "Alamat", type: "textarea" },
   { name: "ticket_price", label: "Harga tiket", type: "number", min: 0 },
   { name: "operational_hours", label: "Jam operasional" },
@@ -824,6 +882,7 @@ export const tourismCrud: DatabaseCrudConfig = {
       name: stringValue(values, "name"),
       village_id: numberOrNull(values, "village_id"),
       image: stringValue(values, "image"),
+      submission_note: stringValue(values, "submission_note") || null,
       description: stringValue(values, "description") || null,
       address: stringValue(values, "address") || null,
       ticket_price: numberOrNull(values, "ticket_price"),
