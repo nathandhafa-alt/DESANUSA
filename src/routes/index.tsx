@@ -15,17 +15,12 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useState } from "react";
-import {
-  InvestmentCard,
-  NewsCard,
-  ProductCard,
-  TourismCard,
-  VillageCard,
-} from "@/components/cards";
+import { InvestmentCard, NewsCard, ProductCard, TourismCard } from "@/components/cards";
 import { Photo } from "@/components/common/Photo";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { ProductDialog } from "@/components/detail/UmkmDetail";
+import { FeaturedVillages } from "@/components/public/FeaturedVillages";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/layouts/MainLayout";
 import { useDb } from "@/services/store";
@@ -183,27 +178,7 @@ function Index() {
       </section>
 
       {/* 3. Featured villages */}
-      <section className="container-page pb-20">
-        <SectionHeading
-          eyebrow="Desa pilihan"
-          title="Setiap desa punya cerita"
-          description="Dari kebun teh lereng Lawu hingga negeri di atas awan — masuk ke portal tiap desa dan kenali potensinya."
-          action={
-            <Button asChild variant="outline" size="lg">
-              <Link to="/desa">
-                Semua desa <ArrowUpRight />
-              </Link>
-            </Button>
-          }
-        />
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((v, i) => (
-            <Reveal key={v.id} delay={i * 0.08}>
-              <VillageCard village={v} index={i} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      <FeaturedVillages villages={featured} />
 
       {/* 4. Categories */}
       <section className="bg-card py-20">
