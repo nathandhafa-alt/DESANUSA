@@ -73,6 +73,7 @@ export function mapApiVillageToDomain(village: ApiVillage): Village {
     address: text(village.address),
     phone: text(village.phone),
     email: text(village.email),
+    connected: village.is_connected === true || numberValue(village.is_connected) === 1,
     social: { instagram: "", facebook: "", youtube: "" },
     featured: false,
   };

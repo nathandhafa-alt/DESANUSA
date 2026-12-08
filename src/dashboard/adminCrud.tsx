@@ -196,6 +196,22 @@ function validateVillageLocation(values: DatabaseCrudValues): string | undefined
   return undefined;
 }
 
+function validateVillageProfile(values: DatabaseCrudValues): string | undefined {
+  if (!String(values.address ?? "").trim()) return "Alamat kantor desa wajib diisi.";
+  const latitude = String(values.latitude ?? "").trim();
+  const longitude = String(values.longitude ?? "").trim();
+  if (!latitude || !longitude) return "Latitude dan longitude wajib diisi sebelum profil diterbitkan.";
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+    return "Latitude harus berupa angka antara -90 dan 90.";
+  }
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+    return "Longitude harus berupa angka antara -180 dan 180.";
+  }
+  return undefined;
+}
+
 function statusField(name = "status", label = "Status"): DatabaseCrudField {
   return {
     name,
@@ -241,6 +257,7 @@ export const villageMasterCrud: DatabaseCrudConfig = {
         row.area_hectares == null ? "—" : Number(row.area_hectares).toLocaleString("id-ID"),
     },
     { key: "code", label: "Kode", render: (row) => rowValue(row, "code") },
+    { key: "is_connected", label: "Koneksi admin", render: (row) => (row.is_connected ? "Terhubung" : "Belum ada akun admin") },
     { key: "is_active", label: "Status", render: (row) => (row.is_active ? "Aktif" : "Nonaktif") },
   ],
   searchText: (row) =>
@@ -400,6 +417,8 @@ export const villageProfileCrud: DatabaseCrudConfig = {
         row.population_count == null ? "—" : Number(row.population_count).toLocaleString("id-ID"),
     },
     { key: "contact_phone", label: "Telepon", render: (row) => rowValue(row, "contact_phone") },
+    { key: "is_connected", label: "Koneksi", render: (row) => (row.is_connected ? "Terhubung" : "Belum terhubung") },
+    { key: "status", label: "Publikasi", render: (row) => (row.status === "published" ? "Terbit" : "Draf") },
   ],
   searchText: (row) => `${row.name ?? ""} ${row.address ?? ""}`,
   fields: () => [
@@ -438,7 +457,17 @@ export const villageProfileCrud: DatabaseCrudConfig = {
       step: "any",
       required: true,
     },
-    statusField(),
+    {
+      name: "status",
+      label: "Status publikasi",
+      type: "select",
+      required: true,
+      options: [
+        { value: "draft", label: "Simpan sebagai draf" },
+        { value: "published", label: "Terbitkan di halaman umum" },
+      ],
+      help: "Profil yang diterbitkan dan memiliki akun admin aktif akan tampil di halaman umum.",
+    },
   ],
   list: () => list("/admin/villages"),
   update: (id, values) =>
@@ -458,7 +487,7 @@ export const villageProfileCrud: DatabaseCrudConfig = {
       status: stringValue(values, "status") || "draft",
     }),
   canEdit: (user) => user.role === "desa",
-  validate: validateVillageLocation,
+  validate: validateVillageProfile,
 };
 
 export const auditLogCrud: DatabaseCrudConfig = {

@@ -47,6 +47,7 @@ export interface Village {
   address: string;
   phone: string;
   email: string;
+  connected?: boolean;
   social: { instagram: string; facebook: string; youtube: string };
   featured: boolean;
 }

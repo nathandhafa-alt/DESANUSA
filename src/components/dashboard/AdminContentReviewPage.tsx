@@ -12,7 +12,15 @@ import { tanggal } from "@/utils/format";
 import { notifyVillageDataChanged } from "@/services/villageData";
 
 type SubmissionType =
-  "profil_desa" | "potensi" | "destinasi" | "umkm" | "peluang" | "berita" | "pengumuman" | "agenda";
+  | "profil_desa"
+  | "pendaftaran_desa"
+  | "potensi"
+  | "destinasi"
+  | "umkm"
+  | "peluang"
+  | "berita"
+  | "pengumuman"
+  | "agenda";
 
 interface ReviewSubmission {
   id: string;
@@ -32,6 +40,7 @@ interface SubmissionResponse {
 
 const typeLabels: Record<SubmissionType, string> = {
   profil_desa: "Profil desa",
+  pendaftaran_desa: "Pendaftaran desa baru",
   potensi: "Potensi",
   destinasi: "Destinasi",
   umkm: "UMKM",
@@ -44,6 +53,12 @@ const typeLabels: Record<SubmissionType, string> = {
 const detailFields: { key: string; label: string }[] = [
   { key: "history", label: "Sejarah" },
   { key: "village_name", label: "Usulan nama desa" },
+  { key: "village_code", label: "Kode desa" },
+  { key: "requester_name", label: "Pengaju" },
+  { key: "requester_email", label: "Email pengaju" },
+  { key: "province_name", label: "Provinsi" },
+  { key: "regency_name", label: "Kabupaten/Kota" },
+  { key: "district_name", label: "Kecamatan" },
   { key: "vision", label: "Visi" },
   { key: "mission", label: "Misi" },
   { key: "description", label: "Deskripsi" },
@@ -102,10 +117,12 @@ export function AdminContentReviewPage() {
       });
       toast.success(
         decision === "approve"
-          ? "Konten disetujui dan dipublikasikan."
+        ? selected.type === "pendaftaran_desa"
+          ? "Desa disetujui dan akun pengaju telah terhubung."
+          : "Konten disetujui dan dipublikasikan."
           : "Konten ditolak dan catatan dikirim.",
       );
-      if (selected.type === "profil_desa" && decision === "approve") {
+      if (["profil_desa", "pendaftaran_desa"].includes(selected.type) && decision === "approve") {
         notifyVillageDataChanged();
       }
       setSelected(null);
@@ -243,7 +260,7 @@ export function AdminContentReviewPage() {
               <X /> Tolak & arsipkan
             </Button>
             <Button disabled={saving} onClick={() => void review("approve")}>
-              <Check /> Setujui & publikasikan
+              <Check /> {selected?.type === "pendaftaran_desa" ? "Setujui & hubungkan admin" : "Setujui & publikasikan"}
             </Button>
           </div>
         </DialogContent>

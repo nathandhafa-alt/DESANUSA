@@ -22,6 +22,7 @@ export function VillageCard({ village, layout = "grid", index }: { village: Vill
           <h3 className="display text-3xl text-foreground">{village.name}</h3>
           <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">{village.description}</p>
           <div className="flex flex-wrap items-center gap-2">
+            {village.connected && <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">Terhubung</span>}
             {village.categories.map((c) => (
               <span key={c} className="rounded-full bg-secondary px-2.5 py-1 text-xs font-medium text-secondary-foreground">{c}</span>
             ))}
@@ -36,7 +37,10 @@ export function VillageCard({ village, layout = "grid", index }: { village: Vill
       <Photo src={village.image} alt={village.name} className="img-zoom" />
       <div className="scrim-bottom absolute inset-0" />
       <div className="absolute inset-x-0 top-0 flex items-start justify-between p-5">
-        <span className={chip}><MapPin className="mr-1 inline size-3" />{formatRegencyName(village.regency)}</span>
+        <div className="flex flex-wrap gap-2">
+          <span className={chip}><MapPin className="mr-1 inline size-3" />{formatRegencyName(village.regency)}</span>
+          {village.connected && <span className={chip}>Admin terhubung</span>}
+        </div>
         {index !== undefined && <span className="text-sm font-semibold text-on-image/80">{String(index + 1).padStart(2, "0")}</span>}
       </div>
       <div className="absolute inset-x-0 bottom-0 p-6 text-on-image">

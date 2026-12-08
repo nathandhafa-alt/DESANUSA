@@ -41,6 +41,7 @@ export interface ApiVillage {
   tagline?: string | null;
   image?: string | null;
   is_active?: boolean | number;
+  is_connected?: boolean | number;
 }
 
 export interface LoginResponseData {
@@ -263,16 +264,28 @@ export const desanusaService = {
       ]),
     );
     const villages: ApiVillage[] = [];
-    let page = Number(params?.page ?? 1);
-    let lastPage = page;
+    const firstPage = Number(params?.page ?? 1);
+    queryParams.set("page", String(firstPage));
+    const firstResponse = await apiFetch<unknown>(`/villages?${queryParams.toString()}`);
+    villages.push(...extractList<ApiVillage>(firstResponse));
+    const lastPage = getLastPage(firstResponse) ?? firstPage;
 
-    do {
-      queryParams.set("page", String(page));
-      const response = await apiFetch<unknown>(`/villages?${queryParams.toString()}`);
-      villages.push(...extractList<ApiVillage>(response));
-      lastPage = getLastPage(response) ?? page;
-      page += 1;
-    } while (page <= lastPage);
+    for (let batchStart = firstPage + 1; batchStart <= lastPage; batchStart += 8) {
+      const pages = Array.from(
+        { length: Math.min(8, lastPage - batchStart + 1) },
+        (_, index) => batchStart + index,
+      );
+      const responses = await Promise.all(
+        pages.map((page) => {
+          const pageParams = new URLSearchParams(queryParams);
+          pageParams.set("page", String(page));
+          return apiFetch<unknown>(`/villages?${pageParams.toString()}`);
+        }),
+      );
+      for (const response of responses) {
+        villages.push(...extractList<ApiVillage>(response));
+      }
+    }
 
     return villages;
   },
