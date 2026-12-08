@@ -89,6 +89,34 @@ export interface ApiProduct {
   image?: string | null;
 }
 
+export interface ApiOpportunity {
+  id: number | string;
+  village_id: number | string;
+  title: string;
+  category_name?: string | null;
+  description?: string | null;
+  current_condition?: string | null;
+  potential_summary?: string | null;
+  needs_summary?: string | null;
+  cooperation_scheme?: string | null;
+  estimated_cost?: number | string | null;
+  status?: string | null;
+}
+
+export interface ApiNews {
+  id: number | string;
+  village_id: number | string;
+  title: string;
+  category_name?: string | null;
+  summary?: string | null;
+  content?: string | null;
+  author_name?: string | null;
+  image?: string | null;
+  published_at?: string | null;
+  created_at?: string | null;
+  featured?: boolean | number;
+}
+
 export interface LoginResponseData {
   token: string;
   token_type?: string;
@@ -458,6 +486,38 @@ export const desanusaService = {
     }
 
     return destinations;
+  },
+
+  async getOpportunities<T = Record<string, unknown>>(
+    params?: Record<string, string | number>,
+  ): Promise<T[]> {
+    const queryParams = new URLSearchParams(
+      Object.entries({ per_page: 100, ...params }).map(([key, value]) => [key, String(value)]),
+    );
+    const firstPage = Number(params?.page ?? 1);
+    queryParams.set("page", String(firstPage));
+    const firstResponse = await apiFetch<unknown>(`/opportunities?${queryParams.toString()}`);
+    const opportunities = extractList<T>(firstResponse);
+    const lastPage = getLastPage(firstResponse) ?? firstPage;
+
+    for (let batchStart = firstPage + 1; batchStart <= lastPage; batchStart += 8) {
+      const pages = Array.from(
+        { length: Math.min(8, lastPage - batchStart + 1) },
+        (_, index) => batchStart + index,
+      );
+      const responses = await Promise.all(
+        pages.map((page) => {
+          const pageParams = new URLSearchParams(queryParams);
+          pageParams.set("page", String(page));
+          return apiFetch<unknown>(`/opportunities?${pageParams.toString()}`);
+        }),
+      );
+      for (const response of responses) {
+        opportunities.push(...extractList<T>(response));
+      }
+    }
+
+    return opportunities;
   },
 
   async getNews<T = Record<string, unknown>>(

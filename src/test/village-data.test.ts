@@ -3,6 +3,8 @@ import { emptyDb } from "@/data/emptyDb";
 import { seed } from "@/data/mock/seed";
 import {
   mapApiProductToDomain,
+  mapApiNewsToDomain,
+  mapApiOpportunityToDomain,
   mapApiTourismToDomain,
   mapApiUmkmToDomain,
   mapApiVillageToDomain,
@@ -80,9 +82,7 @@ describe("API-backed village data", () => {
     expect(item.villageId).toBe("17");
     expect(item.owner).toBe("Siti");
     expect(item.phone).toBe("08123456789");
-    expect(item.image).toMatch(
-      /\/api\/media\/umkm\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/,
-    );
+    expect(item.image).toMatch(/\/api\/media\/umkm\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/);
   });
 
   it("maps products and stored photos into the public catalog", () => {
@@ -105,10 +105,52 @@ describe("API-backed village data", () => {
     );
   });
 
+  it("maps published investment opportunities and village news into homepage content", () => {
+    const opportunity = mapApiOpportunityToDomain({
+      id: 51,
+      village_id: 17,
+      title: "Kemitraan Agrowisata",
+      category_name: "Pariwisata",
+      description: "Pengembangan wisata kebun.",
+      current_condition: "Lahan tersedia",
+      potential_summary: "Kunjungan wisata meningkat",
+      needs_summary: "Pendampingan pemasaran\nPeralatan",
+      cooperation_scheme: "Bagi hasil",
+      estimated_cost: "1250000.00",
+      status: "published",
+    });
+    const news = mapApiNewsToDomain({
+      id: 62,
+      village_id: 17,
+      title: "Festival Desa",
+      summary: "Warga menggelar festival tahunan.",
+      content: "Festival berlangsung meriah.",
+      published_at: "2026-12-01T10:00:00.000000Z",
+    });
+
+    expect(opportunity).toMatchObject({
+      id: "51",
+      villageId: "17",
+      category: "Pariwisata",
+      value: "Rp 1.250.000",
+      needs: ["Pendampingan pemasaran", "Peralatan"],
+      status: "Terbuka",
+    });
+    expect(news).toMatchObject({
+      id: "62",
+      villageId: "17",
+      category: "Berita Desa",
+      excerpt: "Warga menggelar festival tahunan.",
+      author: "Tim Desa",
+      date: "2026-12-01T10:00:00.000000Z",
+    });
+  });
+
   it("extracts coordinates from common Google Maps URLs and rejects invalid points", () => {
-    expect(
-      parseGoogleMapsCoordinates("https://maps.google.com/@-7.25,110.4,15z"),
-    ).toEqual({ latitude: -7.25, longitude: 110.4 });
+    expect(parseGoogleMapsCoordinates("https://maps.google.com/@-7.25,110.4,15z")).toEqual({
+      latitude: -7.25,
+      longitude: 110.4,
+    });
     expect(
       parseGoogleMapsCoordinates("https://www.google.com/maps/place/X/data=!3d-7.2!4d110.5"),
     ).toEqual({ latitude: -7.2, longitude: 110.5 });

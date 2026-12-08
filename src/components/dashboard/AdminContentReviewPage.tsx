@@ -146,7 +146,9 @@ export function AdminContentReviewPage() {
           : "Konten ditolak dan catatan dikirim.",
       );
       if (
-        ["profil_desa", "pendaftaran_desa", "destinasi"].includes(selected.type) &&
+        ["profil_desa", "pendaftaran_desa", "destinasi", "umkm", "peluang", "berita"].includes(
+          selected.type,
+        ) &&
         decision === "approve"
       ) {
         notifyVillageDataChanged();

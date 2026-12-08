@@ -1045,8 +1045,8 @@ export const opportunityCrud: DatabaseCrudConfig = {
   searchText: (row) => `${row.title ?? ""} ${row.village_name ?? ""} ${row.status ?? ""}`,
   fields: (_user, row) => (row ? opportunityEditFields : opportunityCreateFields),
   list: () => list("/admin/opportunities?all_status=1&per_page=100"),
-  create: (values) =>
-    mutate("/opportunities", "POST", {
+  create: async (values) => {
+    await mutate("/opportunities", "POST", {
       title: stringValue(values, "title"),
       village_id: numberOrNull(values, "village_id"),
       investment_category_id: numberOrNull(values, "investment_category_id"),
@@ -1054,17 +1054,24 @@ export const opportunityCrud: DatabaseCrudConfig = {
       cooperation_scheme: stringValue(values, "cooperation_scheme") || null,
       estimated_cost: numberOrNull(values, "estimated_cost"),
       status: stringValue(values, "status") || "draft",
-    }),
-  update: (id, values) =>
-    mutate(`/opportunities/${id}`, "PUT", {
+    });
+    notifyVillageDataChanged();
+  },
+  update: async (id, values) => {
+    await mutate(`/opportunities/${id}`, "PUT", {
       investment_category_id: numberOrNull(values, "investment_category_id"),
       title: stringValue(values, "title"),
       description: stringValue(values, "description") || null,
       cooperation_scheme: stringValue(values, "cooperation_scheme") || null,
       estimated_cost: numberOrNull(values, "estimated_cost"),
       status: stringValue(values, "status"),
-    }),
-  archive: (id) => mutate(`/opportunities/${id}`, "DELETE"),
+    });
+    notifyVillageDataChanged();
+  },
+  archive: async (id) => {
+    await mutate(`/opportunities/${id}`, "DELETE");
+    notifyVillageDataChanged();
+  },
   defaults: villageDefault,
   canCreate: isContentEditor,
   canEdit: isContentEditor,
@@ -1098,22 +1105,29 @@ export const newsCrud: DatabaseCrudConfig = {
   searchText: (row) => `${row.title ?? ""} ${row.village_name ?? ""} ${row.status ?? ""}`,
   fields: (_user, row) => (row ? newsEditFields : newsCreateFields),
   list: () => list("/admin/news?all_status=1"),
-  create: (values) =>
-    mutate("/news", "POST", {
+  create: async (values) => {
+    await mutate("/news", "POST", {
       title: stringValue(values, "title"),
       village_id: numberOrNull(values, "village_id"),
       summary: stringValue(values, "summary") || null,
       content: stringValue(values, "content"),
       status: stringValue(values, "status") || "draft",
-    }),
-  update: (id, values) =>
-    mutate(`/news/${id}`, "PUT", {
+    });
+    notifyVillageDataChanged();
+  },
+  update: async (id, values) => {
+    await mutate(`/news/${id}`, "PUT", {
       title: stringValue(values, "title"),
       summary: stringValue(values, "summary") || null,
       content: stringValue(values, "content"),
       status: stringValue(values, "status"),
-    }),
-  archive: (id) => mutate(`/news/${id}`, "DELETE"),
+    });
+    notifyVillageDataChanged();
+  },
+  archive: async (id) => {
+    await mutate(`/news/${id}`, "DELETE");
+    notifyVillageDataChanged();
+  },
   defaults: villageDefault,
   canCreate: isContentEditor,
   canEdit: isContentEditor,
@@ -1268,7 +1282,10 @@ export const umkmCrud: DatabaseCrudConfig = {
     });
     notifyVillageDataChanged();
   },
-  archive: (id) => mutate(`/umkms/${id}`, "DELETE"),
+  archive: async (id) => {
+    await mutate(`/umkms/${id}`, "DELETE");
+    notifyVillageDataChanged();
+  },
   defaults: villageDefault,
   canCreate: (user) => (user.role === "umkm" ? Boolean(user.villageId) : isContentEditor(user)),
   canEdit: isContentEditor,
@@ -1383,7 +1400,10 @@ export const productCrud: DatabaseCrudConfig = {
     });
     notifyVillageDataChanged();
   },
-  archive: (id) => mutate(`/products/${id}`, "DELETE"),
+  archive: async (id) => {
+    await mutate(`/products/${id}`, "DELETE");
+    notifyVillageDataChanged();
+  },
   canCreate: (user) => user.role === "umkm",
   canEdit: (user) => user.role === "umkm",
   canArchive: (user) => user.role === "umkm",

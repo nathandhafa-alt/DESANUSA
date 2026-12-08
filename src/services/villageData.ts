@@ -1,6 +1,13 @@
-import type { ApiProduct, ApiTourism, ApiUmkm, ApiVillage } from "@/services/desanusaService";
+import type {
+  ApiNews,
+  ApiOpportunity,
+  ApiProduct,
+  ApiTourism,
+  ApiUmkm,
+  ApiVillage,
+} from "@/services/desanusaService";
 import { API_BASE_URL } from "@/lib/api";
-import type { Product, Tourism, Umkm, Village } from "@/types";
+import type { News, Opportunity, Product, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
 
 export const VILLAGE_DATA_CHANGED_EVENT = "desanusa:villages-changed";
@@ -13,6 +20,13 @@ function numberValue(value: unknown): number {
   if (typeof value !== "number" && typeof value !== "string") return 0;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function textItems(value: unknown): string[] {
+  return text(value)
+    .split(/\r?\n/)
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 function slugify(value: string): string {
@@ -138,6 +152,49 @@ export function mapApiProductToDomain(item: ApiProduct): Product {
     sold: 0,
     description: text(item.description),
     image: publicImageUrl(item.image),
+  };
+}
+
+export function mapApiOpportunityToDomain(item: ApiOpportunity): Opportunity {
+  const potential = textItems(item.potential_summary);
+  const estimatedCost = numberValue(item.estimated_cost);
+
+  return {
+    id: String(item.id),
+    villageId: String(item.village_id),
+    title: text(item.title) || "Peluang kemitraan",
+    category: text(item.category_name) || "Investasi & Kemitraan",
+    cooperation: text(item.cooperation_scheme) || "Kemitraan",
+    description: text(item.description),
+    image: "",
+    value:
+      estimatedCost > 0
+        ? `Rp ${estimatedCost.toLocaleString("id-ID")}`
+        : "Belum ditentukan",
+    conditions: text(item.current_condition),
+    development: text(item.potential_summary),
+    needs: textItems(item.needs_summary),
+    benefits: potential,
+    partnership: text(item.cooperation_scheme),
+    documents: [],
+    status: item.status === "closed" ? "Ditutup" : "Terbuka",
+  };
+}
+
+export function mapApiNewsToDomain(item: ApiNews): News {
+  const content = text(item.content);
+
+  return {
+    id: String(item.id),
+    villageId: String(item.village_id),
+    title: text(item.title) || "Berita desa",
+    category: text(item.category_name) || "Berita Desa",
+    excerpt: text(item.summary) || content.slice(0, 180),
+    content,
+    image: publicImageUrl(item.image),
+    author: text(item.author_name) || "Tim Desa",
+    date: text(item.published_at) || text(item.created_at),
+    featured: item.featured === true || numberValue(item.featured) === 1,
   };
 }
 

@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 import {
   desanusaService,
+  type ApiNews,
+  type ApiOpportunity,
   type ApiProduct,
   type ApiTourism,
   type ApiUmkm,
@@ -9,6 +11,8 @@ import {
 import { db } from "@/services/store";
 import {
   mapApiProductToDomain,
+  mapApiNewsToDomain,
+  mapApiOpportunityToDomain,
   mapApiTourismToDomain,
   mapApiUmkmToDomain,
   mapApiVillageToDomain,
@@ -22,11 +26,20 @@ export function VillageDataBootstrap() {
 
     const loadPublicData = async () => {
       const currentRequestId = ++requestId;
-      const [villagesResult, tourismResult, umkmResult, productsResult] = await Promise.allSettled([
+      const [
+        villagesResult,
+        tourismResult,
+        umkmResult,
+        productsResult,
+        opportunitiesResult,
+        newsResult,
+      ] = await Promise.allSettled([
         desanusaService.getVillages(),
         desanusaService.getTourism<ApiTourism>(),
         desanusaService.getUmkms<ApiUmkm>({ per_page: 100 }),
         desanusaService.getProducts<ApiProduct>({ per_page: 100 }),
+        desanusaService.getOpportunities<ApiOpportunity>({ per_page: 100 }),
+        desanusaService.getNews<ApiNews>(),
       ]);
       if (!active || currentRequestId !== requestId) return;
 
@@ -56,6 +69,20 @@ export function VillageDataBootstrap() {
       } else {
         console.error("Gagal memuat daftar produk UMKM dari API.", productsResult.reason);
         toast.error("Data produk UMKM gagal dimuat dari server. Periksa koneksi API lalu muat ulang.");
+      }
+
+      if (opportunitiesResult.status === "fulfilled") {
+        db.set({ opportunities: opportunitiesResult.value.map(mapApiOpportunityToDomain) });
+      } else {
+        console.error("Gagal memuat peluang investasi dari API.", opportunitiesResult.reason);
+        toast.error("Peluang investasi gagal dimuat dari server. Periksa koneksi API lalu muat ulang.");
+      }
+
+      if (newsResult.status === "fulfilled") {
+        db.set({ news: newsResult.value.map(mapApiNewsToDomain) });
+      } else {
+        console.error("Gagal memuat berita desa dari API.", newsResult.reason);
+        toast.error("Berita desa gagal dimuat dari server. Periksa koneksi API lalu muat ulang.");
       }
     };
 

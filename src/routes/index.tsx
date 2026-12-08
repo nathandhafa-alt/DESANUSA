@@ -15,7 +15,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useState } from "react";
-import { InvestmentCard, NewsCard, ProductCard, TourismCard } from "@/components/cards";
+import { InvestmentCard, NewsCard, ProductCard, TourismCard, UmkmCard } from "@/components/cards";
 import { Photo } from "@/components/common/Photo";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionHeading } from "@/components/common/SectionHeading";
@@ -68,6 +68,7 @@ function Index() {
   const publishedVillages = s.villages;
   const potentials = s.potentials.slice(0, 3);
   const tourism = s.tourism.slice(0, 3);
+  const businesses = s.umkm.slice(0, 4);
   const products = [...s.products].sort((a, b) => b.sold - a.sold).slice(0, 4);
   const opportunities = s.opportunities.filter((o) => o.status === "Terbuka").slice(0, 3);
   const news = [...s.news].sort((a, b) => b.date.localeCompare(a.date));
@@ -291,20 +292,39 @@ function Index() {
               </Button>
             }
           />
-          <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-            {products.map((p, i) => {
-              const shop = s.umkm.find((u) => u.id === p.umkmId);
-              return (
-                <Reveal key={p.id} delay={i * 0.06}>
-                  <ProductCard
-                    item={p}
-                    onOpen={setProduct}
-                    seller={`${shop?.name ?? ""} · ${villageOf(shop?.villageId ?? "")?.name ?? ""}`}
-                  />
+          {businesses.length > 0 && (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {businesses.map((business, i) => (
+                <Reveal key={business.id} delay={i * 0.06}>
+                  <UmkmCard item={business} />
                 </Reveal>
-              );
-            })}
-          </div>
+              ))}
+            </div>
+          )}
+          {products.length > 0 && (
+            <div className={businesses.length > 0 ? "mt-10" : ""}>
+              <h3 className="mb-4 text-lg font-semibold text-foreground">Produk pilihan</h3>
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {products.map((p, i) => {
+                  const shop = s.umkm.find((u) => u.id === p.umkmId);
+                  return (
+                    <Reveal key={p.id} delay={i * 0.06}>
+                      <ProductCard
+                        item={p}
+                        onOpen={setProduct}
+                        seller={`${shop?.name ?? ""} · ${villageOf(shop?.villageId ?? "")?.name ?? ""}`}
+                      />
+                    </Reveal>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          {businesses.length === 0 && products.length === 0 && (
+            <p className="rounded-2xl border border-border bg-background/70 px-5 py-8 text-center text-sm text-muted-foreground">
+              Belum ada UMKM atau produk yang diterbitkan.
+            </p>
+          )}
         </div>
       </section>
 
