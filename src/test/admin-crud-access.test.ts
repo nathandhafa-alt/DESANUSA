@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Role, User } from "@/types";
 import {
   potentialCrud,
+  opportunityCrud,
   userCrud,
   villageMasterCrud,
   villageProfileCrud,
@@ -9,6 +10,7 @@ import {
   newsCrud,
   umkmCrud,
 } from "@/dashboard/adminCrud";
+import { menu as superAdminMenu } from "@/dashboard/menus/super";
 
 function user(role: Role): User {
   return {
@@ -29,7 +31,28 @@ describe("database-backed admin permissions", () => {
     expect(villageMasterCrud.canCreate?.(user("super"))).toBe(true);
     expect(villageMasterCrud.canCreate?.(user("provinsi"))).toBe(false);
     expect(villageProfileCrud.canEdit?.(user("desa"))).toBe(true);
-    expect(villageProfileCrud.canEdit?.(user("super"))).toBe(false);
+    expect(villageProfileCrud.canEdit?.(user("super"))).toBe(true);
+  });
+
+  it("gives Super Admin the village content-management screens", () => {
+    const keys = superAdminMenu.map((item) => item.key);
+    expect(keys).toEqual(
+      expect.arrayContaining([
+        "profil-desa",
+        "potensi",
+        "destinasi",
+        "umkm",
+        "peluang",
+        "berita",
+        "staf",
+      ]),
+    );
+  });
+
+  it("omits the opportunity category from investment forms", () => {
+    expect(opportunityCrud.fields(user("desa")).map((field) => field.name)).not.toContain(
+      "investment_category_id",
+    );
   });
 
   it("keeps village accounts in account management and requires one public email", () => {

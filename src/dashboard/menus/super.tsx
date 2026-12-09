@@ -4,7 +4,11 @@ import {
   Users,
   Building2,
   MapPin,
+  Handshake,
+  Newspaper,
   ScrollText,
+  Sprout,
+  Store,
   ClipboardCheck,
 } from "lucide-react";
 import { NotificationsPage } from "@/components/dashboard/NotificationsPage";
@@ -14,7 +18,13 @@ import { AdminContentReviewPage } from "@/components/dashboard/AdminContentRevie
 import {
   villageAccountCrud,
   villageMasterCrud,
+  villageProfileCrud,
   tourismCrud,
+  potentialCrud,
+  opportunityCrud,
+  umkmCrud,
+  newsCrud,
+  villageStaffCrud,
   userCrud,
   auditLogCrud,
 } from "@/dashboard/adminCrud";
@@ -34,10 +44,46 @@ export const menu: MenuItem[] = [
     component: () => <DatabaseCrudPage config={villageMasterCrud} />,
   },
   {
+    key: "profil-desa",
+    label: "Profil Desa",
+    icon: Building2,
+    component: () => <DatabaseCrudPage config={villageProfileCrud} />,
+  },
+  {
+    key: "potensi",
+    label: "Potensi Desa",
+    icon: Sprout,
+    component: () => <DatabaseCrudPage config={potentialCrud} />,
+  },
+  {
     key: "destinasi",
     label: "Manajemen Destinasi",
     icon: MapPin,
     component: () => <DatabaseCrudPage config={tourismCrud} />,
+  },
+  {
+    key: "umkm",
+    label: "UMKM",
+    icon: Store,
+    component: () => <DatabaseCrudPage config={umkmCrud} />,
+  },
+  {
+    key: "peluang",
+    label: "Peluang Investasi",
+    icon: Handshake,
+    component: () => <DatabaseCrudPage config={opportunityCrud} />,
+  },
+  {
+    key: "berita",
+    label: "Berita Desa",
+    icon: Newspaper,
+    component: () => <DatabaseCrudPage config={newsCrud} />,
+  },
+  {
+    key: "staf",
+    label: "Staf Desa",
+    icon: Users,
+    component: () => <DatabaseCrudPage config={villageStaffCrud} />,
   },
   {
     key: "akun-desa",

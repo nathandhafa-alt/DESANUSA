@@ -61,6 +61,23 @@ export interface ApiTourism {
   access_info?: string | null;
 }
 
+export interface ApiPotential {
+  id: number | string;
+  village_id: number | string;
+  village_name?: string | null;
+  title: string;
+  category: string;
+  description?: string | null;
+  current_condition?: string | null;
+  development_status?: string | null;
+  development_needs?: string | null;
+  estimated_scale?: string | null;
+  location_details?: string | null;
+  latitude?: number | string | null;
+  longitude?: number | string | null;
+  status?: string | null;
+}
+
 export interface ApiUmkm {
   id: number | string;
   village_id: number | string;
@@ -386,11 +403,33 @@ export const desanusaService = {
   async getPotentials<T = Record<string, unknown>>(
     params?: Record<string, string | number>,
   ): Promise<T[]> {
-    const query = params
-      ? "?" + new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)])).toString()
-      : "";
-    const res = await apiFetch<unknown>(`/potentials${query}`);
-    return extractList<T>(res);
+    const queryParams = new URLSearchParams(
+      Object.entries({ per_page: 100, ...params }).map(([key, value]) => [key, String(value)]),
+    );
+    const firstPage = Number(params?.page ?? 1);
+    queryParams.set("page", String(firstPage));
+    const firstResponse = await apiFetch<unknown>(`/potentials?${queryParams.toString()}`);
+    const potentials = extractList<T>(firstResponse);
+    const lastPage = getLastPage(firstResponse) ?? firstPage;
+
+    for (let batchStart = firstPage + 1; batchStart <= lastPage; batchStart += 8) {
+      const pages = Array.from(
+        { length: Math.min(8, lastPage - batchStart + 1) },
+        (_, index) => batchStart + index,
+      );
+      const responses = await Promise.all(
+        pages.map((page) => {
+          const pageParams = new URLSearchParams(queryParams);
+          pageParams.set("page", String(page));
+          return apiFetch<unknown>(`/potentials?${pageParams.toString()}`);
+        }),
+      );
+      for (const response of responses) {
+        potentials.push(...extractList<T>(response));
+      }
+    }
+
+    return potentials;
   },
 
   async getUmkms<T = Record<string, unknown>>(

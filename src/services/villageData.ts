@@ -1,13 +1,14 @@
 import type {
   ApiNews,
   ApiOpportunity,
+  ApiPotential,
   ApiProduct,
   ApiTourism,
   ApiUmkm,
   ApiVillage,
 } from "@/services/desanusaService";
 import { API_BASE_URL } from "@/lib/api";
-import type { News, Opportunity, Product, Tourism, Umkm, Village } from "@/types";
+import type { News, Opportunity, Potential, Product, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
 
 export const VILLAGE_DATA_CHANGED_EVENT = "desanusa:villages-changed";
@@ -120,6 +121,35 @@ export function mapApiTourismToDomain(destination: ApiTourism): Tourism {
     lat: numberValue(destination.latitude),
     lng: numberValue(destination.longitude),
     featured: false,
+  };
+}
+
+const potentialCategoryLabels: Record<string, string> = {
+  agriculture: "Pertanian",
+  plantation: "Perkebunan",
+  fishery: "Perikanan",
+  livestock: "Peternakan",
+  natural_resources: "Sumber daya alam",
+  local_craft: "Kerajinan lokal",
+  culture_tradition: "Budaya dan tradisi",
+  human_resources: "Sumber daya manusia",
+  education: "Pendidikan",
+  other_economy: "Ekonomi lainnya",
+};
+
+export function mapApiPotentialToDomain(item: ApiPotential): Potential {
+  const category = text(item.category);
+  return {
+    id: String(item.id),
+    villageId: String(item.village_id),
+    title: text(item.title) || "Potensi desa",
+    category: potentialCategoryLabels[category] || category || "Potensi desa",
+    description: text(item.description),
+    image: "",
+    location: text(item.location_details) || text(item.village_name),
+    condition: text(item.current_condition),
+    development: text(item.development_status),
+    needs: text(item.development_needs),
   };
 }
 

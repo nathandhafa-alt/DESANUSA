@@ -95,8 +95,11 @@ const secondaryMetrics: Metric[] = [
 const roleActions: Record<string, { label: string; page: string; icon: LucideIcon }[]> = {
   super: [
     { label: "Tambah desa", page: "desa", icon: Building2 },
+    { label: "Kelola potensi", page: "potensi", icon: Sprout },
     { label: "Kelola destinasi", page: "destinasi", icon: MapPinned },
-    { label: "Kelola akun desa", page: "akun-desa", icon: Store },
+    { label: "Kelola UMKM", page: "umkm", icon: Store },
+    { label: "Kelola investasi", page: "peluang", icon: Handshake },
+    { label: "Tinjau konten", page: "persetujuan-konten", icon: CheckCircle2 },
   ],
   provinsi: [
     { label: "Tinjau konten", page: "persetujuan-konten", icon: CheckCircle2 },

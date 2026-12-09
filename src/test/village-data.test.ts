@@ -5,6 +5,7 @@ import {
   mapApiProductToDomain,
   mapApiNewsToDomain,
   mapApiOpportunityToDomain,
+  mapApiPotentialToDomain,
   mapApiTourismToDomain,
   mapApiUmkmToDomain,
   mapApiVillageToDomain,
@@ -71,6 +72,30 @@ describe("API-backed village data", () => {
     expect(publicImageUrl("data:image/jpeg;base64,ZmFrZQ==")).toBe(
       "data:image/jpeg;base64,ZmFrZQ==",
     );
+  });
+
+  it("maps approved village potentials into public cards", () => {
+    const potential = mapApiPotentialToDomain({
+      id: 25,
+      village_id: 17,
+      village_name: "Desa Baru",
+      title: "Kebun Kopi",
+      category: "agriculture",
+      description: "Potensi pertanian desa.",
+      current_condition: "Dikelola warga",
+      development_status: "Pengembangan produk lokal",
+      development_needs: "Pendampingan usaha",
+      location_details: "Dusun Atas",
+    });
+
+    expect(potential).toMatchObject({
+      id: "25",
+      villageId: "17",
+      category: "Pertanian",
+      development: "Pengembangan produk lokal",
+      needs: "Pendampingan usaha",
+      location: "Dusun Atas",
+    });
   });
 
   it("maps approved UMKM and stored photos into public listings", () => {

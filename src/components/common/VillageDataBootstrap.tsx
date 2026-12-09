@@ -4,6 +4,7 @@ import {
   desanusaService,
   type ApiNews,
   type ApiOpportunity,
+  type ApiPotential,
   type ApiProduct,
   type ApiTourism,
   type ApiUmkm,
@@ -13,6 +14,7 @@ import {
   mapApiProductToDomain,
   mapApiNewsToDomain,
   mapApiOpportunityToDomain,
+  mapApiPotentialToDomain,
   mapApiTourismToDomain,
   mapApiUmkmToDomain,
   mapApiVillageToDomain,
@@ -31,6 +33,7 @@ export function VillageDataBootstrap() {
         tourismResult,
         umkmResult,
         productsResult,
+        potentialsResult,
         opportunitiesResult,
         newsResult,
       ] = await Promise.allSettled([
@@ -38,6 +41,7 @@ export function VillageDataBootstrap() {
         desanusaService.getTourism<ApiTourism>(),
         desanusaService.getUmkms<ApiUmkm>({ per_page: 100 }),
         desanusaService.getProducts<ApiProduct>({ per_page: 100 }),
+        desanusaService.getPotentials<ApiPotential>({ per_page: 100 }),
         desanusaService.getOpportunities<ApiOpportunity>({ per_page: 100 }),
         desanusaService.getNews<ApiNews>(),
       ]);
@@ -69,6 +73,13 @@ export function VillageDataBootstrap() {
       } else {
         console.error("Gagal memuat daftar produk UMKM dari API.", productsResult.reason);
         toast.error("Data produk UMKM gagal dimuat dari server. Periksa koneksi API lalu muat ulang.");
+      }
+
+      if (potentialsResult.status === "fulfilled") {
+        db.set({ potentials: potentialsResult.value.map(mapApiPotentialToDomain) });
+      } else {
+        console.error("Gagal memuat potensi desa dari API.", potentialsResult.reason);
+        toast.error("Data potensi desa gagal dimuat dari server. Periksa koneksi API lalu muat ulang.");
       }
 
       if (opportunitiesResult.status === "fulfilled") {

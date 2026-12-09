@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   getTourism: vi.fn(),
   getUmkms: vi.fn(),
   getProducts: vi.fn(),
+  getPotentials: vi.fn(),
   getOpportunities: vi.fn(),
   getNews: vi.fn(),
 }));
@@ -21,6 +22,7 @@ function HomeContentProbe() {
   const data = useDb();
   const names = [
     ...data.umkm.map((item) => item.name),
+    ...data.potentials.map((item) => item.title),
     ...data.opportunities.map((item) => item.title),
     ...data.news.map((item) => item.title),
   ];
@@ -34,6 +36,11 @@ describe("public homepage content bootstrap", () => {
     mocks.getVillages.mockReset().mockResolvedValue([]);
     mocks.getTourism.mockReset().mockResolvedValue([]);
     mocks.getProducts.mockReset().mockResolvedValue([]);
+    mocks.getPotentials
+      .mockReset()
+      .mockResolvedValue([
+        { id: 7, village_id: 17, village_name: "Desa Uji", title: "Potensi Terbit", category: "agriculture" },
+      ]);
     mocks.getUmkms
       .mockReset()
       .mockResolvedValue([{ id: 1, village_id: 17, name: "UMKM Terbit", image: "umkm/item.jpg" }]);
@@ -53,7 +60,7 @@ describe("public homepage content bootstrap", () => {
       ]);
   });
 
-  it("loads published UMKM, opportunities, and news, then refreshes after content changes", async () => {
+  it("loads public potentials and refreshes them after content changes", async () => {
     render(
       <>
         <VillageDataBootstrap />
@@ -63,10 +70,13 @@ describe("public homepage content bootstrap", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("home-content").textContent).toBe(
-        "UMKM Terbit|Peluang Terbit|Berita Terbit",
+        "UMKM Terbit|Potensi Terbit|Peluang Terbit|Berita Terbit",
       );
     });
 
+    mocks.getPotentials.mockResolvedValueOnce([
+      { id: 8, village_id: 17, village_name: "Desa Uji", title: "Potensi Baru", category: "agriculture" },
+    ]);
     mocks.getUmkms.mockResolvedValueOnce([
       { id: 4, village_id: 17, name: "UMKM Baru", image: "umkm/item.jpg" },
     ]);
@@ -81,7 +91,7 @@ describe("public homepage content bootstrap", () => {
 
     await waitFor(() => {
       expect(screen.getByTestId("home-content").textContent).toBe(
-        "UMKM Baru|Peluang Baru|Berita Baru",
+        "UMKM Baru|Potensi Baru|Peluang Baru|Berita Baru",
       );
     });
   });

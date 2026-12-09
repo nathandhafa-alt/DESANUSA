@@ -636,7 +636,7 @@ export const villageProfileCrud: DatabaseCrudConfig = {
     });
     notifyVillageDataChanged();
   },
-  canEdit: (user) => user.role === "desa",
+  canEdit: (user) => user.role === "desa" || isSuper(user),
   validate: validateVillageProfile,
 };
 
@@ -1105,12 +1105,6 @@ export const potentialCrud: DatabaseCrudConfig = {
 const opportunityCreateFields: DatabaseCrudField[] = [
   { name: "title", label: "Nama peluang", required: true },
   villageField,
-  {
-    name: "investment_category_id",
-    label: "Kategori peluang",
-    type: "select",
-    loadOptions: () => catalogOptions("/investment-categories"),
-  },
   { name: "description", label: "Deskripsi", type: "textarea" },
   { name: "cooperation_scheme", label: "Skema kerja sama" },
   { name: "estimated_cost", label: "Estimasi biaya", type: "number", min: 0 },
@@ -1147,7 +1141,6 @@ export const opportunityCrud: DatabaseCrudConfig = {
     await mutate("/opportunities", "POST", {
       title: stringValue(values, "title"),
       village_id: numberOrNull(values, "village_id"),
-      investment_category_id: numberOrNull(values, "investment_category_id"),
       description: stringValue(values, "description") || null,
       cooperation_scheme: stringValue(values, "cooperation_scheme") || null,
       estimated_cost: numberOrNull(values, "estimated_cost"),
@@ -1157,7 +1150,6 @@ export const opportunityCrud: DatabaseCrudConfig = {
   },
   update: async (id, values) => {
     await mutate(`/opportunities/${id}`, "PUT", {
-      investment_category_id: numberOrNull(values, "investment_category_id"),
       title: stringValue(values, "title"),
       description: stringValue(values, "description") || null,
       cooperation_scheme: stringValue(values, "cooperation_scheme") || null,
