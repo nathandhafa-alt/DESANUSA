@@ -152,14 +152,24 @@ function Index() {
                   Cari
                 </Button>
               </form>
-              <div className="flex flex-wrap justify-center gap-3">
-                <Button asChild variant="gold" size="xl">
+              <div className="flex w-full max-w-[28rem] items-center gap-2 sm:w-auto sm:gap-3">
+                <Button
+                  asChild
+                  variant="gold"
+                  size="xl"
+                  className="h-12 min-w-0 flex-1 whitespace-nowrap px-2 text-xs sm:h-13 sm:flex-none sm:px-8 sm:text-base"
+                >
                   <Link to="/desa">
                     Jelajahi Desa <ArrowRight />
                   </Link>
                 </Button>
 
-                <Button asChild variant="glass" size="xl">
+                <Button
+                  asChild
+                  variant="glass"
+                  size="xl"
+                  className="h-12 min-w-0 flex-1 whitespace-nowrap px-2 text-xs sm:h-13 sm:flex-none sm:px-8 sm:text-base"
+                >
                   <Link to="/gabung-desa">Ajukan Desa</Link>
                 </Button>
               </div>
