@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Building2, CheckCircle2, FileText, MapPin, Search, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Building2, CheckCircle2, Compass, FileText, Filter, MapPin, Mountain, Search, ShieldCheck, Sparkles, Store } from "lucide-react";
 import { InvestmentCard, NewsCard, PotentialCard, TourismCard, UmkmCard, VillageCard } from "@/components/cards";
 import { EmptyState } from "@/components/common/States";
 import { SectionHeading } from "@/components/common/SectionHeading";
@@ -11,18 +11,305 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MainLayout } from "@/layouts/MainLayout";
 import { useDb } from "@/services/store";
+import type { News, Opportunity, Potential, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
 
-function PageShell({ title, eyebrow, children }: { title: string; eyebrow?: string; children: ReactNode }) {
+type MobileDiscoveryType = "village" | "tourism" | "umkm" | "potential";
+type ListingRow = Tourism | Umkm | Potential | Opportunity | News;
+
+interface MobileDiscoveryItem {
+  id: string;
+  title: string;
+  image: string;
+  category: string;
+  location: string;
+  description: string;
+  slug?: string;
+  villageSlug?: string;
+  featured?: boolean;
+}
+
+const MOBILE_DISCOVERY_TABS = [
+  { to: "/desa", label: "Jelajahi", icon: Compass },
+  { to: "/wisata", label: "Wisata", icon: Mountain },
+  { to: "/umkm", label: "UMKM", icon: Store },
+  { to: "/potensi", label: "Potensi", icon: Sparkles },
+] as const;
+
+function PageShell({
+  title,
+  eyebrow,
+  children,
+  mobileDiscovery,
+}: {
+  title: string;
+  eyebrow?: string;
+  children: ReactNode;
+  mobileDiscovery?: ReactNode;
+}) {
   return (
     <MainLayout>
-      <section className="container-page py-12 md:py-16">
-        {eyebrow && <p className="eyebrow mb-4 text-sage">{eyebrow}</p>}
-        <h1 className="display max-w-4xl text-5xl text-foreground md:text-7xl">{title}</h1>
-        <div className="mt-10">{children}</div>
+      <section className={`container-page ${mobileDiscovery ? "py-7 md:py-16" : "py-12 md:py-16"}`}>
+        {eyebrow && (
+          <p className={mobileDiscovery ? "eyebrow mb-2 text-sage md:mb-4" : "eyebrow mb-4 text-sage"}>
+            {eyebrow}
+          </p>
+        )}
+        <h1 className={`display max-w-4xl text-foreground ${mobileDiscovery ? "text-[1.85rem] leading-tight md:text-7xl" : "text-5xl md:text-7xl"}`}>
+          {title}
+        </h1>
+        {mobileDiscovery ? (
+          <>
+            <div className="mt-6 md:hidden">{mobileDiscovery}</div>
+            <div className="mt-10 hidden md:block">{children}</div>
+          </>
+        ) : (
+          <div className="mt-10">{children}</div>
+        )}
       </section>
     </MainLayout>
   );
+}
+
+function MobileDiscoveryTabs({ activePath }: { activePath: string }) {
+  return (
+    <nav aria-label="Jelajahi DESANUSA" className="grid grid-cols-4 gap-2">
+      {MOBILE_DISCOVERY_TABS.map(({ to, label, icon: Icon }) => (
+        <Link
+          key={to}
+          to={to}
+          activeOptions={{ exact: true }}
+          className="flex min-h-16 flex-col items-center justify-center gap-1.5 rounded-2xl border border-border bg-card text-muted-foreground shadow-sm transition active:scale-[0.98]"
+          activeProps={{ className: "border-primary/20 bg-primary/10 text-primary" }}
+          aria-current={activePath === to ? "page" : undefined}
+        >
+          <Icon className="size-4" strokeWidth={2.2} />
+          <span className="text-[10px] font-semibold leading-none">{label}</span>
+        </Link>
+      ))}
+    </nav>
+  );
+}
+
+function MobileDiscoveryControls({
+  search,
+  onSearchChange,
+  placeholder,
+  category,
+  categories,
+  onCategoryChange,
+  categoryLabel = "Semua kategori",
+}: {
+  search: string;
+  onSearchChange: (value: string) => void;
+  placeholder: string;
+  category: string;
+  categories: string[];
+  onCategoryChange: (value: string) => void;
+  categoryLabel?: string;
+}) {
+  return (
+    <div className="flex gap-2">
+      <label className="flex h-12 min-w-0 flex-1 items-center gap-2 rounded-full border border-border bg-card px-4 shadow-sm focus-within:border-primary/40">
+        <Search className="size-4 shrink-0 text-muted-foreground" />
+        <input
+          value={search}
+          onChange={(event) => onSearchChange(event.target.value)}
+          placeholder={placeholder}
+          className="min-w-0 flex-1 bg-transparent text-xs outline-none placeholder:text-muted-foreground"
+        />
+      </label>
+      {categories.length > 0 && (
+        <label className="relative flex size-12 shrink-0 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-sm">
+          <Filter className="size-4" />
+          <span className="sr-only">{categoryLabel}</span>
+          <select
+            aria-label={categoryLabel}
+            value={category}
+            onChange={(event) => onCategoryChange(event.target.value)}
+            className="absolute inset-0 cursor-pointer opacity-0"
+          >
+            <option value="">{categoryLabel}</option>
+            {categories.map((option) => <option key={option} value={option}>{option}</option>)}
+          </select>
+        </label>
+      )}
+    </div>
+  );
+}
+
+function MobileDiscoveryLink({
+  item,
+  type,
+  className,
+  children,
+}: {
+  item: MobileDiscoveryItem;
+  type: MobileDiscoveryType;
+  className: string;
+  children: ReactNode;
+}) {
+  if (type === "village" && item.slug) {
+    return <Link to="/desa/$slug" params={{ slug: item.slug }} className={className}>{children}</Link>;
+  }
+  if (type === "tourism") {
+    return <Link to="/wisata/$id" params={{ id: item.id }} className={className}>{children}</Link>;
+  }
+  if (type === "umkm") {
+    return <Link to="/umkm/$id" params={{ id: item.id }} className={className}>{children}</Link>;
+  }
+  if (type === "potential" && item.villageSlug) {
+    return <Link to="/desa/$slug/potensi/$id" params={{ slug: item.villageSlug, id: item.id }} className={className}>{children}</Link>;
+  }
+  return <div className={className}>{children}</div>;
+}
+
+function MobileDiscoveryExperience({
+  items,
+  type,
+  activePath,
+  search,
+  onSearchChange,
+  placeholder,
+  category,
+  categories,
+  onCategoryChange,
+  categoryLabel,
+}: {
+  items: MobileDiscoveryItem[];
+  type: MobileDiscoveryType;
+  activePath: string;
+  search: string;
+  onSearchChange: (value: string) => void;
+  placeholder: string;
+  category: string;
+  categories: string[];
+  onCategoryChange: (value: string) => void;
+  categoryLabel?: string;
+}) {
+  const featured = items.find((item) => item.featured) ?? items[0];
+  const otherItems = featured ? items.filter((item) => item.id !== featured.id) : [];
+
+  return (
+    <div className="space-y-6">
+      <MobileDiscoveryControls
+        search={search}
+        onSearchChange={onSearchChange}
+        placeholder={placeholder}
+        category={category}
+        categories={categories}
+        onCategoryChange={onCategoryChange}
+        categoryLabel={categoryLabel}
+      />
+      <MobileDiscoveryTabs activePath={activePath} />
+      {!featured ? (
+        <EmptyState title="Belum ada hasil" description="Coba ubah pencarian atau kategori." />
+      ) : (
+        <>
+          <section aria-label="Pilihan unggulan">
+            <div className="mb-3 flex items-end justify-between">
+              <div>
+                <p className="eyebrow text-primary">Pilihan untuk Anda</p>
+                <h2 className="mt-1 text-sm font-semibold text-foreground">Unggulan</h2>
+              </div>
+              <span className="text-xs text-muted-foreground">{items.length} pilihan</span>
+            </div>
+            <MobileDiscoveryLink
+              item={featured}
+              type={type}
+              className="group relative block aspect-[1.55] overflow-hidden rounded-3xl bg-muted shadow-soft"
+            >
+              <Photo src={featured.image} alt={featured.title} className="img-zoom" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/5" />
+              <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold text-foreground shadow-sm">
+                {featured.category || "Rekomendasi"}
+              </span>
+              <span className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-full bg-white/90 text-foreground shadow-sm transition group-hover:bg-primary group-hover:text-primary-foreground">
+                <ArrowUpRight className="size-4" />
+              </span>
+              <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+                <p className="mb-1 flex items-center gap-1 text-[10px] text-white/80">
+                  <MapPin className="size-3" />{featured.location}
+                </p>
+                <h3 className="display line-clamp-2 text-xl leading-tight">{featured.title}</h3>
+                <p className="mt-1 line-clamp-1 text-xs text-white/75">{featured.description}</p>
+              </div>
+            </MobileDiscoveryLink>
+          </section>
+          {otherItems.length > 0 && (
+            <section aria-label="Pilihan lainnya">
+              <div className="mb-3 flex items-end justify-between">
+                <h2 className="text-sm font-semibold text-foreground">Jelajahi lainnya</h2>
+                <span className="text-[10px] text-muted-foreground">Geser untuk melihat</span>
+              </div>
+              <div className="-mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {otherItems.map((item) => (
+                  <MobileDiscoveryLink
+                    key={item.id}
+                    item={item}
+                    type={type}
+                    className="group relative aspect-[0.88] w-32 shrink-0 snap-start overflow-hidden rounded-2xl bg-muted shadow-sm"
+                  >
+                    <Photo src={item.image} alt={item.title} className="img-zoom" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                    <span className="absolute left-2 top-2 rounded-full bg-black/35 px-2 py-1 text-[9px] font-medium text-white backdrop-blur-sm">
+                      {item.category}
+                    </span>
+                    <div className="absolute inset-x-0 bottom-0 p-2.5 text-white">
+                      <p className="line-clamp-1 text-[9px] text-white/75">{item.location}</p>
+                      <h3 className="mt-0.5 line-clamp-2 text-xs font-semibold leading-tight">{item.title}</h3>
+                    </div>
+                  </MobileDiscoveryLink>
+                ))}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
+
+function villageMobileItems(rows: Village[]): MobileDiscoveryItem[] {
+  return rows.map((village) => ({
+    id: village.id,
+    slug: village.slug,
+    title: village.name,
+    image: village.image,
+    category: village.categories[0] ?? "Desa",
+    location: `${formatRegencyName(village.regency)} · Kec. ${village.district}`,
+    description: village.tagline || village.description,
+    featured: village.featured,
+  }));
+}
+
+function listingMobileItems(
+  rows: ListingRow[],
+  type: "tourism" | "umkm" | "potential",
+  villages: Village[],
+): MobileDiscoveryItem[] {
+  return rows.flatMap((row) => {
+    const village = villages.find((item) => item.id === row.villageId);
+    if (type === "potential" && !village) return [];
+    return [{
+      id: row.id,
+      villageSlug: village?.slug,
+      title: "title" in row ? row.title : row.name,
+      image: row.image,
+      category: row.category,
+      location: village ? `${village.name} · ${formatRegencyName(village.regency)}` : "",
+      description: row.description ?? "",
+      featured: "featured" in row ? row.featured : undefined,
+    }];
+  });
+}
+
+function ListingCard({ item }: { item: ListingRow }) {
+  if ("hours" in item) return <TourismCard item={item} />;
+  if ("owner" in item) return <UmkmCard item={item} />;
+  if ("condition" in item) return <PotentialCard item={item} showVillage />;
+  if ("cooperation" in item) return <InvestmentCard item={item} />;
+  return <NewsCard item={item} />;
 }
 
 export function VillageDirectory() {
@@ -36,7 +323,24 @@ export function VillageDirectory() {
     (!q.trim() || `${v.name} ${v.regency} ${v.district} ${v.categories.join(" ")}`.toLowerCase().includes(q.toLowerCase()))
   );
   return (
-    <PageShell title="Jelajahi Desa Jawa Tengah" eyebrow="Direktori desa">
+    <PageShell
+      title="Jelajahi Desa Jawa Tengah"
+      eyebrow="Direktori desa"
+      mobileDiscovery={
+        <MobileDiscoveryExperience
+          items={villageMobileItems(rows)}
+          type="village"
+          activePath="/desa"
+          search={q}
+          onSearchChange={setQ}
+          placeholder="Cari desa atau kabupaten…"
+          category={regency}
+          categories={regencies}
+          onCategoryChange={setRegency}
+          categoryLabel="Semua kabupaten"
+        />
+      }
+    >
       <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-border bg-card p-3 md:flex-row">
         <label className="relative flex-1">
           <Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -74,18 +378,39 @@ export function RegionalExplorer() {
   );
 }
 
-function ListingShell({ title, eyebrow, searchPlaceholder, rows, type }: { title: string; eyebrow: string; searchPlaceholder: string; rows: any[]; type: "tourism" | "umkm" | "potential" | "investment" | "news" }) {
+function ListingShell({ title, eyebrow, searchPlaceholder, rows, type }: { title: string; eyebrow: string; searchPlaceholder: string; rows: ListingRow[]; type: "tourism" | "umkm" | "potential" | "investment" | "news" }) {
   const [q, setQ] = useState("");
   const [category, setCategory] = useState("");
   const categories = [...new Set(rows.map((r) => r.category))];
   const filtered = rows.filter((r) => (!category || r.category === category) && (!q.trim() || JSON.stringify(r).toLowerCase().includes(q.toLowerCase())));
+  const hasMobileDiscovery = type === "tourism" || type === "umkm" || type === "potential";
+  const villages = useDb().villages;
+  const mobileType: "tourism" | "umkm" | "potential" | null =
+    type === "tourism" || type === "umkm" || type === "potential" ? type : null;
+  const mobilePath = type === "tourism" ? "/wisata" : type === "umkm" ? "/umkm" : "/potensi";
   return (
-    <PageShell title={title} eyebrow={eyebrow}>
+    <PageShell
+      title={title}
+      eyebrow={eyebrow}
+      mobileDiscovery={hasMobileDiscovery && mobileType ? (
+        <MobileDiscoveryExperience
+          items={listingMobileItems(filtered, mobileType, villages)}
+          type={mobileType}
+          activePath={mobilePath}
+          search={q}
+          onSearchChange={setQ}
+          placeholder={searchPlaceholder}
+          category={category}
+          categories={categories}
+          onCategoryChange={setCategory}
+        />
+      ) : undefined}
+    >
       <div className="mb-8 flex flex-col gap-3 md:flex-row">
         <label className="relative flex-1"><Search className="absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder={searchPlaceholder} className="h-11 w-full rounded-xl border border-input bg-card pl-11 pr-4 text-sm outline-none" /></label>
         <select value={category} onChange={(e) => setCategory(e.target.value)} className="h-11 rounded-xl border border-input bg-card px-4 text-sm"><option value="">Semua kategori</option>{categories.map((c) => <option key={c}>{c}</option>)}</select>
       </div>
-      {filtered.length ? <div className={type === "investment" ? "grid gap-5" : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"}>{filtered.map((r) => type === "tourism" ? <TourismCard key={r.id} item={r} /> : type === "umkm" ? <UmkmCard key={r.id} item={r} /> : type === "potential" ? <PotentialCard key={r.id} item={r} showVillage /> : type === "investment" ? <InvestmentCard key={r.id} item={r} /> : <NewsCard key={r.id} item={r} />)}</div> : <EmptyState title="Belum ada hasil" description="Coba ubah pencarian atau kategori." />}
+      {filtered.length ? <div className={type === "investment" ? "grid gap-5" : "grid gap-6 sm:grid-cols-2 lg:grid-cols-3"}>{filtered.map((r) => <ListingCard key={r.id} item={r} />)}</div> : <EmptyState title="Belum ada hasil" description="Coba ubah pencarian atau kategori." />}
     </PageShell>
   );
 }
