@@ -11,6 +11,7 @@ const PAGE_SIZE = 8;
 const AUTO_SPEED = 52;
 const RESUME_DELAY = 10_000;
 const SNAP_DURATION = 420;
+const DRAG_THRESHOLD = 8;
 
 export function FeaturedVillages({ villages }: { villages: Village[] }) {
   const [page, setPage] = useState(0);
@@ -53,7 +54,12 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
     let setWidth = 0;
     let trackX = 0;
     let initialized = false;
+    let pointerDown = false;
     let dragging = false;
+    let activePointerId: number | null = null;
+    let pointerStartX = 0;
+    let pointerStartY = 0;
+    let pointerStartTime = 0;
     let dragStartX = 0;
     let dragStartTrackX = 0;
     let lastPointerX = 0;
@@ -161,9 +167,10 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
     };
 
     const startAuto = () => {
-      stopSnap();
       if (
         autoPlaying ||
+        dragging ||
+        snapFrame !== null ||
         villageCount < 2 ||
         reducedMotion ||
         hoverRef.current ||
@@ -217,23 +224,40 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
     };
 
     const onPointerDown = (event: PointerEvent) => {
-      if (event.button !== 0 && event.pointerType === "mouse") return;
-      stopAuto();
-      stopSnap();
-      dragging = true;
-      viewport.classList.add("is-dragging");
-      viewport.style.cursor = "grabbing";
-      dragStartX = event.clientX;
-      dragStartTrackX = trackX;
-      lastPointerX = event.clientX;
-      lastPointerTime = performance.now();
+      if (event.button !== 0 || !event.isPrimary) return;
+      pointerDown = true;
+      activePointerId = event.pointerId;
+      pointerStartX = event.clientX;
+      pointerStartY = event.clientY;
+      pointerStartTime = performance.now();
       dragVelocity = 0;
-      viewport.setPointerCapture(event.pointerId);
-      scheduleResume();
     };
 
     const onPointerMove = (event: PointerEvent) => {
-      if (!dragging) return;
+      if (!pointerDown || event.pointerId !== activePointerId) return;
+
+      if (!dragging) {
+        const deltaX = event.clientX - pointerStartX;
+        const deltaY = event.clientY - pointerStartY;
+        if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) < DRAG_THRESHOLD) return;
+        if (Math.abs(deltaY) >= Math.abs(deltaX)) {
+          pointerDown = false;
+          activePointerId = null;
+          return;
+        }
+
+        stopAuto();
+        stopSnap();
+        dragging = true;
+        viewport.classList.add("is-dragging");
+        viewport.style.cursor = "grabbing";
+        dragStartX = pointerStartX;
+        dragStartTrackX = trackX;
+        lastPointerX = pointerStartX;
+        lastPointerTime = pointerStartTime;
+        viewport.setPointerCapture(event.pointerId);
+      }
+
       const now = performance.now();
       const elapsed = Math.max(1, now - lastPointerTime);
       dragVelocity = Math.max(-1.2, Math.min(1.2, (event.clientX - lastPointerX) / elapsed));
@@ -246,6 +270,9 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
     };
 
     const endDrag = (event: PointerEvent) => {
+      if (!pointerDown || event.pointerId !== activePointerId) return;
+      pointerDown = false;
+      activePointerId = null;
       if (!dragging) return;
       dragging = false;
       viewport.classList.remove("is-dragging");
