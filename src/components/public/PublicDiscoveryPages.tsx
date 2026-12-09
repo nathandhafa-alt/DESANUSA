@@ -10,6 +10,7 @@ import { Photo } from "@/components/common/Photo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MainLayout } from "@/layouts/MainLayout";
+import { TourismDiscoveryPage } from "@/components/public/TourismDiscoveryPage";
 import { NewsArticlePage } from "@/components/public/NewsArticlePage";
 import { useDb } from "@/services/store";
 import type { News, Opportunity, Potential, Tourism, Umkm, Village } from "@/types";
@@ -416,7 +417,7 @@ function ListingShell({ title, eyebrow, searchPlaceholder, rows, type }: { title
   );
 }
 
-export function TourismDiscovery() { const s = useDb(); return <ListingShell title="Temukan Wisata Desa" eyebrow="Destinasi" searchPlaceholder="Cari destinasi wisata…" rows={s.tourism} type="tourism" />; }
+export function TourismDiscovery() { return <TourismDiscoveryPage />; }
 export function UmkmDiscovery() { const s = useDb(); return <ListingShell title="UMKM & Produk Lokal" eyebrow="Ekonomi desa" searchPlaceholder="Cari UMKM atau produk…" rows={s.umkm} type="umkm" />; }
 export function PotentialDiscovery() { const s = useDb(); return <ListingShell title="Potensi Desa" eyebrow="Peluang pengembangan" searchPlaceholder="Cari potensi desa…" rows={s.potentials} type="potential" />; }
 export function InvestmentDiscovery() { const s = useDb(); return <ListingShell title="Peluang Investasi & Kemitraan" eyebrow="Kolaborasi pembangunan" searchPlaceholder="Cari peluang kemitraan…" rows={s.opportunities} type="investment" />; }
