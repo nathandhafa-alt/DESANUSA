@@ -1,78 +1,273 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import useEmblaCarousel from "embla-carousel-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Photo } from "@/components/common/Photo";
 import type { Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
-import { recenterVillageCarouselIndex } from "@/utils/villages";
 
 const REPEAT_COUNT = 5;
+const AUTO_SPEED = 52;
+const RESUME_DELAY = 10_000;
+const SNAP_DURATION = 420;
 
 export function FeaturedVillages({ villages }: { villages: Village[] }) {
   const repeatedVillages = useMemo(
     () => Array.from({ length: REPEAT_COUNT }, () => villages).flat(),
     [villages],
   );
-  const initialIndex = villages.length * Math.floor(REPEAT_COUNT / 2);
-  const [carouselRef, carouselApi] = useEmblaCarousel({
-    align: "center",
-    loop: false,
-    startIndex: initialIndex,
-  });
-  const [selectedIndex, setSelectedIndex] = useState(initialIndex);
-
-  const updateSelectedIndex = useCallback(() => {
-    if (!carouselApi) return;
-
-    const selectedIndex = carouselApi.selectedScrollSnap();
-    const centeredIndex = recenterVillageCarouselIndex(
-      selectedIndex,
-      villages.length,
-      REPEAT_COUNT,
-    );
-
-    if (centeredIndex !== selectedIndex) carouselApi.scrollTo(centeredIndex, true);
-    setSelectedIndex(centeredIndex);
-  }, [carouselApi, villages.length]);
+  const carouselVillages = villages.length > 1 ? repeatedVillages : villages;
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const cardsRef = useRef<(HTMLElement | null)[]>([]);
+  const previousButtonRef = useRef<HTMLButtonElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
 
   useEffect(() => {
-    if (!carouselApi) return;
-    updateSelectedIndex();
-    carouselApi.on("select", updateSelectedIndex);
-    carouselApi.on("reInit", updateSelectedIndex);
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    const villageCount = villages.length;
+    if (!viewport || !track || villageCount === 0) return;
+
+    let viewportWidth = 0;
+    let cardWidth = 0;
+    let gap = 0;
+    let centerOffset = 0;
+    let setWidth = 0;
+    let trackX = 0;
+    let initialized = false;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartTrackX = 0;
+    let lastPointerX = 0;
+    let lastPointerTime = 0;
+    let dragVelocity = 0;
+    let autoPlaying = false;
+    let autoFrame: number | null = null;
+    let snapFrame: number | null = null;
+    let lastAutoTime: number | null = null;
+    let resumeTimer: number | undefined;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const wrapTrackX = () => {
+      if (villageCount < 2 || setWidth === 0) return;
+      const minX = 1.5 * setWidth - centerOffset;
+      const maxX = 2.5 * setWidth - centerOffset;
+      while (trackX < minX) trackX += setWidth;
+      while (trackX > maxX) trackX -= setWidth;
+    };
+
+    const render = () => {
+      if (cardWidth === 0 || viewportWidth === 0) return;
+      track.style.transform = `translate3d(${-trackX}px, 0, 0)`;
+
+      const screenCenter = viewportWidth / 2;
+      let closestDistance = Number.POSITIVE_INFINITY;
+      let centeredIndex = 0;
+
+      cardsRef.current.forEach((card, index) => {
+        if (!card) return;
+        const cardCenter = index * (cardWidth + gap) + cardWidth / 2 - trackX;
+        const signedDistance = (cardCenter - screenCenter) / (cardWidth + gap);
+        const distance = Math.abs(signedDistance);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          centeredIndex = index;
+        }
+
+        const scale = Math.max(0.7, 1.08 - 0.17 * distance);
+        const rotateY = Math.max(-22, Math.min(22, -signedDistance * 13));
+        card.style.transform = `perspective(1100px) rotateY(${rotateY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        card.style.opacity = Math.max(0.36, 1 - distance * 0.22).toFixed(3);
+        card.style.zIndex = String(Math.max(1, Math.round(100 - distance * 20)));
+        card.style.borderColor = distance < 0.45 ? "#fff" : "rgba(255,255,255,.72)";
+        card.style.boxShadow =
+          distance < 0.45 ? "0 26px 56px rgba(20,20,18,.38)" : "0 14px 32px rgba(20,20,18,.22)";
+      });
+
+      const nextActiveIndex = ((centeredIndex % villageCount) + villageCount) % villageCount;
+      if (nextActiveIndex !== activeIndexRef.current) {
+        activeIndexRef.current = nextActiveIndex;
+        setActiveIndex(nextActiveIndex);
+      }
+    };
+
+    const measure = () => {
+      const firstCard = cardsRef.current[0];
+      if (!firstCard) return;
+
+      const oldStep = cardWidth + gap;
+      const oldCenterOffset = centerOffset;
+      const oldIndex =
+        initialized && oldStep > 0
+          ? Math.round((trackX + oldCenterOffset) / oldStep)
+          : villageCount > 1
+            ? villageCount * Math.floor(REPEAT_COUNT / 2)
+            : 0;
+      const viewportStyle = window.getComputedStyle(viewport);
+      const trackStyle = window.getComputedStyle(track);
+      const padding =
+        Number.parseFloat(viewportStyle.paddingLeft) +
+        Number.parseFloat(viewportStyle.paddingRight);
+
+      viewportWidth = viewport.clientWidth - padding;
+      cardWidth = firstCard.offsetWidth;
+      gap = Number.parseFloat(trackStyle.columnGap) || 0;
+      centerOffset = (viewportWidth - cardWidth) / 2;
+      setWidth = villageCount * (cardWidth + gap);
+      trackX = oldIndex * (cardWidth + gap) - centerOffset;
+      initialized = true;
+      wrapTrackX();
+      render();
+    };
+
+    const stopAuto = () => {
+      autoPlaying = false;
+      if (autoFrame !== null) cancelAnimationFrame(autoFrame);
+      autoFrame = null;
+    };
+
+    const stopSnap = () => {
+      if (snapFrame !== null) cancelAnimationFrame(snapFrame);
+      snapFrame = null;
+    };
+
+    const autoTick = (timestamp: number) => {
+      if (!autoPlaying) return;
+      if (lastAutoTime === null) lastAutoTime = timestamp;
+      const elapsed = Math.min(0.05, (timestamp - lastAutoTime) / 1000);
+      lastAutoTime = timestamp;
+      trackX -= AUTO_SPEED * elapsed;
+      wrapTrackX();
+      render();
+      autoFrame = requestAnimationFrame(autoTick);
+    };
+
+    const startAuto = () => {
+      stopSnap();
+      if (autoPlaying || villageCount < 2 || reducedMotion) return;
+      autoPlaying = true;
+      lastAutoTime = null;
+      autoFrame = requestAnimationFrame(autoTick);
+    };
+
+    const scheduleResume = () => {
+      window.clearTimeout(resumeTimer);
+      if (villageCount > 1 && !reducedMotion) {
+        resumeTimer = window.setTimeout(startAuto, RESUME_DELAY);
+      }
+    };
+
+    const animateTo = (targetX: number) => {
+      stopSnap();
+      const startX = trackX;
+      const delta = targetX - startX;
+      const startTime = performance.now();
+      const duration = reducedMotion ? 0 : SNAP_DURATION;
+
+      const step = (now: number) => {
+        const progress = duration === 0 ? 1 : Math.min(1, (now - startTime) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        trackX = startX + delta * eased;
+        wrapTrackX();
+        render();
+
+        if (progress < 1) {
+          snapFrame = requestAnimationFrame(step);
+        } else {
+          snapFrame = null;
+          render();
+        }
+      };
+
+      snapFrame = requestAnimationFrame(step);
+    };
+
+    const stepBy = (direction: number) => {
+      if (villageCount < 2) return;
+      stopAuto();
+      const nearestIndex = Math.round((trackX + centerOffset) / (cardWidth + gap));
+      animateTo((nearestIndex + direction) * (cardWidth + gap) - centerOffset);
+      scheduleResume();
+    };
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+      stopAuto();
+      stopSnap();
+      dragging = true;
+      viewport.classList.add("is-dragging");
+      viewport.style.cursor = "grabbing";
+      dragStartX = event.clientX;
+      dragStartTrackX = trackX;
+      lastPointerX = event.clientX;
+      lastPointerTime = performance.now();
+      dragVelocity = 0;
+      viewport.setPointerCapture(event.pointerId);
+      scheduleResume();
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const elapsed = Math.max(1, now - lastPointerTime);
+      dragVelocity = Math.max(-1.2, Math.min(1.2, (event.clientX - lastPointerX) / elapsed));
+      lastPointerX = event.clientX;
+      lastPointerTime = now;
+      trackX = dragStartTrackX - (event.clientX - dragStartX);
+      wrapTrackX();
+      render();
+      scheduleResume();
+    };
+
+    const endDrag = (event: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      viewport.classList.remove("is-dragging");
+      viewport.style.cursor = "grab";
+      if (viewport.hasPointerCapture(event.pointerId)) {
+        viewport.releasePointerCapture(event.pointerId);
+      }
+      const projectedX = trackX - dragVelocity * 180;
+      const nearestIndex = Math.round((projectedX + centerOffset) / (cardWidth + gap));
+      animateTo(nearestIndex * (cardWidth + gap) - centerOffset);
+      scheduleResume();
+    };
+
+    const onPrevious = () => stepBy(-1);
+    const onNext = () => stepBy(1);
+    const previousButton = previousButtonRef.current;
+    const nextButton = nextButtonRef.current;
+
+    viewport.addEventListener("pointerdown", onPointerDown);
+    viewport.addEventListener("pointermove", onPointerMove);
+    viewport.addEventListener("pointerup", endDrag);
+    viewport.addEventListener("pointercancel", endDrag);
+    previousButton?.addEventListener("click", onPrevious);
+    nextButton?.addEventListener("click", onNext);
+
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(viewport);
+    measure();
+    startAuto();
+
     return () => {
-      carouselApi.off("select", updateSelectedIndex);
-      carouselApi.off("reInit", updateSelectedIndex);
+      stopAuto();
+      stopSnap();
+      window.clearTimeout(resumeTimer);
+      resizeObserver.disconnect();
+      viewport.removeEventListener("pointerdown", onPointerDown);
+      viewport.removeEventListener("pointermove", onPointerMove);
+      viewport.removeEventListener("pointerup", endDrag);
+      viewport.removeEventListener("pointercancel", endDrag);
+      previousButton?.removeEventListener("click", onPrevious);
+      nextButton?.removeEventListener("click", onNext);
     };
-  }, [carouselApi, updateSelectedIndex]);
+  }, [villages.length]);
 
-  useEffect(() => {
-    if (!carouselApi || villages.length < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-    let timer: number;
-    const scheduleNext = () => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => {
-        carouselApi.scrollNext();
-        scheduleNext();
-      }, 7000);
-    };
-    const pauseOnInteraction = () => scheduleNext();
-
-    scheduleNext();
-    carouselApi.on("pointerDown", pauseOnInteraction);
-    carouselApi.on("select", pauseOnInteraction);
-    return () => {
-      window.clearTimeout(timer);
-      carouselApi.off("pointerDown", pauseOnInteraction);
-      carouselApi.off("select", pauseOnInteraction);
-    };
-  }, [carouselApi, villages.length]);
-
-  const activeVillage = villages.length > 0 ? villages[selectedIndex % villages.length] : undefined;
+  const activeVillage = villages[activeIndex];
 
   return (
     <section
@@ -128,8 +323,8 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
       {activeVillage ? (
         <div className="relative z-10 mt-0 sm:mt-2">
           <div
-            className="overflow-hidden px-0 py-6 sm:px-8 sm:py-8 md:px-12"
-            ref={carouselRef}
+            ref={viewportRef}
+            className="cursor-grab overflow-hidden px-0 py-6 sm:px-8 sm:py-8 md:px-12"
             role="region"
             aria-label="Jelajahi desa pilihan"
             style={{
@@ -139,52 +334,39 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
                 "linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.6) 8%, #000 18%, #000 82%, rgba(0, 0, 0, 0.6) 92%, transparent 100%)",
             }}
           >
-            <div className="flex touch-pan-y gap-3 sm:gap-[18px]">
-              {repeatedVillages.map((village, index) => {
-                const offset =
-                  ((index - selectedIndex + repeatedVillages.length * 1.5) %
-                    repeatedVillages.length) -
-                  repeatedVillages.length / 2;
-                const distance = Math.abs(offset);
-                const scale = Math.max(0.7, 1.08 - 0.17 * distance);
-                const rotateY = Math.max(-22, Math.min(22, -offset * 13));
-                const opacity = Math.max(0.36, 1 - distance * 0.22);
-
-                return (
-                  <article
-                    key={`${village.id}-${index}`}
-                    aria-hidden="true"
-                    className={`relative aspect-[2/3] w-[228px] shrink-0 overflow-hidden rounded-xl border-2 transition-[border-color,box-shadow] duration-300 md:w-[264px] ${
-                      index === selectedIndex
-                        ? "border-white shadow-[0_26px_56px_rgba(20,20,18,0.38)]"
-                        : "border-white/75 shadow-[0_14px_32px_rgba(20,20,18,0.22)]"
-                    }`}
-                    style={{
-                      opacity,
-                      transform: `perspective(1100px) rotateY(${rotateY}deg) scale(${scale})`,
-                      zIndex: Math.max(1, Math.round(100 - distance * 20)),
-                    }}
-                  >
-                    <Photo
-                      src={village.image}
-                      alt=""
-                      className="absolute inset-0 size-full select-none object-cover"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/40 to-black/75" />
-                    <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3 sm:p-4">
-                      <span className="inline-flex min-w-0 items-center gap-1 rounded-full border border-white/35 bg-white/20 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-md sm:px-2.5 sm:text-[11px]">
-                        <MapPin className="size-3 shrink-0" />
-                        <span className="truncate">
-                          {formatRegencyName(village.regency).replace(/^Kabupaten /, "Kab. ")}
-                        </span>
+            <div
+              ref={trackRef}
+              className="flex w-max touch-pan-y gap-3 will-change-transform sm:gap-[18px]"
+            >
+              {carouselVillages.map((village, index) => (
+                <article
+                  key={`${village.id}-${index}`}
+                  ref={(element) => {
+                    cardsRef.current[index] = element;
+                  }}
+                  aria-hidden="true"
+                  className="relative aspect-[2/3] w-[228px] shrink-0 overflow-hidden rounded-xl border-2 border-white/75 md:w-[264px]"
+                  style={{ willChange: "transform, opacity", transformOrigin: "center center" }}
+                >
+                  <Photo
+                    src={village.image}
+                    alt=""
+                    className="absolute inset-0 size-full select-none object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/40 to-black/75" />
+                  <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3 sm:p-4">
+                    <span className="inline-flex min-w-0 items-center gap-1 rounded-full border border-white/35 bg-white/20 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-md sm:px-2.5 sm:text-[11px]">
+                      <MapPin className="size-3 shrink-0" />
+                      <span className="truncate">
+                        {formatRegencyName(village.regency).replace(/^Kabupaten /, "Kab. ")}
                       </span>
-                      <span className="text-xs font-semibold tabular-nums text-white/90">
-                        {String((index % villages.length) + 1).padStart(2, "0")}
-                      </span>
-                    </div>
-                  </article>
-                );
-              })}
+                    </span>
+                    <span className="text-xs font-semibold tabular-nums text-white/90">
+                      {String((index % villages.length) + 1).padStart(2, "0")}
+                    </span>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
 
@@ -223,22 +405,26 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => carouselApi?.scrollPrev()}
-            aria-label="Desa sebelumnya"
-            className="absolute left-2.5 top-1/2 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground shadow-soft backdrop-blur transition hover:bg-white sm:left-5 sm:size-11"
-          >
-            <ArrowLeft className="size-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => carouselApi?.scrollNext()}
-            aria-label="Desa berikutnya"
-            className="absolute right-2.5 top-1/2 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground shadow-soft backdrop-blur transition hover:bg-white sm:right-5 sm:size-11"
-          >
-            <ArrowRight className="size-4" />
-          </button>
+          {villages.length > 1 && (
+            <>
+              <button
+                ref={previousButtonRef}
+                type="button"
+                aria-label="Desa sebelumnya"
+                className="absolute left-2.5 top-1/2 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground shadow-soft backdrop-blur transition hover:bg-white sm:left-5 sm:size-11"
+              >
+                <ArrowLeft className="size-4" />
+              </button>
+              <button
+                ref={nextButtonRef}
+                type="button"
+                aria-label="Desa berikutnya"
+                className="absolute right-2.5 top-1/2 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground shadow-soft backdrop-blur transition hover:bg-white sm:right-5 sm:size-11"
+              >
+                <ArrowRight className="size-4" />
+              </button>
+            </>
+          )}
         </div>
       ) : (
         <div className="container-page relative z-10 mt-6">
