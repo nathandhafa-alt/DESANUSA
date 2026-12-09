@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Search } from "lucide-react";
+import { LogIn, Search } from "lucide-react";
 import { useState } from "react";
 import { NotificationDropdown, ProfileDropdown } from "./Dropdowns";
 import { GlobalSearch } from "./GlobalSearch";
@@ -31,7 +31,9 @@ export function MainNavbar({ overlay = false }: { overlay?: boolean }) {
     <header
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-all duration-500",
-        floating ? "text-on-image" : "border-b border-border bg-background/90 text-foreground backdrop-blur-xl",
+        floating
+          ? "text-on-image"
+          : "border-b border-border bg-background/90 text-foreground backdrop-blur-xl",
       )}
     >
       <div className="container-page flex h-18 items-center justify-between gap-4 py-4">
@@ -45,21 +47,46 @@ export function MainNavbar({ overlay = false }: { overlay?: boolean }) {
               to={l.to}
               activeOptions={{ exact: l.to === "/" }}
               className="rounded-full px-3.5 py-2 text-sm font-medium opacity-80 transition hover:opacity-100"
-              activeProps={{ className: cn("!opacity-100", floating ? "bg-on-image/15" : "bg-secondary text-primary") }}
+              activeProps={{
+                className: cn(
+                  "!opacity-100",
+                  floating ? "bg-on-image/15" : "bg-secondary text-primary",
+                ),
+              }}
             >
               {l.label}
             </Link>
           ))}
         </nav>
         <div className="flex items-center gap-1">
-          <button type="button" onClick={() => setSearch(true)} aria-label="Cari" className="flex size-10 items-center justify-center rounded-full transition hover:bg-current/10">
+          <button
+            type="button"
+            onClick={() => setSearch(true)}
+            aria-label="Cari"
+            className="flex size-10 items-center justify-center rounded-full transition hover:bg-current/10"
+          >
             <Search className="size-5" />
           </button>
+          {!user && (
+            <Link
+              to="/masuk"
+              aria-label="Masuk"
+              title="Masuk"
+              className="flex size-10 items-center justify-center rounded-full transition hover:bg-current/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-current sm:hidden"
+            >
+              <LogIn className="size-5" />
+            </Link>
+          )}
           <NotificationDropdown />
           {user ? (
             <ProfileDropdown />
           ) : (
-            <Button asChild variant={floating ? "hero" : "default"} size="sm" className="ml-1 hidden sm:inline-flex">
+            <Button
+              asChild
+              variant={floating ? "hero" : "default"}
+              size="sm"
+              className="ml-1 hidden sm:inline-flex"
+            >
               <Link to="/masuk">Masuk</Link>
             </Button>
           )}

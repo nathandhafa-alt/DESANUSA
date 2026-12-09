@@ -59,7 +59,9 @@ function AuthShell({
         alt=""
         aria-hidden="true"
         fetchPriority="high"
-        className="absolute inset-0 size-full object-cover object-center"
+        className={`absolute inset-0 size-full object-cover ${
+          isLogin ? "object-[30%_center] sm:object-center" : "object-center"
+        }`}
       />
       {!isLogin && (
         <>
@@ -197,20 +199,34 @@ function AuthShell({
             <div className="mx-auto w-full max-w-md">
               <div
                 className={`mb-5 flex items-center justify-between gap-3 sm:mb-8 md:mb-10 ${
-                  isLogin ? "hidden" : isRegister ? "hidden sm:flex" : ""
+                  isLogin
+                    ? "hidden sm:mb-8 sm:flex sm:justify-end"
+                    : isRegister
+                      ? "hidden sm:flex"
+                      : ""
                 }`}
               >
-                <Link to="/" className="md:hidden">
-                  <Logo />
-                </Link>
-                {!isLogin && (
+                {isLogin ? (
                   <Link
                     to="/"
-                    className="ml-auto inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-full border border-white/40 bg-white/10 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                   >
                     <ArrowLeft className="size-4" />
-                    Beranda
+                    Kembali ke beranda
                   </Link>
+                ) : (
+                  <>
+                    <Link to="/" className="md:hidden">
+                      <Logo />
+                    </Link>
+                    <Link
+                      to="/"
+                      className="ml-auto inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <ArrowLeft className="size-4" />
+                      Beranda
+                    </Link>
+                  </>
                 )}
               </div>
               <h1
