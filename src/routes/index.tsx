@@ -26,6 +26,7 @@ import { MainLayout } from "@/layouts/MainLayout";
 import { useDb } from "@/services/store";
 import type { Product } from "@/types";
 import { angka } from "@/utils/format";
+import { getFeaturedVillages } from "@/utils/villages";
 
 // No og:image here: hosting injects the project's social preview for the home route.
 export const Route = createFileRoute("/")({
@@ -65,7 +66,7 @@ function Index() {
   const [q, setQ] = useState("");
   const [product, setProduct] = useState<Product | null>(null);
 
-  const featured = s.villages.filter((v) => v.featured).slice(0, 4);
+  const featured = getFeaturedVillages(s.villages);
   const potentials = s.potentials.slice(0, 3);
   const tourism = s.tourism.filter((t) => t.featured).slice(0, 3);
   const products = [...s.products].sort((a, b) => b.sold - a.sold).slice(0, 4);

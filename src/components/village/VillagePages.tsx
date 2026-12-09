@@ -54,7 +54,39 @@ export function VillageProfile() {
   return <div className="container-page py-16"><p className="eyebrow text-gold">Profil desa</p><h1 className="display mt-4 text-5xl md:text-7xl">{v.name}</h1><div className="mt-10 grid gap-8 lg:grid-cols-2"><Photo src={v.image} alt={v.name} className="aspect-[4/3] rounded-3xl" /><div className="space-y-6"><section><h2 className="text-xl font-semibold">Sejarah & gambaran umum</h2><p className="mt-3 leading-relaxed text-muted-foreground">{v.history || "Informasi sejarah belum diisi."}</p></section><section><h2 className="text-xl font-semibold">Visi</h2><p className="mt-2 text-muted-foreground">{v.vision || "Visi desa belum diisi."}</p></section><section><h2 className="text-xl font-semibold">Alamat kantor desa</h2><a href={mapUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-primary underline underline-offset-2">{v.address || `${v.name}, ${v.district}, ${v.regency}`} · Buka di Google Maps</a></section></div></div><div className="mt-10 grid gap-5 md:grid-cols-3">{v.mission.map((m, i) => <div key={m} className="rounded-2xl border border-border p-5"><p className="text-gold">0{i+1}</p><p className="mt-3 text-sm leading-relaxed">{m}</p></div>)}</div><div className="mt-10 grid gap-6 md:grid-cols-2"><section className="rounded-2xl border border-border p-6"><h2 className="text-xl font-semibold">Geografi</h2><p className="mt-3 text-muted-foreground">{v.geography || "Informasi wilayah belum diisi."}</p><p className="mt-4 text-sm">Luas {v.area || "—"} · Elevasi {v.altitude || "—"}</p></section><section className="rounded-2xl border border-border p-6"><h2 className="text-xl font-semibold">Demografi</h2><p className="mt-3">{v.population ? `${v.population.toLocaleString("id-ID")} jiwa` : "Jumlah penduduk belum diisi."}{v.households > 0 && ` · ${v.households.toLocaleString("id-ID")} KK`}</p><div className="mt-4 grid grid-cols-2 gap-3">{v.demographics.map((d) => <p key={d.label} className="text-sm text-muted-foreground">{d.label}: <span className="font-semibold text-foreground">{d.value}</span></p>)}</div></section></div>{(v.lat !== 0 || v.lng !== 0) && <MapComponent points={[{id:v.id,name:v.name,lat:v.lat,lng:v.lng,slug:v.slug}]} className="mt-10 min-h-[380px]" />}</div>;
 }
 
-export function VillagePotentialList() { const { slug }=useParams({strict:false}); const v=useVillageBySlug(String(slug)); const s=useDb(); const [q,setQ]=useState(""); if(!v)return null; const rows=s.potentials.filter((x)=>x.villageId===v.id&&(!q||x.title.toLowerCase().includes(q.toLower())||x.category.toLowerCase().includes(q.toLower()))); return <div className="container-page py-16"><p className="eyebrow text-gold">Potensi desa</p><h1 className="display mt-4 text-5xl md:text-7xl">Kekayaan {v.name}</h1><input value={q} onChange={(e)=>setQ(e.target.value)} placeholder="Cari potensi…" className="mt-8 h-12 w-full max-w-md rounded-xl border border-border bg-card px-4 text-sm" /><div className="mt-8 grid gap-5 md:grid-cols-3">{rows.map((x)=><PotentialCard key={x.id} item={x}/>)}</div></div>; }
+export function VillagePotentialList() {
+  const { slug } = useParams({ strict: false });
+  const village = useVillageBySlug(String(slug));
+  const s = useDb();
+  const [q, setQ] = useState("");
+
+  if (!village) return null;
+
+  const query = q.trim().toLowerCase();
+  const rows = s.potentials.filter(
+    (item) =>
+      item.villageId === village.id &&
+      (!query ||
+        item.title.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query)),
+  );
+
+  return (
+    <div className="container-page py-16">
+      <p className="eyebrow text-gold">Potensi desa</p>
+      <h1 className="display mt-4 text-5xl md:text-7xl">Kekayaan {village.name}</h1>
+      <input
+        value={q}
+        onChange={(event) => setQ(event.target.value)}
+        placeholder="Cari potensi…"
+        className="mt-8 h-12 w-full max-w-md rounded-xl border border-border bg-card px-4 text-sm"
+      />
+      <div className="mt-8 grid gap-5 md:grid-cols-3">
+        {rows.map((item) => <PotentialCard key={item.id} item={item} />)}
+      </div>
+    </div>
+  );
+}
 
 export function VillageTourismList() { const {slug}=useParams({strict:false}); const v=useVillageBySlug(String(slug)); const s=useDb(); if(!v)return null; const rows=s.tourism.filter((x)=>x.villageId===v.id); return <div className="container-page py-16"><p className="eyebrow text-gold">Wisata desa</p><h1 className="display mt-4 text-5xl md:text-7xl">Destinasi di {v.name}</h1><div className="mt-8 grid gap-6 md:grid-cols-3">{rows.map((x)=><TourismCard key={x.id} item={x} portal={v.slug}/>)}</div></div>; }
 
