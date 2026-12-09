@@ -15,11 +15,12 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useState } from "react";
-import { InvestmentCard, NewsCard, ProductCard, TourismCard, UmkmCard } from "@/components/cards";
+import { InvestmentCard, NewsCard, ProductCard, UmkmCard } from "@/components/cards";
 import { Photo } from "@/components/common/Photo";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionHeading } from "@/components/common/SectionHeading";
 import { ProductDialog } from "@/components/detail/UmkmDetail";
+import { FeaturedTourism } from "@/components/public/FeaturedTourism";
 import { FeaturedVillages } from "@/components/public/FeaturedVillages";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/layouts/MainLayout";
@@ -254,26 +255,7 @@ function Index() {
       </section>
 
       {/* 6. Featured tourism */}
-      <section className="container-page pb-20">
-        <SectionHeading
-          eyebrow="Wisata unggulan"
-          title="Destinasi yang layak dituju"
-          action={
-            <Button asChild variant="outline" size="lg">
-              <Link to="/wisata">
-                Semua wisata <ArrowUpRight />
-              </Link>
-            </Button>
-          }
-        />
-        <div className="grid gap-6 md:grid-cols-3">
-          {tourism.map((t, i) => (
-            <Reveal key={t.id} delay={i * 0.08}>
-              <TourismCard item={t} />
-            </Reveal>
-          ))}
-        </div>
-      </section>
+      <FeaturedTourism tourism={tourism} villages={s.villages} />
 
       {/* 7. UMKM showcase */}
       <section className="bg-secondary/60 py-20">

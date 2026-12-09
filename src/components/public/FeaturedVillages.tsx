@@ -353,7 +353,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
   return (
     <section
       aria-label="Desa yang sudah terbit"
-      className="relative isolate overflow-hidden bg-[#f9f8f6] pb-9 pt-7 md:py-16"
+      className="relative isolate min-h-[min(100svh,56rem)] overflow-hidden bg-slate-950 py-10 text-white md:min-h-[720px] md:py-0"
     >
       <div
         className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
@@ -363,191 +363,193 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
           {activeVillage && (
             <motion.div
               key={activeVillage.id}
-              className="absolute -inset-8"
+              className="absolute inset-0"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.7 }}
             >
-              <Photo
-                src={activeVillage.image}
-                alt=""
-                eager
-                className="scale-105 blur-[14px] sm:blur-2xl"
-              />
+              <Photo src={activeVillage.image} alt="" eager className="scale-105" />
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_56%,rgba(255,255,255,0.28)_0%,rgba(255,255,255,0.58)_66%,rgba(255,255,255,0.82)_100%)] md:bg-[radial-gradient(ellipse_at_50%_56%,rgba(255,255,255,0.26)_0%,rgba(255,255,255,0.56)_66%,rgba(255,255,255,0.8)_100%)]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-black/20" />
       </div>
 
-      <header className="container-page relative z-10 flex flex-col gap-3 pb-2 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pb-3">
-        <div>
-          <p className="eyebrow mb-1 text-[10.5px] text-[#6f623d] sm:mb-2 sm:text-xs">
-            Desa terbit
-          </p>
-          <h2 className="display mb-2 text-[30px] text-foreground sm:mb-3 md:text-5xl">
-            Setiap desa punya cerita
-          </h2>
-          <p className="mb-1 max-w-2xl text-[13px] leading-[1.5] text-foreground/75 sm:mb-0 md:text-base">
-            Dari kebun teh lereng Lawu hingga negeri di atas awan — masuk ke portal tiap desa dan
-            kenali potensinya.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {pageCount > 1 && (
-            <>
-              <button
-                type="button"
-                aria-label="Halaman desa sebelumnya"
-                disabled={page === 0}
-                onClick={() => setPage((current) => Math.max(0, current - 1))}
-                className="flex size-9 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground disabled:opacity-40"
-              >
-                <ArrowLeft className="size-4" />
-              </button>
-              <span className="text-xs tabular-nums text-muted-foreground">
-                {page + 1}/{pageCount}
-              </span>
-              <button
-                type="button"
-                aria-label="Halaman desa berikutnya"
-                disabled={page >= pageCount - 1}
-                onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
-                className="flex size-9 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground disabled:opacity-40"
-              >
-                <ArrowRight className="size-4" />
-              </button>
-            </>
-          )}
-          <Link
-            to="/desa"
-            className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full border border-foreground/15 bg-white/90 px-3.5 py-2 text-xs font-medium text-foreground shadow-soft transition hover:-translate-y-0.5 hover:border-foreground/35 hover:bg-white sm:gap-2 sm:px-5 sm:py-3 sm:text-sm"
-          >
-            Semua desa <ArrowUpRight className="size-4" />
-          </Link>
-        </div>
-      </header>
-
-      {activeVillage ? (
-        <div ref={shellRef} className="relative z-10 mt-0 sm:mt-2">
-          <div
-            ref={viewportRef}
-            className="cursor-grab overflow-hidden px-0 py-6 sm:px-8 sm:py-8 md:px-12"
-            role="region"
-            aria-label="Jelajahi desa pilihan"
-            style={{
-              WebkitMaskImage:
-                "linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.6) 8%, #000 18%, #000 82%, rgba(0, 0, 0, 0.6) 92%, transparent 100%)",
-              maskImage:
-                "linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.6) 8%, #000 18%, #000 82%, rgba(0, 0, 0, 0.6) 92%, transparent 100%)",
-            }}
-          >
-            <div
-              ref={trackRef}
-              className="flex w-max touch-pan-y gap-3 will-change-transform sm:gap-[18px]"
-            >
-              {carouselVillages.map((village, index) => (
-                <article
-                  key={`${village.id}-${index}`}
-                  ref={(element) => {
-                    cardsRef.current[index] = element;
-                  }}
-                  aria-hidden="true"
-                  className="relative aspect-[2/3] w-[228px] shrink-0 overflow-hidden rounded-xl border-2 border-white/75 md:w-[264px]"
-                  style={{ willChange: "transform, opacity", transformOrigin: "center center" }}
-                >
-                  <Photo
-                    src={village.image}
-                    alt=""
-                    eager={
-                      index === pageVillages.length * Math.floor(REPEAT_COUNT / 2) + activeIndex
-                    }
-                    className="absolute inset-0 size-full select-none object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/40 to-black/75" />
-                  <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3 sm:p-4">
-                    <span className="inline-flex min-w-0 items-center gap-1 rounded-full border border-white/35 bg-white/20 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-md sm:px-2.5 sm:text-[11px]">
-                      <MapPin className="size-3 shrink-0" />
-                      <span className="truncate">
-                        {formatRegencyName(village.regency).replace(/^Kabupaten /, "Kab. ")}
-                      </span>
-                    </span>
-                    <span className="text-xs font-semibold tabular-nums text-white/90">
-                      {String(page * PAGE_SIZE + (index % pageVillages.length) + 1).padStart(
-                        2,
-                        "0",
-                      )}
-                    </span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <div
-            className="pointer-events-none absolute inset-x-0 top-[58%] flex -translate-y-1/2 items-center justify-center px-14 text-center sm:px-20"
-            aria-live="polite"
-          >
-            <div className="pointer-events-auto max-w-[330px] text-white [text-shadow:0_3px_20px_rgba(0,0,0,0.8)] sm:max-w-[580px]">
+      <div className="container-page relative z-10 grid min-h-[min(100svh,56rem)] content-center gap-7 md:min-h-[720px] md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:items-center md:gap-10 lg:gap-14">
+        {activeVillage ? (
+          <>
+            <div className="relative z-10 max-w-xl pt-4 [text-shadow:0_3px_18px_rgba(0,0,0,0.65)] md:pt-0">
+              <p className="eyebrow text-gold">Jelajahi desa unggulan</p>
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                   key={activeVillage.id}
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
+                  exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.25 }}
+                  aria-live="polite"
                 >
-                  <h3 className="font-sans text-2xl font-bold uppercase leading-[1.14] tracking-[0.07em] sm:text-[34px] sm:tracking-[0.08em]">
+                  <h2 className="display mt-3 text-5xl uppercase leading-[0.98] sm:text-6xl lg:text-7xl">
                     {activeVillage.name}
-                  </h3>
-                  <div className="mx-auto my-[11px] h-px w-7 bg-white/90 sm:my-3 sm:w-9" />
-                  <p className="mx-auto mb-3.5 max-w-[32ch] text-[12.5px] leading-[1.48] text-white/95 sm:mb-4 sm:max-w-[40ch] sm:text-sm">
+                  </h2>
+                  <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/90 sm:text-base">
                     {activeVillage.tagline}
                   </p>
-                  <Link
-                    to="/desa/$slug"
-                    params={{ slug: activeVillage.slug }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/95 py-1.5 pl-3.5 pr-1.5 text-xs font-semibold text-foreground shadow-lg transition hover:bg-white sm:gap-2 sm:pl-4"
-                  >
-                    Jelajahi desa
-                    <span className="flex size-5 items-center justify-center rounded-full bg-foreground text-white sm:size-7">
-                      <ArrowUpRight className="size-4" />
-                    </span>
-                  </Link>
+                  <p className="mt-3 inline-flex items-center gap-2 text-xs font-medium text-white/80 sm:text-sm">
+                    <MapPin className="size-4 text-gold" />
+                    {formatRegencyName(activeVillage.regency)}
+                  </p>
+                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                    <Link
+                      to="/desa/$slug"
+                      params={{ slug: activeVillage.slug }}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-bold text-gold-foreground shadow-lg transition hover:-translate-y-0.5 hover:brightness-105"
+                    >
+                      Jelajahi desa <ArrowUpRight className="size-4" />
+                    </Link>
+                    <Link
+                      to="/desa"
+                      className="inline-flex min-h-11 items-center rounded-full border border-white/55 bg-black/15 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/15"
+                    >
+                      Semua desa
+                    </Link>
+                  </div>
                 </motion.div>
               </AnimatePresence>
-            </div>
-          </div>
 
-          {pageVillages.length > 1 && (
-            <>
-              <button
-                ref={previousSlideRef}
-                type="button"
-                aria-label="Desa sebelumnya"
-                className="absolute left-2.5 top-1/2 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground shadow-soft backdrop-blur transition hover:bg-white sm:left-5 sm:size-11"
+              {pageCount > 1 && (
+                <div className="mt-7 flex items-center gap-3 text-xs text-white/80">
+                  <button
+                    type="button"
+                    aria-label="Halaman desa sebelumnya"
+                    disabled={page === 0}
+                    onClick={() => setPage((current) => Math.max(0, current - 1))}
+                    className="flex size-8 items-center justify-center rounded-full border border-white/40 bg-black/15 transition hover:bg-white/15 disabled:opacity-40"
+                  >
+                    <ArrowLeft className="size-4" />
+                  </button>
+                  <span className="tabular-nums">
+                    Kumpulan {page + 1} dari {pageCount}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Halaman desa berikutnya"
+                    disabled={page >= pageCount - 1}
+                    onClick={() => setPage((current) => Math.min(pageCount - 1, current + 1))}
+                    className="flex size-8 items-center justify-center rounded-full border border-white/40 bg-black/15 transition hover:bg-white/15 disabled:opacity-40"
+                  >
+                    <ArrowRight className="size-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div ref={shellRef} className="relative min-w-0 md:-mr-8 lg:-mr-12">
+              <div
+                ref={viewportRef}
+                className="cursor-grab overflow-hidden px-0 py-5 sm:px-8 sm:py-7 md:px-4 md:py-10"
+                role="region"
+                aria-label="Jelajahi desa pilihan"
+                style={{
+                  WebkitMaskImage:
+                    "linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.6) 8%, #000 18%, #000 82%, rgba(0, 0, 0, 0.6) 92%, transparent 100%)",
+                  maskImage:
+                    "linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.6) 8%, #000 18%, #000 82%, rgba(0, 0, 0, 0.6) 92%, transparent 100%)",
+                }}
               >
-                <ArrowLeft className="size-4" />
-              </button>
-              <button
-                ref={nextSlideRef}
-                type="button"
-                aria-label="Desa berikutnya"
-                className="absolute right-2.5 top-1/2 z-20 flex size-8 -translate-y-1/2 items-center justify-center rounded-full border border-foreground/15 bg-white/90 text-foreground shadow-soft backdrop-blur transition hover:bg-white sm:right-5 sm:size-11"
-              >
-                <ArrowRight className="size-4" />
-              </button>
-            </>
-          )}
-        </div>
-      ) : (
-        <div className="container-page relative z-10 mt-6">
-          <p className="rounded-2xl border border-foreground/10 bg-white/75 px-5 py-8 text-center text-sm text-muted-foreground">
+                <div
+                  ref={trackRef}
+                  className="flex w-max touch-pan-y gap-3 will-change-transform sm:gap-[18px]"
+                >
+                  {carouselVillages.map((village, index) => (
+                    <article
+                      key={`${village.id}-${index}`}
+                      ref={(element) => {
+                        cardsRef.current[index] = element;
+                      }}
+                      aria-hidden="true"
+                      className="relative aspect-[4/5] w-[145px] shrink-0 overflow-hidden rounded-2xl border-2 border-white/75 sm:w-[190px] md:aspect-[2/3] md:w-[228px] lg:w-[250px]"
+                      style={{
+                        willChange: "transform, opacity",
+                        transformOrigin: "center center",
+                      }}
+                    >
+                      <Photo
+                        src={village.image}
+                        alt=""
+                        eager={
+                          index === pageVillages.length * Math.floor(REPEAT_COUNT / 2) + activeIndex
+                        }
+                        className="absolute inset-0 size-full select-none object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-black/20 to-black/80" />
+                      <div className="absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-2.5 sm:p-3">
+                        <span className="inline-flex min-w-0 items-center gap-1 rounded-full border border-white/35 bg-black/20 px-2 py-1 text-[9px] font-medium text-white backdrop-blur-md sm:text-[10px]">
+                          <MapPin className="size-3 shrink-0" />
+                          <span className="truncate">
+                            {formatRegencyName(village.regency).replace(/^Kabupaten /, "Kab. ")}
+                          </span>
+                        </span>
+                      </div>
+                      <div className="absolute inset-x-0 bottom-0 p-3 text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.85)] sm:p-4">
+                        <p className="line-clamp-2 text-sm font-bold uppercase leading-tight tracking-wide sm:text-lg">
+                          {village.name}
+                        </p>
+                        <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-white/85 sm:text-xs">
+                          {village.tagline}
+                        </p>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+
+              {pageVillages.length > 1 && (
+                <div className="flex items-center gap-3 px-2 sm:gap-4 md:px-4">
+                  <button
+                    ref={previousSlideRef}
+                    type="button"
+                    aria-label="Desa sebelumnya"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/55 bg-black/15 text-white backdrop-blur transition hover:bg-white/15 sm:size-10"
+                  >
+                    <ArrowLeft className="size-4" />
+                  </button>
+                  <button
+                    ref={nextSlideRef}
+                    type="button"
+                    aria-label="Desa berikutnya"
+                    className="flex size-9 shrink-0 items-center justify-center rounded-full border border-white/55 bg-black/15 text-white backdrop-blur transition hover:bg-white/15 sm:size-10"
+                  >
+                    <ArrowRight className="size-4" />
+                  </button>
+                  <div
+                    className="h-px flex-1 overflow-hidden bg-white/45"
+                    role="progressbar"
+                    aria-label="Posisi desa"
+                    aria-valuemin={1}
+                    aria-valuemax={pageVillages.length}
+                    aria-valuenow={activeIndex + 1}
+                  >
+                    <div
+                      className="h-full bg-gold transition-[width] duration-300"
+                      style={{ width: `${((activeIndex + 1) / pageVillages.length) * 100}%` }}
+                    />
+                  </div>
+                  <span className="min-w-7 text-right text-xl font-bold tabular-nums text-white">
+                    {String(page * PAGE_SIZE + activeIndex + 1).padStart(2, "0")}
+                  </span>
+                </div>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="rounded-2xl border border-white/20 bg-black/25 px-5 py-8 text-center text-sm text-white/85 backdrop-blur-sm">
             Belum ada desa unggulan yang dapat ditampilkan.
-          </p>
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
