@@ -10,6 +10,7 @@ import { Photo } from "@/components/common/Photo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MainLayout } from "@/layouts/MainLayout";
+import { NewsArticlePage } from "@/components/public/NewsArticlePage";
 import { useDb } from "@/services/store";
 import type { News, Opportunity, Potential, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
@@ -442,9 +443,19 @@ export function InvestmentDetail({ id }: { id: string }) {
 }
 
 export function NewsDetail({ id }: { id: string }) {
-  const s = useDb(); const item = s.news.find((x) => x.id === id); const village = item && s.villages.find((v) => v.id === item.villageId);
-  if (!item) return <PageShell title="Berita tidak ditemukan" eyebrow="Berita"><EmptyState title="Data tidak tersedia" /></PageShell>;
-  return <PageShell title={item.title} eyebrow={`${item.category} · ${village?.name}`}><Photo src={item.image} alt={item.title} className="mb-8 aspect-[16/7] rounded-3xl" /><article className="mx-auto max-w-3xl space-y-5 text-lg leading-8 text-foreground/85">{item.excerpt}<p>{item.content}</p></article></PageShell>;
+  const s = useDb();
+  const item = s.news.find((newsItem) => newsItem.id === id);
+  const village = item && s.villages.find((v) => v.id === item.villageId);
+
+  if (!item) {
+    return (
+      <PageShell title="Berita tidak ditemukan" eyebrow="Berita">
+        <EmptyState title="Data tidak tersedia" />
+      </PageShell>
+    );
+  }
+
+  return <NewsArticlePage item={item} village={village} />;
 }
 
 export function AboutPage() {
