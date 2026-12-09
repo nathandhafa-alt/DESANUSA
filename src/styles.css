@@ -271,7 +271,12 @@
 }
 
 .flying-bird {
+  color: #15110d;
   animation: flying-bird-crossing 34s linear infinite;
+}
+
+.village-theme .flying-bird {
+  filter: drop-shadow(0 0 1.5px oklch(0.9 0.04 80 / 0.75));
 }
 
 .flying-bird--second {
