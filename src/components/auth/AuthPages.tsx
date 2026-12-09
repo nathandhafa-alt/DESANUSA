@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, KeyRound, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, KeyRound, LockKeyhole, Mail, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { FormInput, FormSelect } from "@/components/forms/Fields";
 import { Logo } from "@/components/navigation/Logo";
@@ -40,6 +40,7 @@ function AuthShell({
 }) {
   const isRegister = mode === "register";
   const isUtility = mode === "utility";
+  const isLogin = mode === "login";
   const panelTitle = isUtility
     ? "Potensi desa, lebih dekat."
     : isRegister
@@ -60,22 +61,52 @@ function AuthShell({
         fetchPriority="high"
         className="absolute inset-0 size-full object-cover object-center"
       />
-      <div className="absolute inset-0 bg-slate-950/60" aria-hidden="true" />
+      {!isLogin && (
+        <>
+          <div className="absolute inset-0 bg-slate-950/60" aria-hidden="true" />
+          <div
+            className="absolute inset-0 bg-gradient-to-br from-emerald-950/35 via-slate-950/30 to-slate-950/80"
+            aria-hidden="true"
+          />
+        </>
+      )}
       <div
-        className="absolute inset-0 bg-gradient-to-br from-emerald-950/35 via-slate-950/30 to-slate-950/80"
-        aria-hidden="true"
-      />
-      <div className="relative mx-auto flex min-h-[100svh] max-w-7xl items-center justify-center p-3 sm:p-6">
-        <div className="grid w-full max-w-6xl overflow-hidden rounded-[1.75rem] border border-white/15 bg-slate-950/25 shadow-2xl shadow-black/30 backdrop-blur-sm md:min-h-[640px] md:grid-cols-2 md:rounded-[2rem]">
-          <aside className="relative hidden flex-col justify-between p-10 text-white md:flex lg:p-14">
-            <Link to="/" className="relative z-10 inline-flex w-fit rounded-xl">
-              <Logo />
-            </Link>
-            <div className="relative z-10 max-w-md">
-              <p className="mb-5 inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white/85">
-                Smart Village · Jawa Tengah
-              </p>
-              <h2 className="display text-5xl leading-[1.05] lg:text-6xl">{panelTitle}</h2>
+        className={`relative mx-auto flex min-h-[100svh] items-center justify-center ${
+          isLogin ? "w-full max-w-none p-0" : "max-w-7xl p-3 sm:p-6"
+        }`}
+      >
+        <div
+          className={`grid w-full max-w-6xl overflow-hidden rounded-[1.75rem] border border-white/15 bg-slate-950/25 shadow-2xl shadow-black/30 md:min-h-[640px] md:grid-cols-2 md:rounded-[2rem] ${
+            isLogin
+              ? "max-w-none rounded-none border-0 bg-transparent shadow-none backdrop-blur-none sm:min-h-[100svh] sm:grid-cols-2"
+              : "backdrop-blur-sm"
+          }`}
+        >
+          <aside
+            className={`relative hidden flex-col justify-between p-10 text-white lg:p-14 ${
+              isLogin ? "justify-center sm:flex" : "md:flex"
+            }`}
+          >
+            {!isLogin && (
+              <Link to="/" className="relative z-10 inline-flex w-fit rounded-xl">
+                <Logo />
+              </Link>
+            )}
+            <div className={`relative z-10 ${isLogin ? "max-w-[18rem]" : "max-w-md"}`}>
+              {!isLogin && (
+                <p className="mb-5 inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white/85">
+                  Smart Village · Jawa Tengah
+                </p>
+              )}
+              <h2
+                className={
+                  isLogin
+                    ? "max-w-sm text-3xl font-semibold leading-tight lg:text-4xl"
+                    : "display text-5xl leading-[1.05] lg:text-6xl"
+                }
+              >
+                {panelTitle}
+              </h2>
               <p className="mt-5 max-w-sm text-sm leading-6 text-white/80 lg:text-base">
                 {panelSubtitle}
               </p>
@@ -103,34 +134,64 @@ function AuthShell({
                 </Link>
               )}
             </div>
-            <p className="relative z-10 text-xs text-white/65">
-              DESANUSA · Menghubungkan potensi desa
-            </p>
+            {!isLogin && (
+              <p className="relative z-10 text-xs text-white/65">
+                DESANUSA · Menghubungkan potensi desa
+              </p>
+            )}
           </aside>
-          <section className="flex items-center bg-background px-5 py-7 shadow-xl sm:px-9 sm:py-10 md:px-10 lg:px-14">
+          <section
+            className={`flex items-center px-5 py-7 shadow-xl sm:px-9 sm:py-10 md:px-10 lg:px-14 ${
+              isLogin
+                ? "min-h-[100svh] bg-slate-950/10 text-white backdrop-blur-sm sm:min-h-[100svh]"
+                : "bg-background"
+            }`}
+          >
             <div className="mx-auto w-full max-w-md">
-              <div className="mb-8 flex items-center justify-between gap-3 md:mb-10">
+              <div
+                className={`mb-8 flex items-center justify-between gap-3 md:mb-10 ${
+                  isLogin ? "sm:hidden" : ""
+                }`}
+              >
                 <Link to="/" className="md:hidden">
                   <Logo />
                 </Link>
-                <Link
-                  to="/"
-                  className="ml-auto inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                >
-                  <ArrowLeft className="size-4" />
-                  Beranda
-                </Link>
+                {!isLogin && (
+                  <Link
+                    to="/"
+                    className="ml-auto inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <ArrowLeft className="size-4" />
+                    Beranda
+                  </Link>
+                )}
               </div>
-              <h1 className="display text-4xl text-foreground sm:text-5xl">{title}</h1>
-              <p className="mt-2 text-sm leading-6 text-muted-foreground">{subtitle}</p>
+              <h1
+                className={
+                  isLogin
+                    ? "text-4xl font-medium text-white sm:text-3xl lg:text-4xl"
+                    : "display text-4xl text-foreground sm:text-5xl"
+                }
+              >
+                {title}
+              </h1>
+              {!isLogin && (
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{subtitle}</p>
+              )}
               <div className="mt-7 sm:mt-8">{children}</div>
-              {!isUtility && (
-                <p className="mt-6 text-center text-sm text-muted-foreground">
+              {!isUtility && !isLogin && (
+                <p
+                  className={`mt-6 text-center text-sm ${
+                    isLogin ? "text-white/65" : "text-muted-foreground"
+                  }`}
+                >
                   {isRegister ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
                   {isRegister ? (
                     <Link
                       to="/masuk"
-                      className="font-semibold text-primary underline-offset-4 hover:underline"
+                      className={`font-semibold underline-offset-4 hover:underline ${
+                        isLogin ? "text-white" : "text-primary"
+                      }`}
                     >
                       Masuk
                     </Link>
@@ -138,7 +199,9 @@ function AuthShell({
                     <Link
                       to="/daftar"
                       search={{ role: "umkm" }}
-                      className="font-semibold text-primary underline-offset-4 hover:underline"
+                      className={`font-semibold underline-offset-4 hover:underline ${
+                        isLogin ? "text-white" : "text-primary"
+                      }`}
                     >
                       Daftar sekarang
                     </Link>
@@ -179,35 +242,55 @@ export function LoginPage() {
   }
 
   return (
-    <AuthShell
-      mode="login"
-      title="Masuk ke DESANUSA"
-      subtitle="Masuk menggunakan akun yang terdaftar di sistem."
-    >
-      <form className="space-y-4" onSubmit={handleLogin}>
-        <FormInput
-          label="Email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <FormInput
-          label="Kata sandi"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <Button type="submit" className="w-full" size="lg" disabled={submitting}>
-          {submitting ? "Memproses..." : "Masuk"}
-        </Button>
+    <AuthShell mode="login" title="Masuk" subtitle="Masuk ke akun DESANUSA Anda.">
+      <form className="space-y-6" onSubmit={handleLogin}>
+        <label className="block text-sm text-white/70">
+          <span>Email</span>
+          <span className="relative mt-2 block">
+            <input
+              type="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              className="h-11 w-full border-0 border-b border-white/45 bg-transparent pr-10 text-white outline-none transition placeholder:text-white/40 focus:border-white focus:ring-0"
+              aria-label="Email"
+            />
+            <Mail className="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-white/65" />
+          </span>
+        </label>
+        <label className="block text-sm text-white/70">
+          <span>Kata sandi</span>
+          <span className="relative mt-2 block">
+            <input
+              type="password"
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              className="h-11 w-full border-0 border-b border-white/45 bg-transparent pr-10 text-white outline-none transition placeholder:text-white/40 focus:border-white focus:ring-0"
+              aria-label="Kata sandi"
+            />
+            <LockKeyhole className="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-white/65" />
+          </span>
+        </label>
+        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={submitting}
+            className="min-w-32 rounded-full border border-white/40 bg-white/10 px-6 text-white hover:bg-white/20"
+          >
+            {submitting ? "Memproses..." : "Masuk"} <ArrowRight />
+          </Button>
+          <Link
+            to="/lupa-sandi"
+            className="text-sm text-white/70 underline-offset-4 hover:underline"
+          >
+            Lupa sandi?
+          </Link>
+        </div>
       </form>
-      <div className="mt-5 flex justify-end text-sm">
-        <Link to="/lupa-sandi" className="text-primary">
-          Lupa sandi?
-        </Link>
-      </div>
     </AuthShell>
   );
 }
