@@ -12,7 +12,205 @@ import { useDb } from "@/services/store";
 import { ProposalForm } from "@/components/forms/ProposalForm";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { villageGoogleMapsUrl } from "@/services/villageData";
+import type { News, Opportunity, Potential, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
+
+const VILLAGE_SHORTCUTS = [
+  { to: "/desa/$slug/profil", label: "Profil" },
+  { to: "/desa/$slug/wisata", label: "Wisata" },
+  { to: "/desa/$slug/umkm", label: "UMKM" },
+  { to: "/desa/$slug/potensi", label: "Potensi" },
+  { to: "/desa/$slug/investasi", label: "Investasi" },
+  { to: "/desa/$slug/berita", label: "Berita" },
+] as const;
+
+function MobileVillageHome({
+  village,
+  tourism,
+  umkm,
+  potentials,
+  opportunities,
+  news,
+}: {
+  village: Village;
+  tourism: Tourism[];
+  umkm: Umkm[];
+  potentials: Potential[];
+  opportunities: Opportunity[];
+  news: News[];
+}) {
+  return (
+    <div className="md:hidden">
+      <section className="relative min-h-[78svh] overflow-hidden">
+        <Photo src={village.image} alt={village.name} eager className="absolute inset-0" />
+        <div className="scrim-hero absolute inset-0" />
+        <div className="absolute inset-0 bg-gradient-to-t from-scrim/80 via-transparent to-scrim/30" />
+        <div className="container-page relative flex min-h-[78svh] flex-col justify-end pb-12 pt-24 text-on-image">
+          <p className="eyebrow mb-3 text-gold">
+            {formatRegencyName(village.regency)} · Kec. {village.district}
+          </p>
+          <h1 className="display max-w-[11ch] text-5xl leading-[0.92]">{village.name}</h1>
+          <p className="mt-4 max-w-md text-sm leading-6 text-on-image/85">{village.tagline}</p>
+          {village.categories.length > 0 && (
+            <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+              {village.categories.slice(0, 4).map((category) => (
+                <span key={category} className="glass shrink-0 rounded-full px-3 py-1.5 text-xs font-medium text-on-image">
+                  {category}
+                </span>
+              ))}
+            </div>
+          )}
+          <Link
+            to="/desa/$slug/wisata"
+            params={{ slug: village.slug }}
+            className="mt-5 inline-flex min-h-11 w-fit items-center gap-2 rounded-full bg-gold px-5 py-2.5 text-sm font-semibold text-gold-foreground transition hover:brightness-110"
+          >
+            Jelajahi desa <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </section>
+
+      <nav aria-label="Jelajahi bagian desa" className="border-b border-border/70 bg-background/80 backdrop-blur-xl">
+        <div className="container-page flex gap-2 overflow-x-auto py-3">
+          {VILLAGE_SHORTCUTS.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              params={{ slug: village.slug }}
+              className="shrink-0 rounded-full border border-border bg-card/80 px-4 py-2 text-xs font-semibold text-muted-foreground transition hover:border-gold hover:text-gold"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+      </nav>
+
+      <section className="container-page pt-6">
+        <Link
+          to="/desa/$slug/profil"
+          params={{ slug: village.slug }}
+          className="block rounded-3xl border border-border bg-card p-5 transition hover:border-gold/60"
+        >
+          <p className="eyebrow text-gold">Sekilas desa</p>
+          <div className="mt-3 flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <h2 className="display text-2xl">{village.name}</h2>
+              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-muted-foreground">{village.description}</p>
+            </div>
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-gold">
+              <ArrowRight className="size-4" />
+            </span>
+          </div>
+        </Link>
+      </section>
+
+      {tourism.length > 0 && (
+        <section className="container-page pt-8">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow text-gold">Destinasi pilihan</p>
+              <h2 className="display mt-2 text-3xl">Jelajahi desa</h2>
+            </div>
+            <Link to="/desa/$slug/wisata" params={{ slug: village.slug }} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-gold">
+              Semua <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3">
+            {tourism.slice(0, 5).map((item) => (
+              <div key={item.id} className="w-[78vw] max-w-xs shrink-0 snap-start">
+                <TourismCard item={item} portal={village.slug} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {umkm.length > 0 && (
+        <section className="container-page pt-8">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow text-gold">Karya warga</p>
+              <h2 className="display mt-2 text-3xl">UMKM lokal</h2>
+            </div>
+            <Link to="/desa/$slug/umkm" params={{ slug: village.slug }} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-gold">
+              Semua <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3">
+            {umkm.slice(0, 6).map((item) => (
+              <div key={item.id} className="w-[70vw] max-w-[17rem] shrink-0 snap-start">
+                <UmkmCard item={item} portal={village.slug} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {potentials.length > 0 && (
+        <section className="container-page pt-8">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow text-gold">Potensi desa</p>
+              <h2 className="display mt-2 text-3xl">Kekayaan lokal</h2>
+            </div>
+            <Link to="/desa/$slug/potensi" params={{ slug: village.slug }} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-gold">
+              Semua <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3">
+            {potentials.slice(0, 5).map((item) => (
+              <div key={item.id} className="w-[78vw] max-w-xs shrink-0 snap-start">
+                <PotentialCard item={item} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {opportunities.length > 0 && (
+        <section className="container-page pt-8">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow text-gold">Kemitraan</p>
+              <h2 className="display mt-2 text-3xl">Peluang investasi</h2>
+            </div>
+            <Link to="/desa/$slug/investasi" params={{ slug: village.slug }} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-gold">
+              Semua <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="-mx-5 flex snap-x gap-4 overflow-x-auto px-5 pb-3">
+            {opportunities.slice(0, 5).map((item) => (
+              <div key={item.id} className="w-[82vw] max-w-sm shrink-0 snap-start">
+                <InvestmentCard item={item} portal={village.slug} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {news.length > 0 && (
+        <section className="container-page py-8">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow text-gold">Cerita terbaru</p>
+              <h2 className="display mt-2 text-3xl">Kabar desa</h2>
+            </div>
+            <Link to="/desa/$slug/berita" params={{ slug: village.slug }} className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-gold">
+              Semua <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="-mx-5 flex snap-x gap-5 overflow-x-auto px-5 pb-3">
+            {news.slice(0, 5).map((item) => (
+              <div key={item.id} className="w-[78vw] max-w-xs shrink-0 snap-start">
+                <NewsCard item={item} portal={village.slug} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  );
+}
 
 export function VillageHome() {
   const { slug } = useParams({ strict: false });
@@ -25,25 +223,35 @@ export function VillageHome() {
   const news = s.news.filter((x) => x.villageId === village.id);
   return (
     <div className="village-theme dark">
-      <section className="relative flex min-h-[92vh] items-end overflow-hidden">
-        <Photo src={village.image} alt={village.name} eager className="absolute inset-0" />
-        <div className="scrim-hero absolute inset-0" />
-        <div className="container-page relative pb-16 pt-36 text-on-image">
-          <p className="eyebrow mb-5 text-gold">{formatRegencyName(village.regency)} · {village.district}</p>
-          <h1 className="display max-w-5xl text-[15vw] leading-[0.85] sm:text-8xl lg:text-[8rem]">{village.name}</h1>
-          <p className="mt-7 max-w-2xl text-xl text-on-image/80">{village.tagline}</p>
-          <div className="mt-8 flex gap-3"><Button asChild variant="gold" size="xl"><Link to="/desa/$slug/wisata" params={{ slug: village.slug }}>Jelajahi wisata <ArrowRight /></Link></Button></div>
-        </div>
-      </section>
-      <section className="container-page py-20">
-        <div className="grid gap-10 lg:grid-cols-[.7fr_1.3fr]"><p className="eyebrow text-gold">Sekilas desa</p><div><h2 className="display text-4xl md:text-6xl">{village.description}</h2><Link to="/desa/$slug/profil" params={{ slug: village.slug }} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-gold">Profil lengkap <ArrowRight /></Link></div></div>
-      </section>
-      {tourism.length > 0 && <section className="container-page pb-20"><SectionHeading eyebrow="Destinasi pilihan" title="Temukan pengalaman di desa" action={<Button asChild variant="outline"><Link to="/desa/$slug/wisata" params={{ slug: village.slug }}>Semua wisata</Link></Button>} /><div className="grid gap-6 md:grid-cols-3">{tourism.slice(0,3).map((x) => <TourismCard key={x.id} item={x} portal={village.slug} />)}</div></section>}
-      {potentials.length > 0 && <section className="bg-card py-20"><div className="container-page"><SectionHeading eyebrow="Potensi desa" title="Dari kekayaan yang tumbuh" /><div className="grid gap-5 md:grid-cols-3">{potentials.slice(0,3).map((x) => <PotentialCard key={x.id} item={x} />)}</div></div></section>}
-      {umkm.length > 0 && <section className="container-page py-20"><SectionHeading eyebrow="UMKM lokal" title="Karya warga desa" /><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{umkm.map((x) => <UmkmCard key={x.id} item={x} portal={village.slug} />)}</div></section>}
-      {opportunities.length > 0 && <section className="container-page pb-20"><SectionHeading eyebrow="Kemitraan" title="Peluang pengembangan" /><div className="grid gap-5">{opportunities.map((x) => <InvestmentCard key={x.id} item={x} portal={village.slug} />)}</div></section>}
-      {news.length > 0 && <section className="container-page pb-20"><SectionHeading eyebrow="Cerita terbaru" title="Aktivitas & kabar desa" /><div className="grid gap-6 md:grid-cols-3">{news.slice(0,3).map((x) => <NewsCard key={x.id} item={x} portal={village.slug} />)}</div></section>}
-      {(village.lat !== 0 || village.lng !== 0) && <section className="container-page pb-20"><MapComponent points={[{id:village.id,name:village.name,lat:village.lat,lng:village.lng,slug:village.slug}]} className="min-h-[420px]" /></section>}
+      <MobileVillageHome
+        village={village}
+        tourism={tourism}
+        umkm={umkm}
+        potentials={potentials}
+        opportunities={opportunities}
+        news={news}
+      />
+      <div className="hidden md:block">
+        <section className="relative flex min-h-[92vh] items-end overflow-hidden">
+          <Photo src={village.image} alt={village.name} eager className="absolute inset-0" />
+          <div className="scrim-hero absolute inset-0" />
+          <div className="container-page relative pb-16 pt-36 text-on-image">
+            <p className="eyebrow mb-5 text-gold">{formatRegencyName(village.regency)} · {village.district}</p>
+            <h1 className="display max-w-5xl text-[15vw] leading-[0.85] sm:text-8xl lg:text-[8rem]">{village.name}</h1>
+            <p className="mt-7 max-w-2xl text-xl text-on-image/80">{village.tagline}</p>
+            <div className="mt-8 flex gap-3"><Button asChild variant="gold" size="xl"><Link to="/desa/$slug/wisata" params={{ slug: village.slug }}>Jelajahi wisata <ArrowRight /></Link></Button></div>
+          </div>
+        </section>
+        <section className="container-page py-20">
+          <div className="grid gap-10 lg:grid-cols-[.7fr_1.3fr]"><p className="eyebrow text-gold">Sekilas desa</p><div><h2 className="display text-4xl md:text-6xl">{village.description}</h2><Link to="/desa/$slug/profil" params={{ slug: village.slug }} className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-gold">Profil lengkap <ArrowRight /></Link></div></div>
+        </section>
+        {tourism.length > 0 && <section className="container-page pb-20"><SectionHeading eyebrow="Destinasi pilihan" title="Temukan pengalaman di desa" action={<Button asChild variant="outline"><Link to="/desa/$slug/wisata" params={{ slug: village.slug }}>Semua wisata</Link></Button>} /><div className="grid gap-6 md:grid-cols-3">{tourism.slice(0,3).map((x) => <TourismCard key={x.id} item={x} portal={village.slug} />)}</div></section>}
+        {potentials.length > 0 && <section className="bg-card py-20"><div className="container-page"><SectionHeading eyebrow="Potensi desa" title="Dari kekayaan yang tumbuh" /><div className="grid gap-5 md:grid-cols-3">{potentials.slice(0,3).map((x) => <PotentialCard key={x.id} item={x} />)}</div></div></section>}
+        {umkm.length > 0 && <section className="container-page py-20"><SectionHeading eyebrow="UMKM lokal" title="Karya warga desa" /><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{umkm.map((x) => <UmkmCard key={x.id} item={x} portal={village.slug} />)}</div></section>}
+        {opportunities.length > 0 && <section className="container-page pb-20"><SectionHeading eyebrow="Kemitraan" title="Peluang pengembangan" /><div className="grid gap-5">{opportunities.map((x) => <InvestmentCard key={x.id} item={x} portal={village.slug} />)}</div></section>}
+        {news.length > 0 && <section className="container-page pb-20"><SectionHeading eyebrow="Cerita terbaru" title="Aktivitas & kabar desa" /><div className="grid gap-6 md:grid-cols-3">{news.slice(0,3).map((x) => <NewsCard key={x.id} item={x} portal={village.slug} />)}</div></section>}
+        {(village.lat !== 0 || village.lng !== 0) && <section className="container-page pb-20"><MapComponent points={[{id:village.id,name:village.name,lat:village.lat,lng:village.lng,slug:village.slug}]} className="min-h-[420px]" /></section>}
+      </div>
     </div>
   );
 }
