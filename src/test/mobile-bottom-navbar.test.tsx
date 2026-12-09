@@ -1,0 +1,90 @@
+import type { AnchorHTMLAttributes, MouseEvent, ReactNode } from "react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MobileBottomNav } from "@/components/navigation/MobileBottomNavbar";
+
+const routerState = vi.hoisted(() => ({ pathname: "/" }));
+
+vi.mock("@tanstack/react-router", () => ({
+  Link: ({
+    to,
+    children,
+    onClick,
+    ...props
+  }: AnchorHTMLAttributes<HTMLAnchorElement> & {
+    to: string;
+    children: ReactNode;
+    onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
+  }) => (
+    <a
+      href={to}
+      {...props}
+      onClick={(event) => {
+        event.preventDefault();
+        onClick?.(event);
+      }}
+    >
+      {children}
+    </a>
+  ),
+  useRouterState: ({
+    select,
+  }: {
+    select: (state: { location: { pathname: string } }) => unknown;
+  }) => select({ location: routerState }),
+}));
+
+describe("MobileBottomNav", () => {
+  beforeEach(() => {
+    routerState.pathname = "/";
+  });
+
+  afterEach(cleanup);
+
+  it("opens a route-linked tray and closes it after selecting an item", () => {
+    render(<MobileBottomNav />);
+
+    const nav = screen.getByRole("navigation", { name: "Navigasi bawah seluler" });
+    const toggle = screen.getByRole("button", { name: "Beranda — buka menu navigasi" });
+    const tray = nav.querySelector("#mobile-navigation-tray");
+
+    expect(tray).not.toBeNull();
+    expect(tray).toHaveAttribute("aria-hidden", "true");
+
+    fireEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(tray).toHaveAttribute("aria-hidden", "false");
+
+    const links = within(tray!).getAllByRole("link");
+    expect(links).toHaveLength(7);
+    const investmentLink = within(tray!).getByRole("link", { name: "Investasi" });
+    expect(investmentLink).toHaveAttribute("href", "/investasi");
+
+    fireEvent.click(investmentLink);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+  });
+
+  it("marks the matching section active for nested village routes and closes on Escape", () => {
+    routerState.pathname = "/desa/desa-example/profil";
+    render(<MobileBottomNav />);
+
+    const nav = screen.getByRole("navigation", { name: "Navigasi bawah seluler" });
+    const toggle = screen.getByRole("button", {
+      name: "Jelajahi Desa — buka menu navigasi",
+    });
+
+    fireEvent.click(toggle);
+
+    const tray = nav.querySelector("#mobile-navigation-tray");
+    expect(within(tray!).queryByRole("link", { name: "Jelajahi Desa" })).toBeNull();
+    expect(within(tray!).getByRole("link", { name: "Beranda" })).toHaveAttribute("href", "/");
+
+    fireEvent.keyDown(nav, { key: "Escape" });
+
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+  });
+});
