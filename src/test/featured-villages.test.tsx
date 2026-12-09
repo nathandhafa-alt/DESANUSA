@@ -57,12 +57,14 @@ describe("FeaturedVillages", () => {
     vi.restoreAllMocks();
   });
 
-  it("scrolls continuously at a slow pace and pauses while the carousel is hovered", () => {
+  it("pauses on a village card, not the whole section", () => {
     render(<FeaturedVillages villages={seed.villages.slice(0, 2)} />);
 
     const carousel = screen.getByRole("region", { name: "Jelajahi desa pilihan" });
     const carouselWrapper = carousel.parentElement;
+    const card = carousel.querySelector("article");
     expect(carouselWrapper).not.toBeNull();
+    expect(card).not.toBeNull();
     const track = carousel.querySelector(".will-change-transform");
     expect(track).not.toBeNull();
 
@@ -71,13 +73,24 @@ describe("FeaturedVillages", () => {
     expect(track!.getAttribute("style")).not.toBe(initialTransform);
 
     fireEvent.pointerEnter(carouselWrapper!);
-    const pausedTransform = track!.getAttribute("style");
-    vi.advanceTimersByTime(200);
-    expect(track!.getAttribute("style")).toBe(pausedTransform);
-
-    fireEvent.pointerLeave(carouselWrapper!);
+    const sectionHoverTransform = track!.getAttribute("style");
     vi.advanceTimersByTime(48);
-    expect(track!.getAttribute("style")).not.toBe(pausedTransform);
+    expect(track!.getAttribute("style")).not.toBe(sectionHoverTransform);
+
+    dispatchPointerEvent(card!, "pointerover", {
+      pointerType: "mouse",
+      relatedTarget: carouselWrapper,
+    });
+    const cardHoverTransform = track!.getAttribute("style");
+    vi.advanceTimersByTime(200);
+    expect(track!.getAttribute("style")).toBe(cardHoverTransform);
+
+    dispatchPointerEvent(card!, "pointerout", {
+      pointerType: "mouse",
+      relatedTarget: carouselWrapper,
+    });
+    vi.advanceTimersByTime(48);
+    expect(track!.getAttribute("style")).not.toBe(cardHoverTransform);
   });
 
   it("keeps vertical pointer gestures available for page scrolling", () => {
@@ -100,7 +113,7 @@ describe("FeaturedVillages", () => {
       clientY: 140,
       isPrimary: true,
       pointerId: 1,
-      pointerType: "mouse",
+      pointerType: "touch",
     });
 
     const transformAfterVerticalGesture = track!.getAttribute("style");

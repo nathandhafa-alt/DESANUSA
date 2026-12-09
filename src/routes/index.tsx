@@ -19,6 +19,7 @@ import { InvestmentCard, NewsCard, ProductCard, UmkmCard } from "@/components/ca
 import { Photo } from "@/components/common/Photo";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionHeading } from "@/components/common/SectionHeading";
+import { HoverSwapText } from "@/components/common/HoverSwapText";
 import { ProductDialog } from "@/components/detail/UmkmDetail";
 import { FeaturedTourism } from "@/components/public/FeaturedTourism";
 import { FeaturedVillages } from "@/components/public/FeaturedVillages";
@@ -117,7 +118,11 @@ function Index() {
                 Discover the Potential of <em className="text-gold">Central Java.</em>
               </h1>
               <p className="mx-auto mt-6 max-w-xl text-lg text-on-image/85 md:text-xl">
-                ꦢꦶꦱ꧀ꦕꦺꦴꦮꦼꦂ ꦥꦺꦴꦠꦺꦤ꧀ꦱꦶꦭ꧀꧉ ꦕꦺꦴꦤꦺꦏ꧀ꦠ꧀ ꦎꦥꦺꦂꦠꦸꦤꦶꦠꦶꦱ꧀꧉ ꦢꦶꦮꦺꦭꦺꦴꦥ꧀ ꦮꦶꦭꦺꦗꦺꦱ꧀꧉{" "}
+                <HoverSwapText
+                  defaultText="ꦢꦶꦱ꧀ꦕꦺꦴꦮꦼꦂ ꦥꦺꦴꦠꦺꦤ꧀ꦱꦶꦭ꧀꧉ ꦕꦺꦴꦤꦺꦏ꧀ꦠ꧀ ꦎꦥꦺꦂꦠꦸꦤꦶꦠꦶꦱ꧀꧉ ꦢꦶꦮꦺꦭꦺꦴꦥ꧀ ꦮꦶꦭꦺꦗꦺꦱ꧀꧉"
+                  hoverText="Discover Potential. Connect Opportunities. Develop Villages."
+                  className="mx-auto w-full text-center"
+                />
               </p>
             </motion.div>
             <motion.div
