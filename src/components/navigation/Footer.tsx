@@ -16,56 +16,120 @@ export function Footer({ village }: { village?: Village }) {
   ];
   return (
     <footer className="border-t border-border bg-card text-card-foreground">
-      <div className="container-page grid gap-10 py-14 md:grid-cols-12">
-        <div className="md:col-span-5">
+      <div className="container-page grid grid-cols-2 gap-x-4 gap-y-8 py-9 md:grid-cols-12 md:gap-10 md:py-14">
+        <div className="col-span-2 md:col-span-5">
           <Logo className="text-primary" />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground md:mt-4">
             {village
               ? `Portal resmi ${village.name}, Kecamatan ${village.district}, ${formatRegencyName(village.regency)} — bagian dari ekosistem DESANUSA.`
               : "Platform desa cerdas dan pembangunan wilayah yang menghubungkan masyarakat desa, wisatawan, UMKM, mitra pembangunan, dan pemerintah daerah di Jawa Tengah."}
           </p>
-          <div className="mt-5 flex gap-2">
+          <div className="mt-4 flex gap-2 md:mt-5">
             {social.map((s) => (
-              <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} className="flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:border-primary hover:text-primary">
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={s.label}
+                className="flex size-10 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:border-primary hover:text-primary"
+              >
                 <s.icon className="size-4" />
               </a>
             ))}
           </div>
         </div>
-        <div className="md:col-span-3">
-          <p className="eyebrow mb-4 text-muted-foreground">Jelajahi</p>
-          <ul className="space-y-2.5 text-sm">
+        <div className="min-w-0 md:col-span-3">
+          <p className="eyebrow mb-3 text-muted-foreground md:mb-4">Jelajahi</p>
+          <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-sm md:grid-cols-1 md:gap-y-2.5">
             {village
               ? (
                   [
-                    ["Beranda Desa", "/desa/$slug"], ["Profil", "/desa/$slug/profil"], ["Wisata", "/desa/$slug/wisata"],
-                    ["UMKM", "/desa/$slug/umkm"], ["Investasi", "/desa/$slug/investasi"], ["Kontak", "/desa/$slug/kontak"],
+                    ["Beranda Desa", "/desa/$slug"],
+                    ["Profil", "/desa/$slug/profil"],
+                    ["Wisata", "/desa/$slug/wisata"],
+                    ["UMKM", "/desa/$slug/umkm"],
+                    ["Investasi", "/desa/$slug/investasi"],
+                    ["Kontak", "/desa/$slug/kontak"],
                   ] as const
                 ).map(([label, to]) => (
-                  <li key={to}><Link to={to} params={{ slug: village.slug }} className="text-muted-foreground transition hover:text-foreground">{label}</Link></li>
+                  <li key={to}>
+                    <Link
+                      to={to}
+                      params={{ slug: village.slug }}
+                      className="flex min-h-11 items-center text-muted-foreground transition hover:text-foreground md:inline md:min-h-0"
+                    >
+                      {label}
+                    </Link>
+                  </li>
                 ))
               : MAIN_LINKS.map((l) => (
-                  <li key={l.to}><Link to={l.to} className="text-muted-foreground transition hover:text-foreground">{l.label}</Link></li>
+                  <li key={l.to}>
+                    <Link
+                      to={l.to}
+                      className="flex min-h-11 items-center text-muted-foreground transition hover:text-foreground md:inline md:min-h-0"
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
                 ))}
-            {!village && <li><Link to="/wilayah" className="text-muted-foreground transition hover:text-foreground">Jelajah Wilayah</Link></li>}
+            {!village && (
+              <li>
+                <Link
+                  to="/wilayah"
+                  className="flex min-h-11 items-center text-muted-foreground transition hover:text-foreground md:inline md:min-h-0"
+                >
+                  Jelajah Wilayah
+                </Link>
+              </li>
+            )}
           </ul>
         </div>
-        <div className="md:col-span-4">
-          <p className="eyebrow mb-4 text-muted-foreground">Kontak</p>
+        <div className="min-w-0 md:col-span-4">
+          <p className="eyebrow mb-3 text-muted-foreground md:mb-4">Kontak</p>
           <ul className="space-y-3 text-sm text-muted-foreground">
-            <li className="flex gap-3"><MapPin className="mt-0.5 size-4 shrink-0 text-gold" />{village ? village.address || "Alamat desa belum diatur" : "Jawa Tengah"}</li>
-            <li className="flex gap-3"><Phone className="mt-0.5 size-4 shrink-0 text-gold" />{village ? village.phone || "Nomor telepon belum diatur" : settings.supportPhone || "Nomor dukungan belum diatur"}</li>
-            <li className="flex gap-3"><Mail className="mt-0.5 size-4 shrink-0 text-gold" />{village ? village.email || "Email belum diatur" : settings.supportEmail || "Email dukungan belum diatur"}</li>
+            <li className="flex min-w-0 items-start gap-2.5 md:gap-3">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-gold" />
+              <span className="min-w-0 break-words">
+                {village ? village.address || "Alamat desa belum diatur" : "Jawa Tengah"}
+              </span>
+            </li>
+            <li className="flex min-w-0 items-start gap-2.5 md:gap-3">
+              <Phone className="mt-0.5 size-4 shrink-0 text-gold" />
+              <span className="min-w-0 break-words">
+                {village
+                  ? village.phone || "Nomor telepon belum diatur"
+                  : settings.supportPhone || "Nomor dukungan belum diatur"}
+              </span>
+            </li>
+            <li className="flex min-w-0 items-start gap-2.5 md:gap-3">
+              <Mail className="mt-0.5 size-4 shrink-0 text-gold" />
+              <span className="min-w-0 break-words">
+                {village
+                  ? village.email || "Email belum diatur"
+                  : settings.supportEmail || "Email dukungan belum diatur"}
+              </span>
+            </li>
           </ul>
           {village && (
-            <Link to="/" className="mt-5 inline-block text-sm font-semibold text-gold hover:underline">← Kembali ke DESANUSA</Link>
+            <Link
+              to="/"
+              className="mt-5 inline-block text-sm font-semibold text-gold hover:underline"
+            >
+              ← Kembali ke DESANUSA
+            </Link>
           )}
         </div>
       </div>
       <div className="border-t border-border">
-        <div className="container-page flex flex-col gap-2 py-5 text-xs text-muted-foreground md:flex-row md:justify-between">
-          <p>© 2026 {settings.platformName}. {settings.tagline}.</p>
-          <p>DESANUSA memfasilitasi penemuan dan alur kemitraan, bukan otorisasi investasi secara hukum.</p>
+        <div className="container-page flex flex-col gap-2 pt-5 pb-[calc(6rem_+_env(safe-area-inset-bottom))] text-xs text-muted-foreground md:flex-row md:justify-between md:pb-5">
+          <p>
+            © 2026 {settings.platformName}. {settings.tagline}.
+          </p>
+          <p>
+            DESANUSA memfasilitasi penemuan dan alur kemitraan, bukan otorisasi investasi secara
+            hukum.
+          </p>
         </div>
       </div>
     </footer>
