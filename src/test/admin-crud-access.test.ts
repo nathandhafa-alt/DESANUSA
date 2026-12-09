@@ -121,6 +121,17 @@ describe("database-backed admin permissions", () => {
     expect(umkmCrud.fields(user("super")).map((field) => field.name)).not.toContain("owner_id");
   });
 
+  it("omits UMKM category and phone only from village-admin create forms", () => {
+    const villageFields = umkmCrud.fields(user("desa")).map((field) => field.name);
+    expect(villageFields).not.toContain("umkm_category_id");
+    expect(villageFields).not.toContain("contact_phone");
+    expect(villageFields).toContain("contact_whatsapp");
+
+    const superAdminFields = umkmCrud.fields(user("super")).map((field) => field.name);
+    expect(superAdminFields).toContain("umkm_category_id");
+    expect(superAdminFields).toContain("contact_phone");
+  });
+
   it("requires a photo when creating village news but permits editing without replacing it", () => {
     const createImageField = newsCrud
       .fields(user("desa"))

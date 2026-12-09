@@ -1254,6 +1254,10 @@ const umkmCreateFields: DatabaseCrudField[] = [
   { name: "external_link", label: "Tautan eksternal" },
 ];
 
+const umkmVillageAdminCreateFields = umkmCreateFields.filter(
+  (field) => field.name !== "umkm_category_id" && field.name !== "contact_phone",
+);
+
 const umkmOwnerCreateFields: DatabaseCrudField[] = [
   { name: "name", label: "Nama UMKM", required: true },
   { name: "description", label: "Deskripsi", type: "textarea" },
@@ -1326,7 +1330,13 @@ export const umkmCrud: DatabaseCrudConfig = {
   searchText: (row) =>
     `${row.name ?? ""} ${row.village_name ?? ""} ${row.verification_status ?? ""}`,
   fields: (user, row) =>
-    row ? umkmEditFields : user.role === "umkm" ? umkmOwnerCreateFields : umkmCreateFields,
+    row
+      ? umkmEditFields
+      : user.role === "umkm"
+        ? umkmOwnerCreateFields
+        : user.role === "desa"
+          ? umkmVillageAdminCreateFields
+          : umkmCreateFields,
   list: (user) =>
     list(
       user.role === "umkm"
@@ -1339,10 +1349,14 @@ export const umkmCrud: DatabaseCrudConfig = {
       description: stringValue(values, "description"),
       image: stringValue(values, "image"),
       address: stringValue(values, "address"),
-      contact_phone: stringValue(values, "contact_phone") || null,
       contact_whatsapp: stringValue(values, "contact_whatsapp") || null,
       external_link: stringValue(values, "external_link") || null,
-      umkm_category_id: numberOrNull(values, "umkm_category_id"),
+      ...(user.role === "desa"
+        ? {}
+        : {
+            contact_phone: stringValue(values, "contact_phone") || null,
+            umkm_category_id: numberOrNull(values, "umkm_category_id"),
+          }),
     };
     if (user.role === "umkm") {
       const villageId = Number(user.villageId);
