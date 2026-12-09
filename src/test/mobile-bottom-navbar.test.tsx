@@ -107,4 +107,21 @@ describe("MobileBottomNav", () => {
     expect(nav).toHaveClass("bg-[#fef8f3]", "border-[#e6e2da]");
     expect(nav.querySelector("span")).toHaveClass("text-[#164a32]");
   });
+
+  it("uses the dark village palette for the navbar and expanded tray", () => {
+    render(<MobileBottomNav overlay variant="dark" />);
+
+    const nav = screen.getByRole("navigation", { name: "Navigasi bawah seluler" });
+    const toggle = screen.getByRole("button", { name: "Beranda — buka menu navigasi" });
+
+    expect(nav).toHaveClass("bg-[#1b1b17]", "border-[#2e2d26]");
+    expect(nav.querySelector("span")).toHaveClass("text-[#d1b46a]");
+    expect(toggle).toHaveClass("bg-[#d1b46a]", "text-[#141411]");
+
+    fireEvent.click(toggle);
+
+    const tray = nav.querySelector("#mobile-navigation-tray");
+    expect(tray).toHaveClass("bg-[#141411]", "border-[#2e2d26]");
+    expect(within(tray!).getByRole("link", { name: "Investasi" })).toHaveClass("text-[#a39e93]");
+  });
 });

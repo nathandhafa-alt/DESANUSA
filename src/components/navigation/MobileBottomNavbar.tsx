@@ -15,9 +15,16 @@ const NAV_ITEMS = [
   { to: "/tentang", label: "Tentang Kami", icon: Info },
 ] as const;
 
-export function MobileBottomNav({ overlay = false }: { overlay?: boolean }) {
+export function MobileBottomNav({
+  overlay = false,
+  variant = "light",
+}: {
+  overlay?: boolean;
+  variant?: "light" | "dark";
+}) {
   const scrolled = useScrolled();
-  const floating = overlay && !scrolled;
+  const dark = variant === "dark";
+  const floating = !dark && overlay && !scrolled;
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -43,9 +50,11 @@ export function MobileBottomNav({ overlay = false }: { overlay?: boolean }) {
       }}
       className={cn(
         "fixed inset-x-0 bottom-0 z-40 transition-all duration-500 xl:hidden",
-        floating
-          ? "border-t border-transparent bg-transparent text-white shadow-none"
-          : "border-t border-[#e6e2da] bg-[#fef8f3] text-[#1d1b18] shadow-[0_-2px_10px_rgba(29,27,24,0.04)]",
+        dark
+          ? "border-t border-[#2e2d26] bg-[#1b1b17] text-[#f4f1ea] shadow-[0_-2px_14px_rgba(0,0,0,0.35)]"
+          : floating
+            ? "border-t border-transparent bg-transparent text-white shadow-none"
+            : "border-t border-[#e6e2da] bg-[#fef8f3] text-[#1d1b18] shadow-[0_-2px_10px_rgba(29,27,24,0.04)]",
       )}
     >
       <div className="relative mx-auto flex h-[calc(68px_+_env(safe-area-inset-bottom))] w-full max-w-lg items-center justify-center px-6 pb-[env(safe-area-inset-bottom)]">
@@ -55,7 +64,7 @@ export function MobileBottomNav({ overlay = false }: { overlay?: boolean }) {
             menuOpen
               ? "pointer-events-none -translate-x-[18px] opacity-0"
               : "translate-x-0 opacity-100",
-            floating ? "text-white" : "text-[#164a32]",
+            dark ? "text-[#d1b46a]" : floating ? "text-white" : "text-[#164a32]",
           )}
         >
           {activePage.label}
@@ -67,7 +76,10 @@ export function MobileBottomNav({ overlay = false }: { overlay?: boolean }) {
           aria-label="Menu Desanusa"
           aria-hidden={!menuOpen}
           className={cn(
-            "absolute left-3 right-[88px] top-1/2 grid h-12 -translate-y-1/2 grid-cols-7 items-center rounded-full border border-[#e2ddd4] bg-[#fef8f3] px-1.5 shadow-[0_4px_14px_rgba(29,27,24,0.08)] transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+            "absolute left-3 right-[88px] top-1/2 grid h-12 -translate-y-1/2 grid-cols-7 items-center rounded-full border px-1.5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+            dark
+              ? "border-[#2e2d26] bg-[#141411] shadow-[0_4px_16px_rgba(0,0,0,0.45)]"
+              : "border-[#e2ddd4] bg-[#fef8f3] shadow-[0_4px_14px_rgba(29,27,24,0.08)]",
             menuOpen
               ? "pointer-events-auto translate-x-0 scale-100 opacity-100"
               : "pointer-events-none translate-x-[14px] scale-[0.94] opacity-0",
@@ -86,7 +98,12 @@ export function MobileBottomNav({ overlay = false }: { overlay?: boolean }) {
                   setMenuOpen(false);
                   toggleRef.current?.focus();
                 }}
-                className="mx-auto flex aspect-square w-full max-w-9 items-center justify-center rounded-full text-[#5c574d] transition-[background-color,color,transform] duration-150 hover:-translate-y-px hover:bg-white hover:text-[#164a32] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164a32]"
+                className={cn(
+                  "mx-auto flex aspect-square w-full max-w-9 items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 hover:-translate-y-px active:scale-95 focus-visible:outline-none focus-visible:ring-2",
+                  dark
+                    ? "text-[#a39e93] hover:bg-[#25241e] hover:text-[#d1b46a] focus-visible:ring-[#d1b46a]"
+                    : "text-[#5c574d] hover:bg-white hover:text-[#164a32] focus-visible:ring-[#164a32]",
+                )}
               >
                 <Icon className="size-[18px]" aria-hidden="true" />
               </Link>
@@ -101,7 +118,12 @@ export function MobileBottomNav({ overlay = false }: { overlay?: boolean }) {
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation-tray"
           onClick={() => setMenuOpen((open) => !open)}
-          className="absolute right-5 top-1 z-10 flex size-[60px] items-center justify-center rounded-full border-[3px] border-white bg-[#164a32] text-white shadow-[0_4px_12px_rgba(22,74,50,0.24),0_1px_3px_rgba(0,0,0,0.08)] transition-[background-color,transform] duration-150 hover:-translate-y-px hover:bg-[#1d5c3f] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164a32] focus-visible:ring-offset-2"
+          className={cn(
+            "absolute right-5 top-1 z-10 flex size-[60px] items-center justify-center rounded-full border-[3px] transition-[background-color,transform] duration-150 hover:-translate-y-px active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+            dark
+              ? "border-[#1b1b17] bg-[#d1b46a] text-[#141411] shadow-[0_4px_14px_rgba(209,180,106,0.25),0_1px_3px_rgba(0,0,0,0.35)] hover:bg-[#dfc37b] focus-visible:ring-[#d1b46a] focus-visible:ring-offset-[#1b1b17]"
+              : "border-white bg-[#164a32] text-white shadow-[0_4px_12px_rgba(22,74,50,0.24),0_1px_3px_rgba(0,0,0,0.08)] hover:bg-[#1d5c3f] focus-visible:ring-[#164a32]",
+          )}
         >
           <ActiveIcon
             className={cn(
