@@ -81,6 +81,7 @@ const detailFields: { key: string; label: string }[] = [
   { key: "description", label: "Deskripsi" },
   { key: "submission_note", label: "Pesan dari desa" },
   { key: "summary", label: "Ringkasan" },
+  { key: "content", label: "Isi konten" },
   { key: "category", label: "Kategori" },
   { key: "current_condition", label: "Kondisi saat ini" },
   { key: "development_needs", label: "Kebutuhan pengembangan" },

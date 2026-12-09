@@ -109,6 +109,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
               <Photo
                 src={activeVillage.image}
                 alt=""
+                eager
                 className="scale-105 blur-[14px] sm:blur-2xl"
               />
             </motion.div>
@@ -221,6 +222,7 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
                     <Photo
                       src={village.image}
                       alt=""
+                      eager={index === selectedIndex}
                       className="absolute inset-0 size-full select-none object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/40 to-black/75" />

@@ -91,7 +91,7 @@ function Index() {
       <section className="m-0 p-0">
         <div className="relative m-0 flex min-h-screen w-full items-center justify-center overflow-hidden">
           <motion.div
-            className="absolute inset-0"
+            className="pointer-events-none absolute inset-0"
             initial={{ scale: 1.1 }}
             animate={{ scale: 1 }}
             transition={{ duration: 1.8, ease: "easeOut" }}
@@ -102,7 +102,7 @@ function Index() {
               eager
             />
           </motion.div>
-          <div className="scrim-hero absolute inset-0" />
+          <div className="scrim-hero pointer-events-none absolute inset-0" />
 
           {/* Centered container with mx-auto and text-center */}
           <div className="container-page relative py-28 text-center text-on-image xl:py-24">
@@ -120,7 +120,7 @@ function Index() {
               </p>
             </motion.div>
             <motion.div
-              className="mt-9 flex flex-col items-center justify-center gap-4 lg:flex-row"
+              className="relative z-10 mt-9 flex flex-col items-center justify-center gap-4 lg:flex-row"
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.5 }}
@@ -152,9 +152,9 @@ function Index() {
                     Jelajahi Desa <ArrowRight />
                   </Link>
                 </Button>
-               
+
                 <Button asChild variant="glass" size="xl">
-                  <Link to="/gabung-desa">Ajukan Akun Desa</Link>
+                  <Link to="/gabung-desa">Ajukan Desa</Link>
                 </Button>
               </div>
             </motion.div>
@@ -362,23 +362,32 @@ function Index() {
             </Button>
           }
         />
-        <div className="grid gap-10 lg:grid-cols-2">
-          {lead && (
-            <Reveal>
-              <NewsCard item={lead} large />
-            </Reveal>
-          )}
-          <div className="grid gap-8 sm:grid-cols-2">
-            {news
-              .filter((n) => n.id !== lead?.id)
-              .slice(0, 2)
-              .map((n, i) => (
-                <Reveal key={n.id} delay={i * 0.08}>
-                  <NewsCard item={n} />
-                </Reveal>
-              ))}
+        {news.length > 0 ? (
+          <div className="grid gap-10 lg:grid-cols-2">
+            {lead && (
+              <Reveal>
+                <NewsCard item={lead} large />
+              </Reveal>
+            )}
+            <div className="grid gap-8 sm:grid-cols-2">
+              {news
+                .filter((n) => n.id !== lead?.id)
+                .slice(0, 2)
+                .map((n, i) => (
+                  <Reveal key={n.id} delay={i * 0.08}>
+                    <NewsCard item={n} />
+                  </Reveal>
+                ))}
+            </div>
           </div>
-        </div>
+        ) : (
+          <p
+            role="status"
+            className="rounded-2xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground"
+          >
+            Berita desa yang sudah disetujui Super Admin akan tampil di sini.
+          </p>
+        )}
       </section>
 
       {/* 10. CTA */}

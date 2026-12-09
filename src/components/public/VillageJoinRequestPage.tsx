@@ -407,7 +407,7 @@ export function VillageJoinRequestPage() {
               Super Admin memeriksa pengajuan terlebih dahulu. Jika disetujui, akun admin dibuat dan
               perwakilan menerima kata sandi sementara untuk diganti saat pertama kali masuk.
             </p>
-            <Button type="submit" disabled={submitting || !villageId}>
+            <Button type="submit" disabled={submitting}>
               <Send /> {submitting ? "Mengirim…" : "Kirim pengajuan"}
             </Button>
           </div>
