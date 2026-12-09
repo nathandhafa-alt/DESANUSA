@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Compass, Home, Info, MapPin, Newspaper, Sparkles, Store, TrendingUp } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { useScrolled } from "@/hooks/use-data";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -14,7 +15,9 @@ const NAV_ITEMS = [
   { to: "/tentang", label: "Tentang Kami", icon: Info },
 ] as const;
 
-export function MobileBottomNav() {
+export function MobileBottomNav({ overlay = false }: { overlay?: boolean }) {
+  const scrolled = useScrolled();
+  const floating = overlay && !scrolled;
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -38,15 +41,21 @@ export function MobileBottomNav() {
         setMenuOpen(false);
         toggleRef.current?.focus();
       }}
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e6e2da] bg-[#fef8f3] text-[#1d1b18] shadow-[0_-2px_10px_rgba(29,27,24,0.04)] xl:hidden"
+      className={cn(
+        "fixed inset-x-0 bottom-0 z-40 transition-all duration-500 xl:hidden",
+        floating
+          ? "border-t border-transparent bg-transparent text-white shadow-none"
+          : "border-t border-[#e6e2da] bg-[#fef8f3] text-[#1d1b18] shadow-[0_-2px_10px_rgba(29,27,24,0.04)]",
+      )}
     >
       <div className="relative mx-auto flex h-[calc(68px_+_env(safe-area-inset-bottom))] w-full max-w-lg items-center justify-center px-6 pb-[env(safe-area-inset-bottom)]">
         <span
           className={cn(
-            "absolute inset-0 flex items-center justify-center text-sm font-bold leading-[1.2] tracking-[0.01em] text-[#164a32] transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "absolute inset-0 flex items-center justify-center text-sm font-bold leading-[1.2] tracking-[0.01em] transition-[opacity,transform] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
             menuOpen
               ? "pointer-events-none -translate-x-[18px] opacity-0"
               : "translate-x-0 opacity-100",
+            floating ? "text-white" : "text-[#164a32]",
           )}
         >
           {activePage.label}

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MobileBottomNav } from "@/components/navigation/MobileBottomNavbar";
 
 const routerState = vi.hoisted(() => ({ pathname: "/" }));
+const scrollState = vi.hoisted(() => ({ scrolled: false }));
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
@@ -34,9 +35,14 @@ vi.mock("@tanstack/react-router", () => ({
   }) => select({ location: routerState }),
 }));
 
+vi.mock("@/hooks/use-data", () => ({
+  useScrolled: () => scrollState.scrolled,
+}));
+
 describe("MobileBottomNav", () => {
   beforeEach(() => {
     routerState.pathname = "/";
+    scrollState.scrolled = false;
   });
 
   afterEach(cleanup);
@@ -86,5 +92,19 @@ describe("MobileBottomNav", () => {
 
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(toggle).toHaveFocus();
+  });
+
+  it("makes the bar transparent over an overlay hero until the page scrolls", () => {
+    const { rerender } = render(<MobileBottomNav overlay />);
+    const nav = screen.getByRole("navigation", { name: "Navigasi bawah seluler" });
+
+    expect(nav).toHaveClass("bg-transparent", "border-transparent", "shadow-none");
+    expect(nav.querySelector("span")).toHaveClass("text-white");
+
+    scrollState.scrolled = true;
+    rerender(<MobileBottomNav overlay />);
+
+    expect(nav).toHaveClass("bg-[#fef8f3]", "border-[#e6e2da]");
+    expect(nav.querySelector("span")).toHaveClass("text-[#164a32]");
   });
 });
