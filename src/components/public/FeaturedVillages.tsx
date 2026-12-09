@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Photo } from "@/components/common/Photo";
 import type { Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
+import { recenterVillageCarouselIndex } from "@/utils/villages";
 
 const REPEAT_COUNT = 5;
 
@@ -17,14 +18,24 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
   const initialIndex = villages.length * Math.floor(REPEAT_COUNT / 2);
   const [carouselRef, carouselApi] = useEmblaCarousel({
     align: "center",
-    loop: true,
+    loop: false,
     startIndex: initialIndex,
   });
   const [selectedIndex, setSelectedIndex] = useState(initialIndex);
 
   const updateSelectedIndex = useCallback(() => {
-    if (carouselApi) setSelectedIndex(carouselApi.selectedScrollSnap());
-  }, [carouselApi]);
+    if (!carouselApi) return;
+
+    const selectedIndex = carouselApi.selectedScrollSnap();
+    const centeredIndex = recenterVillageCarouselIndex(
+      selectedIndex,
+      villages.length,
+      REPEAT_COUNT,
+    );
+
+    if (centeredIndex !== selectedIndex) carouselApi.scrollTo(centeredIndex, true);
+    setSelectedIndex(centeredIndex);
+  }, [carouselApi, villages.length]);
 
   useEffect(() => {
     if (!carouselApi) return;
