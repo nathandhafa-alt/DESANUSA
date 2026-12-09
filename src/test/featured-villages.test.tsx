@@ -1,32 +1,8 @@
 import type { ReactNode } from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { seed } from "@/data/mock/seed";
 import { FeaturedVillages } from "@/components/public/FeaturedVillages";
-
-const mocks = vi.hoisted(() => ({
-  carouselApi: {
-    off: vi.fn(),
-    on: vi.fn(),
-    plugins: vi.fn(),
-    scrollTo: vi.fn(),
-    selectedScrollSnap: vi.fn(() => 0),
-  },
-  autoScroll: {
-    play: vi.fn(),
-    stop: vi.fn(),
-  },
-  autoScrollFactory: vi.fn(),
-  useEmblaCarousel: vi.fn(),
-}));
-
-vi.mock("embla-carousel-react", () => ({
-  default: mocks.useEmblaCarousel,
-}));
-
-vi.mock("embla-carousel-auto-scroll", () => ({
-  default: mocks.autoScrollFactory,
-}));
 
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
@@ -46,39 +22,48 @@ vi.mock("@/components/common/Photo", () => ({
 describe("FeaturedVillages", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    mocks.carouselApi.off.mockClear();
-    mocks.carouselApi.on.mockClear();
-    mocks.carouselApi.plugins.mockReturnValue({ autoScroll: mocks.autoScroll });
-    mocks.autoScroll.play.mockClear();
-    mocks.autoScroll.stop.mockClear();
-    mocks.autoScrollFactory.mockReturnValue(mocks.autoScroll);
-    mocks.carouselApi.scrollTo.mockClear();
-    mocks.useEmblaCarousel.mockReturnValue([vi.fn(), mocks.carouselApi]);
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) =>
+      window.setTimeout(() => callback(performance.now()), 16),
+    );
+    vi.stubGlobal("cancelAnimationFrame", (id: number) => window.clearTimeout(id));
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(600);
   });
 
   afterEach(() => {
+    cleanup();
     vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it("scrolls continuously at a slow pace and pauses while the carousel is hovered", () => {
     render(<FeaturedVillages villages={seed.villages.slice(0, 2)} />);
 
-    expect(mocks.useEmblaCarousel).toHaveBeenCalledWith(expect.objectContaining({ loop: true }), [
-      mocks.autoScroll,
-    ]);
-    expect(mocks.autoScrollFactory).toHaveBeenCalledWith(
-      expect.objectContaining({ speed: 0.6, playOnInit: false }),
-    );
-    expect(mocks.autoScroll.play).toHaveBeenCalledTimes(1);
-
     const carousel = screen.getByRole("region", { name: "Jelajahi desa pilihan" });
     const carouselWrapper = carousel.parentElement;
     expect(carouselWrapper).not.toBeNull();
+    const track = carousel.querySelector(".will-change-transform");
+    expect(track).not.toBeNull();
+
+    const initialTransform = track!.getAttribute("style");
+    vi.advanceTimersByTime(48);
+    expect(track!.getAttribute("style")).not.toBe(initialTransform);
 
     fireEvent.pointerEnter(carouselWrapper!);
-    expect(mocks.autoScroll.stop).toHaveBeenCalled();
+    const pausedTransform = track!.getAttribute("style");
+    vi.advanceTimersByTime(200);
+    expect(track!.getAttribute("style")).toBe(pausedTransform);
 
     fireEvent.pointerLeave(carouselWrapper!);
-    expect(mocks.autoScroll.play).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(48);
+    expect(track!.getAttribute("style")).not.toBe(pausedTransform);
   });
 });
