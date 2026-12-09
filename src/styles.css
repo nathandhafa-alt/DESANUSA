@@ -200,6 +200,10 @@
   line-height: var(--display-leading);
 }
 
+@utility news-display {
+  font-family: "Newsreader", Georgia, serif;
+}
+
 /* Small uppercase label used above headings. */
 @utility eyebrow {
   font-size: 0.72rem;
