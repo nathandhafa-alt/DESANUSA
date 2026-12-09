@@ -4,6 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { seed } from "@/data/mock/seed";
 import { UmkmDiscoveryPage } from "@/components/public/UmkmDiscoveryPage";
 
+const mocks = vi.hoisted(() => ({
+  useDb: vi.fn(),
+}));
+
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     to,
@@ -15,7 +19,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 
 vi.mock("@/services/store", () => ({
-  useDb: () => seed,
+  useDb: mocks.useDb,
 }));
 
 vi.mock("@/layouts/MainLayout", () => ({
@@ -41,9 +45,13 @@ vi.mock("@/components/ui/dialog", () => ({
 }));
 
 describe("UmkmDiscoveryPage", () => {
-  afterEach(cleanup);
+  afterEach(() => {
+    cleanup();
+    mocks.useDb.mockReset();
+  });
 
   it("filters product cards by village and product or seller search", () => {
+    mocks.useDb.mockReturnValue(seed);
     render(<UmkmDiscoveryPage />);
 
     const list = within(screen.getByRole("region", { name: "Daftar produk UMKM" }));
@@ -63,6 +71,7 @@ describe("UmkmDiscoveryPage", () => {
   });
 
   it("opens real product details with the UMKM profile and WhatsApp links", () => {
+    mocks.useDb.mockReturnValue(seed);
     const product = seed.products.find((item) => item.id === "p9")!;
     const shop = seed.umkm.find((item) => item.id === product.umkmId)!;
     const village = seed.villages.find((item) => item.id === shop.villageId)!;
@@ -86,5 +95,25 @@ describe("UmkmDiscoveryPage", () => {
       "href",
       "https://wa.me/6281200000004?text=Halo%20Carica%20Gemilang%20Dieng%2C%20saya%20tertarik%20dengan%20Manisan%20Carica%20250%20ml.",
     );
+  });
+
+  it("shows backend UMKM profiles when no product records are available", () => {
+    const shop = seed.umkm[0];
+    mocks.useDb.mockReturnValue({
+      ...seed,
+      umkm: [shop],
+      products: [],
+    });
+
+    render(<UmkmDiscoveryPage />);
+
+    expect(screen.getByText("Menampilkan 1 UMKM")).toBeTruthy();
+    const list = within(screen.getByRole("region", { name: "Daftar UMKM" }));
+    expect(list.getByRole("heading", { name: shop.name })).toBeTruthy();
+    expect(list.getByRole("link", { name: "Lihat profil" })).toHaveAttribute(
+      "href",
+      `/umkm/${shop.id}`,
+    );
+    expect(screen.queryByText("Rp")).toBeNull();
   });
 });

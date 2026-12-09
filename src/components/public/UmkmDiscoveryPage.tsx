@@ -16,6 +16,11 @@ interface ProductListing {
   village: Village | undefined;
 }
 
+interface BusinessListing {
+  shop: Umkm;
+  village: Village | undefined;
+}
+
 export function UmkmDiscoveryPage() {
   const { products, umkm, villages } = useDb();
   const [query, setQuery] = useState("");
@@ -37,19 +42,52 @@ export function UmkmDiscoveryPage() {
       }),
     [products, umkm, villages],
   );
+  const businesses = useMemo(
+    () =>
+      umkm.map((shop) => ({
+        shop,
+        village: villages.find((entry) => entry.id === shop.villageId),
+      })),
+    [umkm, villages],
+  );
+  const businessDirectory = listings.length === 0;
+  const normalizedQuery = query.trim().toLocaleLowerCase("id");
+  const filteredBusinesses = useMemo(
+    () =>
+      businesses.filter(({ shop, village }) => {
+        const matchesVillage = villageFilter === "Semua" || village?.id === villageFilter;
+        const searchable = [
+          shop.name,
+          shop.category,
+          shop.description,
+          shop.owner,
+          shop.address,
+          village?.name,
+          village?.district,
+          village?.regency,
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLocaleLowerCase("id");
+        return matchesVillage && (!normalizedQuery || searchable.includes(normalizedQuery));
+      }),
+    [businesses, normalizedQuery, villageFilter],
+  );
   const villageOptions = useMemo(
     () =>
       Array.from(
         new Map(
-          listings
-            .filter((listing) => listing.village)
-            .map((listing) => [listing.village!.id, listing.village!]),
+          (businessDirectory
+            ? businesses.map((business) => business.village)
+            : listings.map((listing) => listing.village)
+          )
+            .filter((village): village is Village => Boolean(village))
+            .map((village) => [village.id, village]),
         ).values(),
       ),
-    [listings],
+    [businessDirectory, businesses, listings],
   );
   const filtered = useMemo(() => {
-    const normalizedQuery = query.trim().toLocaleLowerCase("id");
     return listings.filter(({ product, shop, village }) => {
       const matchesVillage = villageFilter === "Semua" || village?.id === villageFilter;
       const searchable = [
@@ -67,13 +105,19 @@ export function UmkmDiscoveryPage() {
         .toLocaleLowerCase("id");
       return matchesVillage && (!normalizedQuery || searchable.includes(normalizedQuery));
     });
-  }, [listings, query, villageFilter]);
+  }, [listings, normalizedQuery, villageFilter]);
   const featured = filtered.reduce<ProductListing | null>(
     (best, listing) => (!best || listing.product.sold > best.product.sold ? listing : best),
     null,
   );
+  const featuredBusiness = businessDirectory ? filteredBusinesses[0] : undefined;
+  const resultCount = businessDirectory ? filteredBusinesses.length : filtered.length;
 
   const locationFor = ({ village, shop }: ProductListing) =>
+    village
+      ? `${village.name.replace(/^Desa\s+/i, "")}, ${formatRegencyName(village.regency)}`
+      : shop.address;
+  const businessLocationFor = ({ village, shop }: BusinessListing) =>
     village
       ? `${village.name.replace(/^Desa\s+/i, "")}, ${formatRegencyName(village.regency)}`
       : shop.address;
@@ -84,7 +128,9 @@ export function UmkmDiscoveryPage() {
         <section className="space-y-5 md:space-y-7" aria-labelledby="umkm-heading">
           <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-8">
             <div className="max-w-2xl">
-              <p className="eyebrow mb-2 text-primary/80">Karya &amp; produk desa</p>
+              <p className="eyebrow mb-2 text-primary/80">
+                {businessDirectory ? "Usaha warga desa" : "Karya &amp; produk desa"}
+              </p>
               <h1
                 id="umkm-heading"
                 className="news-display text-balance text-[32px] font-medium leading-[1.12] tracking-[-0.02em] text-foreground md:text-5xl"
@@ -99,11 +145,14 @@ export function UmkmDiscoveryPage() {
                 href="#umkm-list"
                 className="mt-3 inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-card px-4 text-xs font-semibold text-foreground shadow-sm transition hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:mt-4"
               >
-                Semua produk <ArrowUpRight className="size-4" aria-hidden="true" />
+                {businessDirectory ? "Semua UMKM" : "Semua produk"}{" "}
+                <ArrowUpRight className="size-4" aria-hidden="true" />
               </a>
             </div>
             <label className="relative flex w-full shrink-0 items-center md:max-w-[20rem]">
-              <span className="sr-only">Cari produk UMKM</span>
+              <span className="sr-only">
+                {businessDirectory ? "Cari UMKM" : "Cari produk UMKM"}
+              </span>
               <Search
                 className="pointer-events-none absolute left-4 size-4 text-muted-foreground"
                 aria-hidden="true"
@@ -112,7 +161,7 @@ export function UmkmDiscoveryPage() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Cari kopi, batik, atau desa..."
+                placeholder="Cari usaha, produk, atau desa..."
                 className="h-11 w-full rounded-full border border-border bg-card pl-11 pr-4 text-xs text-foreground shadow-sm outline-none transition placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15 md:h-12 md:text-sm"
               />
             </label>
@@ -139,7 +188,7 @@ export function UmkmDiscoveryPage() {
               ))}
             </div>
             <p className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
-              Menampilkan {filtered.length} produk
+              Menampilkan {resultCount} {businessDirectory ? "UMKM" : "produk"}
             </p>
           </div>
         </section>
@@ -197,20 +246,93 @@ export function UmkmDiscoveryPage() {
           </section>
         )}
 
-        <section id="umkm-list" aria-label="Daftar produk UMKM" className="scroll-mt-24 space-y-4">
+        {!featured && featuredBusiness && (
+          <section aria-label="UMKM sorotan">
+            <article className="grid overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition-shadow hover:shadow-soft md:grid-cols-12 md:rounded-3xl">
+              <Link
+                to="/umkm/$id"
+                params={{ id: featuredBusiness.shop.id }}
+                aria-label={`Lihat profil ${featuredBusiness.shop.name}`}
+                className="group relative block aspect-[4/3] overflow-hidden bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary md:col-span-7 md:aspect-auto md:min-h-[22rem]"
+              >
+                <Photo
+                  src={featuredBusiness.shop.image}
+                  alt={featuredBusiness.shop.name}
+                  eager
+                  className="img-zoom"
+                />
+                <span className="absolute left-4 top-4 rounded-full bg-black/60 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-md md:left-6 md:top-6">
+                  UMKM lokal
+                </span>
+              </Link>
+              <div className="flex flex-col justify-between gap-6 p-5 md:col-span-5 md:p-8 lg:p-10">
+                <div>
+                  <p className="eyebrow mb-2 text-primary/80">
+                    {featuredBusiness.village?.name ?? featuredBusiness.shop.category}
+                  </p>
+                  <h2 className="news-display text-2xl font-medium leading-tight text-foreground md:text-3xl">
+                    {featuredBusiness.shop.name}
+                  </h2>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground md:mt-4 md:text-base">
+                    {featuredBusiness.shop.description}
+                  </p>
+                </div>
+                <div className="space-y-4 border-t border-border/70 pt-4">
+                  <BusinessMeta
+                    location={businessLocationFor(featuredBusiness)}
+                    owner={featuredBusiness.shop.owner}
+                  />
+                  <Button asChild className="min-h-10">
+                    <Link to="/umkm/$id" params={{ id: featuredBusiness.shop.id }}>
+                      Lihat profil UMKM <ArrowUpRight aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </div>
+              </div>
+            </article>
+          </section>
+        )}
+
+        <section
+          id="umkm-list"
+          aria-label={businessDirectory ? "Daftar UMKM" : "Daftar produk UMKM"}
+          className="scroll-mt-24 space-y-4"
+        >
           <div className="flex items-end justify-between gap-3">
             <div>
-              <p className="eyebrow text-primary/80">Pilihan dari perajin lokal</p>
+              <p className="eyebrow text-primary/80">
+                {businessDirectory ? "Usaha dari desa" : "Pilihan dari perajin lokal"}
+              </p>
               <h2 className="news-display mt-1 text-xl font-medium text-foreground md:text-2xl">
-                Semua produk
+                {businessDirectory ? "Semua UMKM" : "Semua produk"}
               </h2>
             </div>
             <span className="pb-0.5 text-xs tabular-nums text-muted-foreground">
-              {filtered.length} produk
+              {resultCount} {businessDirectory ? "UMKM" : "produk"}
             </span>
           </div>
 
-          {filtered.length ? (
+          {businessDirectory ? (
+            filteredBusinesses.length ? (
+              <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                {filteredBusinesses.map((listing) => (
+                  <UmkmBusinessCard
+                    key={listing.shop.id}
+                    listing={listing}
+                    location={businessLocationFor(listing)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <EmptyUmkmState
+                title={businesses.length ? "Belum ada UMKM yang cocok" : "Belum ada UMKM tersedia"}
+                onReset={() => {
+                  setQuery("");
+                  setVillageFilter("Semua");
+                }}
+              />
+            )
+          ) : filtered.length ? (
             <div className="grid items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
               {filtered.map((listing) => (
                 <UmkmProductCard
@@ -222,23 +344,13 @@ export function UmkmDiscoveryPage() {
               ))}
             </div>
           ) : (
-            <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-secondary/60 px-5 py-10 text-center">
-              <Store className="size-8 text-primary" aria-hidden="true" />
-              <h3 className="font-semibold text-foreground">Belum ada produk yang cocok</h3>
-              <p className="text-sm text-muted-foreground">
-                Coba ubah kata kunci atau pilih desa lainnya.
-              </p>
-              <Button
-                variant="outline"
-                className="mt-2"
-                onClick={() => {
-                  setQuery("");
-                  setVillageFilter("Semua");
-                }}
-              >
-                Tampilkan semua
-              </Button>
-            </div>
+            <EmptyUmkmState
+              title="Belum ada produk yang cocok"
+              onReset={() => {
+                setQuery("");
+                setVillageFilter("Semua");
+              }}
+            />
           )}
         </section>
       </div>
@@ -310,6 +422,71 @@ function ProductMeta({
   );
 }
 
+function BusinessMeta({ location, owner }: { location: string; owner: string }) {
+  return (
+    <div className="space-y-2 text-xs text-muted-foreground">
+      <p className="inline-flex items-center gap-1.5">
+        <Store className="size-4 shrink-0 text-primary" aria-hidden="true" />
+        {owner}
+      </p>
+      <p className="inline-flex items-center gap-1.5">
+        <MapPin className="size-4 shrink-0 text-primary" aria-hidden="true" />
+        {location}
+      </p>
+    </div>
+  );
+}
+
+function UmkmBusinessCard({ listing, location }: { listing: BusinessListing; location: string }) {
+  const { shop, village } = listing;
+
+  return (
+    <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-soft">
+      <Link
+        to="/umkm/$id"
+        params={{ id: shop.id }}
+        aria-label={`Lihat profil ${shop.name}`}
+        className="relative block aspect-[4/3] overflow-hidden bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
+      >
+        <Photo src={shop.image} alt={shop.name} className="img-zoom" />
+        <span className="absolute left-3 top-3 rounded-full bg-black/60 px-3 py-1 text-[10px] font-semibold text-white backdrop-blur-md">
+          {village?.name ?? shop.category}
+        </span>
+      </Link>
+      <div className="flex flex-1 flex-col gap-3 p-4 md:p-5">
+        <div className="flex-1">
+          <h3 className="news-display text-lg font-medium text-foreground md:text-xl">
+            {shop.name}
+          </h3>
+          <p className="mt-1 text-xs font-medium text-primary">{shop.category}</p>
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground md:text-sm">
+            {shop.description}
+          </p>
+        </div>
+        <BusinessMeta location={location} owner={shop.owner} />
+        <Button asChild variant="outline" className="mt-1 w-full text-xs md:text-sm">
+          <Link to="/umkm/$id" params={{ id: shop.id }}>
+            Lihat profil
+          </Link>
+        </Button>
+      </div>
+    </article>
+  );
+}
+
+function EmptyUmkmState({ title, onReset }: { title: string; onReset: () => void }) {
+  return (
+    <div className="flex flex-col items-center gap-2 rounded-2xl border border-border bg-secondary/60 px-5 py-10 text-center">
+      <Store className="size-8 text-primary" aria-hidden="true" />
+      <h3 className="font-semibold text-foreground">{title}</h3>
+      <p className="text-sm text-muted-foreground">Coba ubah kata kunci atau pilih desa lainnya.</p>
+      <Button variant="outline" className="mt-2" onClick={onReset}>
+        Tampilkan semua
+      </Button>
+    </div>
+  );
+}
+
 function UmkmProductCard({
   listing,
   location,
@@ -375,7 +552,7 @@ function UmkmProductDetails({
   };
   const phone = shop?.phone.replace(/\D/g, "").replace(/^0/, "");
   const whatsappUrl =
-    product && shop && phone
+    product && shop && phone && phone.length >= 9 && phone.length <= 12
       ? `https://wa.me/62${phone}?text=${encodeURIComponent(`Halo ${shop.name}, saya tertarik dengan ${product.name}.`)}`
       : null;
 
@@ -418,8 +595,7 @@ function UmkmProductDetails({
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                {product.stock > 0 ? `Stok tersedia: ${product.stock}` : "Stok sedang habis"}
-                {` · ${product.sold.toLocaleString("id-ID")} terjual`}
+                {product.stock > 0 ? "Tersedia untuk dipesan" : "Stok sedang habis"}
               </p>
               <div className="flex flex-wrap justify-end gap-2 pt-1">
                 <Button asChild variant="outline">
