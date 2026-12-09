@@ -251,51 +251,6 @@
   }
 }
 
-@keyframes flying-bird-crossing {
-  0% {
-    transform: translate3d(-8vw, 0, 0);
-    opacity: 0;
-  }
-  12%,
-  88% {
-    opacity: 0.18;
-  }
-  50% {
-    transform: translate3d(50vw, -16px, 0);
-    opacity: 0.25;
-  }
-  100% {
-    transform: translate3d(110vw, 4px, 0);
-    opacity: 0;
-  }
-}
-
-.flying-bird {
-  color: #15110d;
-  animation: flying-bird-crossing 34s linear infinite;
-}
-
-.village-theme .flying-bird {
-  filter: drop-shadow(0 0 1.5px oklch(0.9 0.04 80 / 0.75));
-}
-
-.flying-bird--second {
-  animation-duration: 41s;
-  animation-delay: -18s;
-}
-
-.flying-bird--third {
-  animation-duration: 38s;
-  animation-delay: -29s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flying-bird {
-    animation: none;
-    opacity: 0;
-  }
-}
-
 /* Leaflet integration */
 .leaflet-container {
   font-family: var(--font-sans);

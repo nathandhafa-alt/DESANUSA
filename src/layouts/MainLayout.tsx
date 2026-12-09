@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { FlyingBirds } from "@/components/common/FlyingBirds";
 import { Footer } from "@/components/navigation/Footer";
 import { MainNavbar } from "@/components/navigation/MainNavbar";
 import { MobileBottomNav } from "@/components/navigation/MobileBottomNavbar";
@@ -9,12 +8,9 @@ import { cn } from "@/lib/utils";
 export function MainLayout({ children, overlay = false }: { children: ReactNode; overlay?: boolean }) {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <FlyingBirds />
       <MainNavbar overlay={overlay} />
-      <main className={cn("relative z-10 flex-1 pb-20 xl:pb-0", !overlay && "pt-18")}>{children}</main>
-      <div className="relative z-10">
-        <Footer />
-      </div>
+      <main className={cn("flex-1 pb-20 xl:pb-0", !overlay && "pt-18")}>{children}</main>
+      <Footer />
       <MobileBottomNav overlay={overlay} />
     </div>
   );
