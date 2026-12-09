@@ -46,6 +46,7 @@ export interface Village {
   categories: string[];
   hasTourism: boolean;
   address: string;
+  mapsUrl?: string;
   phone: string;
   email: string;
   connected?: boolean;

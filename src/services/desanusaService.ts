@@ -29,6 +29,7 @@ export interface ApiVillage {
   regency_name?: string | null;
   province_name?: string | null;
   address?: string | null;
+  maps_url?: string | null;
   latitude?: number | string | null;
   longitude?: number | string | null;
   population?: number | string | null;

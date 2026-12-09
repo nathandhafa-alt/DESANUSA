@@ -9,7 +9,7 @@ import type {
   DatabaseCrudValues,
 } from "@/components/dashboard/DatabaseCrudPage";
 import type { Option } from "@/components/forms/Fields";
-import { notifyVillageDataChanged, publicImageUrl } from "@/services/villageData";
+import { isGoogleMapsUrl, notifyVillageDataChanged, publicImageUrl } from "@/services/villageData";
 
 type ApiRecord = Record<string, unknown> & { id: string | number };
 
@@ -276,6 +276,11 @@ function validateVillageLocation(values: DatabaseCrudValues): string | undefined
 }
 
 function validateVillageProfile(values: DatabaseCrudValues): string | undefined {
+  const mapsUrl = stringValue(values, "maps_url");
+  if (!mapsUrl) return "Tautan Google Maps desa wajib diisi.";
+  if (!isGoogleMapsUrl(mapsUrl)) {
+    return "Masukkan tautan Google Maps yang valid dan diawali https://.";
+  }
   if (values.status !== "published") return undefined;
   if (!String(values.address ?? "").trim()) return "Alamat kantor desa wajib diisi.";
   if (!String(values.contact_email ?? "").trim()) {
@@ -283,7 +288,9 @@ function validateVillageProfile(values: DatabaseCrudValues): string | undefined 
   }
   const latitude = String(values.latitude ?? "").trim();
   const longitude = String(values.longitude ?? "").trim();
-  if (!latitude || !longitude) return "Latitude dan longitude wajib diisi sebelum profil diterbitkan.";
+  if (!latitude || !longitude) {
+    return "Latitude dan longitude wajib diisi sebelum profil diterbitkan.";
+  }
   const lat = Number(latitude);
   const lng = Number(longitude);
   if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
@@ -561,9 +568,11 @@ export const villageProfileCrud: DatabaseCrudConfig = {
     { name: "address", label: "Alamat kantor desa", type: "textarea", required: true },
     {
       name: "maps_url",
-      label: "Tautan Google Maps (opsional)",
+      label: "Tautan Google Maps desa",
+      type: "url",
+      required: true,
       placeholder: "Tempel tautan lokasi desa",
-      help: "Koordinat yang terbaca akan terisi otomatis; tautan tidak disimpan.",
+      help: "Wajib diisi. Tempel tautan pin lokasi desa; koordinat akan terisi otomatis jika tersedia.",
     },
     { name: "contact_phone", label: "Telepon kantor" },
     {
@@ -618,6 +627,7 @@ export const villageProfileCrud: DatabaseCrudConfig = {
       population_count: numberOrNull(values, "population_count"),
       hamlet_count: numberOrNull(values, "hamlet_count"),
       address: stringValue(values, "address") || null,
+      maps_url: stringValue(values, "maps_url"),
       contact_phone: stringValue(values, "contact_phone") || null,
       contact_email: stringValue(values, "contact_email") || null,
       latitude: numberOrNull(values, "latitude"),

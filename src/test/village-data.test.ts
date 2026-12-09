@@ -8,6 +8,7 @@ import {
   mapApiTourismToDomain,
   mapApiUmkmToDomain,
   mapApiVillageToDomain,
+  isGoogleMapsUrl,
   parseGoogleMapsCoordinates,
   publicImageUrl,
   villageGoogleMapsUrl,
@@ -32,6 +33,7 @@ describe("API-backed village data", () => {
       regency_name: "Kabupaten Contoh",
       province_name: "Jawa Tengah",
       address: "Jalan Desa No. 1",
+      maps_url: "https://maps.app.goo.gl/example",
       latitude: "-7.25",
       longitude: "110.4",
       mission: "Misi pertama\nMisi kedua",
@@ -40,8 +42,12 @@ describe("API-backed village data", () => {
     expect(village.slug).toBe("desa-baru-17");
     expect(village.lat).toBe(-7.25);
     expect(village.lng).toBe(110.4);
+    expect(village.mapsUrl).toBe("https://maps.app.goo.gl/example");
     expect(village.mission).toEqual(["Misi pertama", "Misi kedua"]);
-    expect(villageGoogleMapsUrl(village)).toContain("query=-7.25%2C110.4");
+    expect(villageGoogleMapsUrl(village)).toBe("https://maps.app.goo.gl/example");
+    expect(isGoogleMapsUrl("https://www.google.com/maps/place/Desa+Baru")).toBe(true);
+    expect(isGoogleMapsUrl("https://example.com/maps/place/Desa+Baru")).toBe(false);
+    expect(isGoogleMapsUrl("http://maps.app.goo.gl/example")).toBe(false);
   });
 
   it("maps approved destinations and stored photos into public tourism cards", () => {

@@ -94,6 +94,7 @@ export function mapApiVillageToDomain(village: ApiVillage): Village {
     categories: [],
     hasTourism: false,
     address: text(village.address),
+    mapsUrl: text(village.maps_url),
     phone: text(village.phone),
     email: text(village.email),
     connected: village.is_connected === true || numberValue(village.is_connected) === 1,
@@ -241,9 +242,23 @@ export function parseGoogleMapsCoordinates(
   return null;
 }
 
+export function isGoogleMapsUrl(input: string): boolean {
+  try {
+    const url = new URL(input);
+    if (url.protocol !== "https:") return false;
+    const host = url.hostname.toLowerCase();
+    if (host === "maps.app.goo.gl" || host === "goo.gl") return true;
+    return /(^|\.)google\.(com|co\.[a-z]{2})$/.test(host) && url.pathname.startsWith("/maps");
+  } catch {
+    return false;
+  }
+}
+
 export function villageGoogleMapsUrl(
-  village: Pick<Village, "name" | "address" | "district" | "regency" | "lat" | "lng">,
+  village: Pick<Village, "name" | "address" | "district" | "regency" | "lat" | "lng"> &
+    Partial<Pick<Village, "mapsUrl">>,
 ): string {
+  if (village.mapsUrl && isGoogleMapsUrl(village.mapsUrl)) return village.mapsUrl;
   const hasCoordinates =
     Number.isFinite(village.lat) &&
     Number.isFinite(village.lng) &&
