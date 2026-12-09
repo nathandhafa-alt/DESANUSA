@@ -9,16 +9,18 @@ const scrollState = vi.hoisted(() => ({ scrolled: false }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     to,
+    params,
     children,
     onClick,
     ...props
   }: AnchorHTMLAttributes<HTMLAnchorElement> & {
     to: string;
+    params?: { slug: string };
     children: ReactNode;
     onClick?: (event: MouseEvent<HTMLAnchorElement>) => void;
   }) => (
     <a
-      href={to}
+      href={to.replace("$slug", params?.slug ?? "")}
       {...props}
       onClick={(event) => {
         event.preventDefault();
@@ -73,20 +75,24 @@ describe("MobileBottomNav", () => {
     expect(toggle).toHaveFocus();
   });
 
-  it("marks the matching section active for nested village routes and closes on Escape", () => {
-    routerState.pathname = "/desa/desa-example/profil";
-    render(<MobileBottomNav />);
+  it("uses the village page destinations on village portals and closes on Escape", () => {
+    routerState.pathname = "/desa/kedunggede/wisata";
+    render(<MobileBottomNav variant="dark" villageSlug="kedunggede" />);
 
     const nav = screen.getByRole("navigation", { name: "Navigasi bawah seluler" });
-    const toggle = screen.getByRole("button", {
-      name: "Jelajahi Desa — buka menu navigasi",
-    });
+    const toggle = screen.getByRole("button", { name: "Wisata — buka menu navigasi" });
 
     fireEvent.click(toggle);
 
     const tray = nav.querySelector("#mobile-navigation-tray");
+    expect(tray).toHaveAttribute("aria-label", "Navigasi halaman desa");
+    expect(within(tray!).getAllByRole("link")).toHaveLength(6);
+    expect(within(tray!).queryByRole("link", { name: "Wisata" })).toBeNull();
+    expect(within(tray!).getByRole("link", { name: "Profil" })).toHaveAttribute(
+      "href",
+      "/desa/kedunggede/profil",
+    );
     expect(within(tray!).queryByRole("link", { name: "Jelajahi Desa" })).toBeNull();
-    expect(within(tray!).getByRole("link", { name: "Beranda" })).toHaveAttribute("href", "/");
 
     fireEvent.keyDown(nav, { key: "Escape" });
 
@@ -109,10 +115,13 @@ describe("MobileBottomNav", () => {
   });
 
   it("uses the dark village palette for the navbar and expanded tray", () => {
-    render(<MobileBottomNav overlay variant="dark" />);
+    routerState.pathname = "/desa/kedunggede";
+    render(<MobileBottomNav overlay variant="dark" villageSlug="kedunggede" />);
 
     const nav = screen.getByRole("navigation", { name: "Navigasi bawah seluler" });
-    const toggle = screen.getByRole("button", { name: "Beranda — buka menu navigasi" });
+    const toggle = screen.getByRole("button", {
+      name: "Beranda Desa — buka menu navigasi",
+    });
 
     expect(nav).toHaveClass("bg-[#1b1b17]", "border-[#2e2d26]");
     expect(nav.querySelector("span")).toHaveClass("text-[#d1b46a]");

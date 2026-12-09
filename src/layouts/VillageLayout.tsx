@@ -33,7 +33,7 @@ export function VillageLayout({
           <div className="pb-20 xl:pb-0">
             <Footer village={village} />
           </div>
-          <MobileBottomNav variant="dark" />
+          <MobileBottomNav variant="dark" villageSlug={village.slug} />
         </>
       ) : (
         <main className="container-page flex flex-1 items-center justify-center py-32">

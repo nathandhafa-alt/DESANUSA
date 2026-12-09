@@ -6,17 +6,9 @@ import { useScrolled } from "@/hooks/use-data";
 import { cn } from "@/lib/utils";
 import { formatRegencyName } from "@/utils/format";
 import type { Village } from "@/types";
+import { VILLAGE_LINKS } from "./village-links";
 
-export const VILLAGE_LINKS = [
-  { to: "/desa/$slug", label: "Beranda Desa" },
-  { to: "/desa/$slug/profil", label: "Profil" },
-  { to: "/desa/$slug/potensi", label: "Potensi" },
-  { to: "/desa/$slug/wisata", label: "Wisata" },
-  { to: "/desa/$slug/umkm", label: "UMKM" },
-  { to: "/desa/$slug/investasi", label: "Investasi" },
-  { to: "/desa/$slug/berita", label: "Berita" },
-  { to: "/desa/$slug/kontak", label: "Kontak" },
-] as const;
+export { VILLAGE_LINKS } from "./village-links";
 
 export function VillageNavbar({ village }: { village: Village }) {
   const scrolled = useScrolled();

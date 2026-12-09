@@ -3,37 +3,47 @@ import { Compass, Home, Info, MapPin, Newspaper, Sparkles, Store, TrendingUp } f
 import { useEffect, useRef, useState } from "react";
 import { useScrolled } from "@/hooks/use-data";
 import { cn } from "@/lib/utils";
+import { VILLAGE_MOBILE_LINKS } from "./village-links";
 
 const NAV_ITEMS = [
-  { to: "/", label: "Beranda", icon: Home },
-  { to: "/desa", label: "Jelajahi Desa", icon: Compass },
-  { to: "/wisata", label: "Wisata", icon: MapPin },
-  { to: "/umkm", label: "UMKM", icon: Store },
-  { to: "/potensi", label: "Potensi Desa", icon: Sparkles },
-  { to: "/investasi", label: "Investasi", icon: TrendingUp },
-  { to: "/berita", label: "Berita", icon: Newspaper },
-  { to: "/tentang", label: "Tentang Kami", icon: Info },
+  { to: "/", label: "Beranda", icon: Home, scope: "main" },
+  { to: "/desa", label: "Jelajahi Desa", icon: Compass, scope: "main" },
+  { to: "/wisata", label: "Wisata", icon: MapPin, scope: "main" },
+  { to: "/umkm", label: "UMKM", icon: Store, scope: "main" },
+  { to: "/potensi", label: "Potensi Desa", icon: Sparkles, scope: "main" },
+  { to: "/investasi", label: "Investasi", icon: TrendingUp, scope: "main" },
+  { to: "/berita", label: "Berita", icon: Newspaper, scope: "main" },
+  { to: "/tentang", label: "Tentang Kami", icon: Info, scope: "main" },
 ] as const;
 
 export function MobileBottomNav({
   overlay = false,
   variant = "light",
+  villageSlug,
 }: {
   overlay?: boolean;
   variant?: "light" | "dark";
+  villageSlug?: string;
 }) {
   const scrolled = useScrolled();
   const dark = variant === "dark";
+  const villageMode = dark && Boolean(villageSlug);
   const floating = !dark && overlay && !scrolled;
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
+  const navItems = villageMode ? VILLAGE_MOBILE_LINKS : NAV_ITEMS;
+  const routeFor = (to: string) =>
+    villageMode && villageSlug ? to.replace("$slug", villageSlug) : to;
   const activePage =
-    NAV_ITEMS.find(({ to }) =>
-      to === "/" ? pathname === "/" : pathname === to || pathname.startsWith(`${to}/`),
-    ) ?? NAV_ITEMS[0];
+    navItems.find(({ to }) => pathname === routeFor(to)) ??
+    navItems
+      .filter(({ to }) => pathname.startsWith(`${routeFor(to)}/`))
+      .sort((a, b) => routeFor(b.to).length - routeFor(a.to).length)[0] ??
+    navItems[0];
   const ActiveIcon = activePage.icon;
+  const visibleItems = navItems.filter((item) => item.to !== activePage.to);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -73,10 +83,11 @@ export function MobileBottomNav({
         <div
           id="mobile-navigation-tray"
           role="group"
-          aria-label="Menu Desanusa"
+          aria-label={villageMode ? "Navigasi halaman desa" : "Menu Desanusa"}
           aria-hidden={!menuOpen}
           className={cn(
-            "absolute left-3 right-[88px] top-1/2 grid h-12 -translate-y-1/2 grid-cols-7 items-center rounded-full border px-1.5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+            "absolute left-3 right-[88px] top-1/2 grid h-12 -translate-y-1/2 items-center rounded-full border px-1.5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]",
+            villageMode ? "grid-cols-6" : "grid-cols-7",
             dark
               ? "border-[#2e2d26] bg-[#141411] shadow-[0_4px_16px_rgba(0,0,0,0.45)]"
               : "border-[#e2ddd4] bg-[#fef8f3] shadow-[0_4px_14px_rgba(29,27,24,0.08)]",
@@ -85,27 +96,37 @@ export function MobileBottomNav({
               : "pointer-events-none translate-x-[14px] scale-[0.94] opacity-0",
           )}
         >
-          {NAV_ITEMS.filter((item) => item.to !== activePage.to).map((item) => {
+          {visibleItems.map((item) => {
             const Icon = item.icon;
+            const className = cn(
+              "mx-auto flex aspect-square w-full max-w-9 items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 hover:-translate-y-px active:scale-95 focus-visible:outline-none focus-visible:ring-2",
+              dark
+                ? "text-[#a39e93] hover:bg-[#25241e] hover:text-[#d1b46a] focus-visible:ring-[#d1b46a]"
+                : "text-[#5c574d] hover:bg-white hover:text-[#164a32] focus-visible:ring-[#164a32]",
+            );
+            const linkContents = <Icon className="size-[18px]" aria-hidden="true" />;
+            const linkProps = {
+              title: item.label,
+              "aria-label": item.label,
+              tabIndex: menuOpen ? undefined : -1,
+              onClick: () => {
+                setMenuOpen(false);
+                toggleRef.current?.focus();
+              },
+              className,
+            };
+
+            if (item.scope === "village" && villageSlug) {
+              return (
+                <Link key={item.to} to={item.to} params={{ slug: villageSlug }} {...linkProps}>
+                  {linkContents}
+                </Link>
+              );
+            }
+
             return (
-              <Link
-                key={item.to}
-                to={item.to}
-                title={item.label}
-                aria-label={item.label}
-                tabIndex={menuOpen ? undefined : -1}
-                onClick={() => {
-                  setMenuOpen(false);
-                  toggleRef.current?.focus();
-                }}
-                className={cn(
-                  "mx-auto flex aspect-square w-full max-w-9 items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 hover:-translate-y-px active:scale-95 focus-visible:outline-none focus-visible:ring-2",
-                  dark
-                    ? "text-[#a39e93] hover:bg-[#25241e] hover:text-[#d1b46a] focus-visible:ring-[#d1b46a]"
-                    : "text-[#5c574d] hover:bg-white hover:text-[#164a32] focus-visible:ring-[#164a32]",
-                )}
-              >
-                <Icon className="size-[18px]" aria-hidden="true" />
+              <Link key={item.to} to={item.to} {...linkProps}>
+                {linkContents}
               </Link>
             );
           })}

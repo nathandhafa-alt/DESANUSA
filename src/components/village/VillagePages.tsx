@@ -14,15 +14,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { villageGoogleMapsUrl } from "@/services/villageData";
 import type { News, Opportunity, Potential, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
-
-const VILLAGE_SHORTCUTS = [
-  { to: "/desa/$slug/profil", label: "Profil" },
-  { to: "/desa/$slug/wisata", label: "Wisata" },
-  { to: "/desa/$slug/umkm", label: "UMKM" },
-  { to: "/desa/$slug/potensi", label: "Potensi" },
-  { to: "/desa/$slug/investasi", label: "Investasi" },
-  { to: "/desa/$slug/berita", label: "Berita" },
-] as const;
+import { VILLAGE_SHORTCUTS } from "@/components/navigation/village-links";
 
 function MobileVillageHome({
   village,
