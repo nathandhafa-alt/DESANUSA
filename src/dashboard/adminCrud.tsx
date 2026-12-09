@@ -1172,10 +1172,19 @@ const newsCreateFields: DatabaseCrudField[] = [
   villageField,
   { name: "summary", label: "Ringkasan", type: "textarea" },
   { name: "content", label: "Isi berita", type: "textarea", required: true },
+  {
+    name: "image",
+    label: "Foto berita",
+    type: "image",
+    required: true,
+    help: "Unggah foto JPEG untuk berita ini.",
+  },
   statusField(),
 ];
 
-const newsEditFields = newsCreateFields.filter((field) => field.name !== "village_id");
+const newsEditFields = newsCreateFields
+  .filter((field) => field.name !== "village_id")
+  .map((field) => (field.name === "image" ? { ...field, required: false } : field));
 
 export const newsCrud: DatabaseCrudConfig = {
   title: "Berita Desa",
@@ -1200,6 +1209,7 @@ export const newsCrud: DatabaseCrudConfig = {
       village_id: numberOrNull(values, "village_id"),
       summary: stringValue(values, "summary") || null,
       content: stringValue(values, "content"),
+      image: stringValue(values, "image"),
       status: stringValue(values, "status") || "draft",
     });
     notifyVillageDataChanged();
@@ -1209,6 +1219,9 @@ export const newsCrud: DatabaseCrudConfig = {
       title: stringValue(values, "title"),
       summary: stringValue(values, "summary") || null,
       content: stringValue(values, "content"),
+      ...(stringValue(values, "image").startsWith("data:image/")
+        ? { image: stringValue(values, "image") }
+        : {}),
       status: stringValue(values, "status"),
     });
     notifyVillageDataChanged();

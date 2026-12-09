@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, KeyRound, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, KeyRound, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { FormInput, FormSelect } from "@/components/forms/Fields";
 import { Logo } from "@/components/navigation/Logo";
@@ -31,38 +31,124 @@ function AuthShell({
   children,
   title,
   subtitle,
+  mode = "utility",
 }: {
   children: ReactNode;
   title: string;
   subtitle: string;
+  mode?: "login" | "register" | "utility";
 }) {
+  const isRegister = mode === "register";
+  const isUtility = mode === "utility";
+  const panelTitle = isUtility
+    ? "Potensi desa, lebih dekat."
+    : isRegister
+      ? "Sudah punya akun?"
+      : "Belum punya akun?";
+  const panelSubtitle = isUtility
+    ? "Satu platform untuk menjelajah, berkolaborasi, dan mengembangkan desa Jawa Tengah."
+    : isRegister
+      ? "Masuk kembali untuk melanjutkan perjalanan dan mengelola aktivitas Anda di DESANUSA."
+      : "Bergabung sebagai pelaku UMKM atau mitra dan temukan peluang di seluruh Jawa Tengah.";
+
   return (
-    <main className="grid min-h-screen lg:grid-cols-[1fr_1.15fr]">
-      <section className="hidden bg-primary p-10 text-primary-foreground lg:flex lg:flex-col">
-        <Link to="/" className="text-on-image">
-          <Logo />
-        </Link>
-        <div className="my-auto max-w-md">
-          <p className="display text-6xl">Bangkitkan potensi dari desa.</p>
-          <p className="mt-5 text-primary-foreground/75">
-            Satu akun untuk menjelajah, berkolaborasi, dan mengembangkan desa Jawa Tengah.
-          </p>
+    <main className="relative min-h-[100svh] overflow-x-hidden bg-slate-950">
+      <img
+        src="/logo.png"
+        alt=""
+        aria-hidden="true"
+        fetchPriority="high"
+        className="absolute inset-0 size-full object-cover object-center"
+      />
+      <div className="absolute inset-0 bg-slate-950/60" aria-hidden="true" />
+      <div
+        className="absolute inset-0 bg-gradient-to-br from-emerald-950/35 via-slate-950/30 to-slate-950/80"
+        aria-hidden="true"
+      />
+      <div className="relative mx-auto flex min-h-[100svh] max-w-7xl items-center justify-center p-3 sm:p-6">
+        <div className="grid w-full max-w-6xl overflow-hidden rounded-[1.75rem] border border-white/15 bg-slate-950/25 shadow-2xl shadow-black/30 backdrop-blur-sm md:min-h-[640px] md:grid-cols-2 md:rounded-[2rem]">
+          <aside className="relative hidden flex-col justify-between p-10 text-white md:flex lg:p-14">
+            <Link to="/" className="relative z-10 inline-flex w-fit rounded-xl">
+              <Logo />
+            </Link>
+            <div className="relative z-10 max-w-md">
+              <p className="mb-5 inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white/85">
+                Smart Village · Jawa Tengah
+              </p>
+              <h2 className="display text-5xl leading-[1.05] lg:text-6xl">{panelTitle}</h2>
+              <p className="mt-5 max-w-sm text-sm leading-6 text-white/80 lg:text-base">
+                {panelSubtitle}
+              </p>
+              {isUtility ? (
+                <Link
+                  to="/"
+                  className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:border-white/60 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  Kembali ke beranda <ArrowRight className="size-4" />
+                </Link>
+              ) : isRegister ? (
+                <Link
+                  to="/masuk"
+                  className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:border-white/60 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  Masuk ke akun <ArrowRight className="size-4" />
+                </Link>
+              ) : (
+                <Link
+                  to="/daftar"
+                  search={{ role: "umkm" }}
+                  className="mt-8 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/35 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur transition hover:border-white/60 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  Daftar sekarang <ArrowRight className="size-4" />
+                </Link>
+              )}
+            </div>
+            <p className="relative z-10 text-xs text-white/65">
+              DESANUSA · Menghubungkan potensi desa
+            </p>
+          </aside>
+          <section className="flex items-center bg-background px-5 py-7 shadow-xl sm:px-9 sm:py-10 md:px-10 lg:px-14">
+            <div className="mx-auto w-full max-w-md">
+              <div className="mb-8 flex items-center justify-between gap-3 md:mb-10">
+                <Link to="/" className="md:hidden">
+                  <Logo />
+                </Link>
+                <Link
+                  to="/"
+                  className="ml-auto inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <ArrowLeft className="size-4" />
+                  Beranda
+                </Link>
+              </div>
+              <h1 className="display text-4xl text-foreground sm:text-5xl">{title}</h1>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{subtitle}</p>
+              <div className="mt-7 sm:mt-8">{children}</div>
+              {!isUtility && (
+                <p className="mt-6 text-center text-sm text-muted-foreground">
+                  {isRegister ? "Sudah punya akun?" : "Belum punya akun?"}{" "}
+                  {isRegister ? (
+                    <Link
+                      to="/masuk"
+                      className="font-semibold text-primary underline-offset-4 hover:underline"
+                    >
+                      Masuk
+                    </Link>
+                  ) : (
+                    <Link
+                      to="/daftar"
+                      search={{ role: "umkm" }}
+                      className="font-semibold text-primary underline-offset-4 hover:underline"
+                    >
+                      Daftar sekarang
+                    </Link>
+                  )}
+                </p>
+              )}
+            </div>
+          </section>
         </div>
-      </section>
-      <section className="flex items-center justify-center bg-background px-5 py-10">
-        <div className="w-full max-w-md">
-          <Link
-            to="/"
-            className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground"
-          >
-            <ArrowLeft className="size-4" />
-            Kembali ke beranda
-          </Link>
-          <h1 className="display text-4xl text-foreground">{title}</h1>
-          <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
-          <div className="mt-8">{children}</div>
-        </div>
-      </section>
+      </div>
     </main>
   );
 }
@@ -94,6 +180,7 @@ export function LoginPage() {
 
   return (
     <AuthShell
+      mode="login"
       title="Masuk ke DESANUSA"
       subtitle="Masuk menggunakan akun yang terdaftar di sistem."
     >
@@ -116,12 +203,9 @@ export function LoginPage() {
           {submitting ? "Memproses..." : "Masuk"}
         </Button>
       </form>
-      <div className="mt-5 flex justify-between text-sm">
+      <div className="mt-5 flex justify-end text-sm">
         <Link to="/lupa-sandi" className="text-primary">
           Lupa sandi?
-        </Link>
-        <Link to="/daftar" search={{ role: "umkm" }} className="text-primary">
-          Daftar akun
         </Link>
       </div>
     </AuthShell>
@@ -160,9 +244,13 @@ export function RegisterPage({ initialRole = "umkm" }: { initialRole?: PublicRol
   }, []);
 
   return (
-    <AuthShell title="Buat akun DESANUSA" subtitle="Pilih peran yang sesuai untuk Anda.">
+    <AuthShell
+      mode="register"
+      title="Buat akun DESANUSA"
+      subtitle="Pilih peran yang sesuai untuk Anda."
+    >
       <form
-        className="grid gap-4"
+        className="grid gap-4 sm:grid-cols-2"
         onSubmit={async (e) => {
           e.preventDefault();
           setSubmitting(true);
@@ -242,11 +330,12 @@ export function RegisterPage({ initialRole = "umkm" }: { initialRole?: PublicRol
             placeholder={loadingVillages ? "Memuat desa..." : "Pilih desa"}
             disabled={loadingVillages || villages.length === 0}
             required
+            wrapClassName="sm:col-span-2"
           />
         )}
         <Button
           type="submit"
-          className="mt-2 w-full"
+          className="mt-2 w-full sm:col-span-2"
           size="lg"
           disabled={submitting || loadingVillages || (role === "umkm" && villages.length === 0)}
         >
@@ -261,7 +350,7 @@ export function ForgotPasswordPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   return (
-    <AuthShell title="Lupa kata sandi" subtitle="Masukkan email akun demo Anda.">
+    <AuthShell mode="utility" title="Lupa kata sandi" subtitle="Masukkan email akun demo Anda.">
       <form
         className="space-y-4"
         onSubmit={(e) => {
@@ -289,7 +378,11 @@ export function ResetPasswordPage({ email = "" }: { email?: string }) {
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   return (
-    <AuthShell title="Atur ulang kata sandi" subtitle="Simulasi reset untuk akun demo.">
+    <AuthShell
+      mode="utility"
+      title="Atur ulang kata sandi"
+      subtitle="Simulasi reset untuk akun demo."
+    >
       <form
         className="space-y-4"
         onSubmit={(e) => {
@@ -319,7 +412,11 @@ export function ResetPasswordPage({ email = "" }: { email?: string }) {
 export function SelectAccountPage() {
   const publicRoles = PUBLIC_ROLES as unknown as PublicRoleOption[];
   return (
-    <AuthShell title="Pilih jenis akun" subtitle="Tentukan peran awal Anda di DESANUSA.">
+    <AuthShell
+      mode="utility"
+      title="Pilih jenis akun"
+      subtitle="Tentukan peran awal Anda di DESANUSA."
+    >
       <div className="grid gap-3">
         {publicRoles.map((item) => (
           <Link

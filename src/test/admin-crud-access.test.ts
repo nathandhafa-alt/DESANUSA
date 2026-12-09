@@ -6,6 +6,7 @@ import {
   villageMasterCrud,
   villageProfileCrud,
   villageStaffCrud,
+  newsCrud,
 } from "@/dashboard/adminCrud";
 
 function user(role: Role): User {
@@ -80,6 +81,18 @@ describe("database-backed admin permissions", () => {
     expect(villageStaffCrud.canCreate?.(user("super"))).toBe(true);
     expect(villageStaffCrud.canCreate?.(user("provinsi"))).toBe(false);
     expect(villageStaffCrud.canEdit?.(user("desa"))).toBe(true);
+  });
+
+  it("requires a photo when creating village news but permits editing without replacing it", () => {
+    const createImageField = newsCrud
+      .fields(user("desa"))
+      .find((field) => field.name === "image");
+    const editImageField = newsCrud
+      .fields(user("desa"), { id: "news-1", image: "news/123.jpg" })
+      .find((field) => field.name === "image");
+
+    expect(createImageField).toMatchObject({ type: "image", required: true });
+    expect(editImageField).toMatchObject({ type: "image", required: false });
   });
 
   it("allows provincial admins to create scoped content without master village or account access", () => {

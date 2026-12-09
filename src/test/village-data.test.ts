@@ -125,6 +125,7 @@ describe("API-backed village data", () => {
       title: "Festival Desa",
       summary: "Warga menggelar festival tahunan.",
       content: "Festival berlangsung meriah.",
+      image: "news/7c12f206-6db8-4d12-8d42-6a1350e54283.jpg",
       published_at: "2026-12-01T10:00:00.000000Z",
     });
 
@@ -143,6 +144,9 @@ describe("API-backed village data", () => {
       excerpt: "Warga menggelar festival tahunan.",
       author: "Tim Desa",
       date: "2026-12-01T10:00:00.000000Z",
+      image: expect.stringMatching(
+        /\/api\/media\/news\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/,
+      ),
     });
   });
 
