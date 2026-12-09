@@ -72,9 +72,31 @@ function AuthShell({
       )}
       <div
         className={`relative mx-auto flex min-h-[100svh] items-center justify-center ${
-          isLogin ? "w-full max-w-none p-0" : "max-w-7xl p-3 sm:p-6"
+          isLogin
+            ? "w-full max-w-none p-0"
+            : isRegister
+              ? "w-full max-w-7xl flex-col gap-3 p-4 sm:p-6"
+              : "max-w-7xl p-3 sm:p-6"
         }`}
       >
+        {isLogin && (
+          <Link
+            to="/"
+            className="absolute left-[18%] right-4 top-[calc(34svh-3.25rem)] z-40 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/70 bg-slate-950/85 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-black/40 backdrop-blur-md transition hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:hidden"
+          >
+            <ArrowLeft className="size-4" />
+            Kembali ke beranda
+          </Link>
+        )}
+        {isRegister && (
+          <Link
+            to="/"
+            className="inline-flex min-h-10 w-full max-w-6xl items-center gap-2 rounded-xl border border-white/70 bg-slate-950/85 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-black/40 backdrop-blur-md transition hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:hidden"
+          >
+            <ArrowLeft className="size-4" />
+            Kembali ke beranda
+          </Link>
+        )}
         <div
           className={`grid w-full max-w-6xl overflow-hidden rounded-[1.75rem] border border-white/15 bg-slate-950/25 shadow-2xl shadow-black/30 md:min-h-[640px] md:grid-cols-2 md:rounded-[2rem] ${
             isLogin
@@ -103,16 +125,16 @@ function AuthShell({
               <h2
                 className={
                   isLogin
-                    ? "max-w-sm text-2xl font-semibold leading-tight sm:text-3xl lg:text-4xl"
+                    ? "max-w-sm text-2xl font-extrabold leading-tight text-white [-webkit-text-stroke:0.6px_rgba(0,0,0,0.75)] [text-shadow:0_2px_5px_rgba(0,0,0,1),0_0_12px_rgba(0,0,0,0.9)] sm:text-3xl lg:text-4xl"
                     : "display text-5xl leading-[1.05] lg:text-6xl"
                 }
               >
                 {panelTitle}
               </h2>
               <p
-                className={`max-w-sm text-white/80 ${
+                className={`max-w-sm ${isLogin ? "text-white" : "text-white/80"} ${
                   isLogin
-                    ? "mt-2 text-xs leading-5 sm:mt-5 sm:text-sm sm:leading-6 lg:text-base"
+                    ? "mt-2 text-xs font-semibold leading-5 [text-shadow:0_1px_3px_rgba(0,0,0,1),0_0_10px_rgba(0,0,0,0.95)] sm:mt-5 sm:text-sm sm:leading-6 lg:text-base"
                     : "mt-5 text-sm leading-6 lg:text-base"
                 }`}
               >
@@ -136,7 +158,11 @@ function AuthShell({
                 <Link
                   to="/daftar"
                   search={{ role: "umkm" }}
-                  className={`inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/10 font-semibold text-white backdrop-blur transition hover:border-white/60 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                  className={`inline-flex items-center gap-2 rounded-full border font-semibold text-white backdrop-blur-md transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                    isLogin
+                      ? "border-white/85 bg-slate-950/75 shadow-lg shadow-black/40 [text-shadow:0_1px_2px_rgba(0,0,0,0.9)] hover:bg-slate-950/90"
+                      : "border-white/35 bg-white/10 hover:border-white/60 hover:bg-white/20"
+                  } ${
                     isLogin
                       ? "mt-8 !hidden min-h-11 px-5 py-2.5 text-sm sm:!inline-flex"
                       : "mt-8 min-h-11 px-5 py-2.5 text-sm"
@@ -150,7 +176,7 @@ function AuthShell({
               <Link
                 to="/daftar"
                 search={{ role: "umkm" }}
-                className="!inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-white/40 bg-white/15 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-black/15 backdrop-blur-md transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:!hidden"
+                className="!inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-white/85 bg-slate-950/75 px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-black/40 backdrop-blur-md transition [text-shadow:0_1px_2px_rgba(0,0,0,0.9)] hover:bg-slate-950/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:!hidden"
               >
                 Daftar sekarang <ArrowRight className="size-4" />
               </Link>
@@ -170,8 +196,8 @@ function AuthShell({
           >
             <div className="mx-auto w-full max-w-md">
               <div
-                className={`mb-8 flex items-center justify-between gap-3 md:mb-10 ${
-                  isLogin ? "hidden" : ""
+                className={`mb-5 flex items-center justify-between gap-3 sm:mb-8 md:mb-10 ${
+                  isLogin ? "hidden" : isRegister ? "hidden sm:flex" : ""
                 }`}
               >
                 <Link to="/" className="md:hidden">
@@ -191,7 +217,9 @@ function AuthShell({
                 className={
                   isLogin
                     ? "text-4xl font-medium text-white sm:text-3xl lg:text-4xl"
-                    : "display text-4xl text-foreground sm:text-5xl"
+                    : isRegister
+                      ? "display text-3xl text-foreground sm:text-5xl"
+                      : "display text-4xl text-foreground sm:text-5xl"
                 }
               >
                 {title}
