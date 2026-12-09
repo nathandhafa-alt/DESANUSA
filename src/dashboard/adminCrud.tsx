@@ -874,25 +874,24 @@ export const villageStaffCrud: DatabaseCrudConfig = {
           { name: "phone", label: "Nomor telepon" },
           ...(isSuper(user) ? [villageField] : []),
         ],
-  create: (values) =>
-    mutate("/admin/users", "POST", {
+  create: (values, user) => {
+    const villageId = isSuper(user) ? numberOrNull(values, "village_id") : null;
+    return mutate("/admin/users", "POST", {
       name: stringValue(values, "name"),
       email: stringValue(values, "email"),
       password: stringValue(values, "password"),
       phone: stringValue(values, "phone") || null,
       role: "village_staff",
       scope_type: "village",
-      scope_id: numberOrNull(values, "village_id"),
-      village_id: numberOrNull(values, "village_id"),
-    }),
+      ...(villageId ? { scope_id: villageId, village_id: villageId } : {}),
+    });
+  },
   list: () =>
     list("/admin/users").then((rows) => rows.filter((row) => row.role_name === "village_staff")),
   canCreate: (user) => isSuper(user) || user.role === "desa",
   canEdit: (user) => isSuper(user) || user.role === "desa",
   canArchive: (user) => isSuper(user) || user.role === "desa",
-  defaults: (user) =>
-    user.role === "desa" && user.villageId ? { village_id: user.villageId } : {},
-  validate: (values) => (values.village_id ? undefined : "Pilih desa untuk akun staf ini."),
+  validate: undefined,
 };
 
 const tourismCreateFields: DatabaseCrudField[] = [
@@ -1249,18 +1248,6 @@ export const newsCrud: DatabaseCrudConfig = {
 const umkmCreateFields: DatabaseCrudField[] = [
   { name: "name", label: "Nama UMKM", required: true },
   villageField,
-  {
-    name: "owner_id",
-    label: "Akun pemilik UMKM",
-    type: "select",
-    required: true,
-    loadOptions: () =>
-      list("/admin/umkm-owners").then((rows) =>
-        rows
-          .filter((row) => row.role_name === "umkm_owner" && row.is_active)
-          .map((row) => ({ value: row.id, label: `${String(row.name)} (${String(row.email)})` })),
-      ),
-  },
   { name: "description", label: "Deskripsi", type: "textarea" },
   { name: "address", label: "Alamat", type: "textarea" },
   {
@@ -1375,7 +1362,6 @@ export const umkmCrud: DatabaseCrudConfig = {
       await mutate("/admin/umkms", "POST", {
         ...payload,
         village_id: numberOrNull(values, "village_id"),
-        owner_id: numberOrNull(values, "owner_id"),
       });
     }
     notifyVillageDataChanged();

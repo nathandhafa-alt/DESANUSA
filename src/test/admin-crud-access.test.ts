@@ -7,6 +7,7 @@ import {
   villageProfileCrud,
   villageStaffCrud,
   newsCrud,
+  umkmCrud,
 } from "@/dashboard/adminCrud";
 
 function user(role: Role): User {
@@ -53,6 +54,7 @@ describe("database-backed admin permissions", () => {
       district_id: "3",
       address: "Alamat desa",
       contact_email: "kontak@desa.example",
+      maps_url: "https://www.google.com/maps/search/?api=1&query=-7.25%2C110.3",
       latitude: "-7.25",
       longitude: "110.3",
       status: "published",
@@ -69,6 +71,7 @@ describe("database-backed admin permissions", () => {
     expect(
       villageProfileCrud.validate?.({
         name: "Desa Uji",
+        maps_url: "https://www.google.com/maps/search/?api=1&query=-7.25%2C110.3",
         status: "draft",
       }),
     ).toBeUndefined();
@@ -81,6 +84,18 @@ describe("database-backed admin permissions", () => {
     expect(villageStaffCrud.canCreate?.(user("super"))).toBe(true);
     expect(villageStaffCrud.canCreate?.(user("provinsi"))).toBe(false);
     expect(villageStaffCrud.canEdit?.(user("desa"))).toBe(true);
+    expect(villageStaffCrud.fields(user("desa")).map((field) => field.name)).not.toContain(
+      "village_id",
+    );
+    expect(villageStaffCrud.fields(user("super")).map((field) => field.name)).toContain(
+      "village_id",
+    );
+    expect(villageStaffCrud.validate).toBeUndefined();
+  });
+
+  it("does not require selecting an UMKM owner when admins create a business", () => {
+    expect(umkmCrud.fields(user("desa")).map((field) => field.name)).not.toContain("owner_id");
+    expect(umkmCrud.fields(user("super")).map((field) => field.name)).not.toContain("owner_id");
   });
 
   it("requires a photo when creating village news but permits editing without replacing it", () => {
