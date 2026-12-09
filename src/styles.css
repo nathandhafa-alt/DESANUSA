@@ -50,6 +50,7 @@
   --color-ring-offset-background: var(--background);
   --color-gold: var(--gold);
   --color-gold-foreground: var(--gold-foreground);
+  --color-earth: var(--earth);
   --color-sage: var(--sage);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -102,6 +103,7 @@
   --ring: oklch(0.639 0.065 155.3);
   --gold: oklch(0.784 0.101 85.4);
   --gold-foreground: oklch(0.266 0.022 160.9);
+  --earth: oklch(0.48 0.075 54);
   --sage: oklch(0.639 0.065 155.3);
   --success: oklch(0.58 0.11 155);
   --warning: oklch(0.72 0.13 75);
@@ -155,6 +157,7 @@
   --ring: oklch(0.743 0.088 82.8);
   --gold: oklch(0.743 0.088 82.8);
   --gold-foreground: oklch(0.145 0.007 157);
+  --earth: oklch(0.76 0.08 76);
   --sage: oklch(0.66 0.07 149);
   --success: oklch(0.68 0.12 155);
   --warning: oklch(0.78 0.12 80);
@@ -245,6 +248,46 @@
   transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
   .group:hover & {
     transform: scale(1.06);
+  }
+}
+
+@keyframes flying-bird-crossing {
+  0% {
+    transform: translate3d(-8vw, 0, 0);
+    opacity: 0;
+  }
+  12%,
+  88% {
+    opacity: 0.18;
+  }
+  50% {
+    transform: translate3d(50vw, -16px, 0);
+    opacity: 0.25;
+  }
+  100% {
+    transform: translate3d(110vw, 4px, 0);
+    opacity: 0;
+  }
+}
+
+.flying-bird {
+  animation: flying-bird-crossing 34s linear infinite;
+}
+
+.flying-bird--second {
+  animation-duration: 41s;
+  animation-delay: -18s;
+}
+
+.flying-bird--third {
+  animation-duration: 38s;
+  animation-delay: -29s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flying-bird {
+    animation: none;
+    opacity: 0;
   }
 }
 

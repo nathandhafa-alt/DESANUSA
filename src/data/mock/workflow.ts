@@ -193,8 +193,8 @@ export const ALL_PERMISSIONS = Array.from(new Set(rolePermissions.flatMap((r) =>
 export const settings: Settings = {
   platformName: "DESANUSA",
   tagline: "Smart Village & Regional Development Platform",
-  supportEmail: "halo@desanusa.id",
-  supportPhone: "(024) 000-0000",
+  supportEmail: "desanusa@gmail.com",
+  supportPhone: "082111142229",
   registrationOpen: true,
   maintenance: false,
   proposalReviewDays: 7,

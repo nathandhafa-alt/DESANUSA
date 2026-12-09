@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Facebook, Instagram, Mail, MapPin, Phone, Youtube } from "lucide-react";
+import { Instagram, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Logo } from "./Logo";
 import { MAIN_LINKS } from "./MainNavbar";
 import { useDb } from "@/services/store";
@@ -9,16 +9,23 @@ import { formatRegencyName } from "@/utils/format";
 /** Shared footer. Inside a village portal it shows the village's own contact details. */
 export function Footer({ village }: { village?: Village }) {
   const settings = useDb().settings;
+  const supportPhone = village ? village.phone || "Nomor telepon belum diatur" : "082111142229";
+  const supportEmail = village ? village.email || "Email belum diatur" : "desanusa@gmail.com";
+  const supportPhoneHref = village
+    ? supportPhone === "Nomor telepon belum diatur"
+      ? undefined
+      : `tel:${supportPhone.replace(/[^\d+]/g, "")}`
+    : "tel:+6282111142229";
   const social = [
-    { icon: Instagram, label: "Instagram", href: "https://www.instagram.com/" },
-    { icon: Facebook, label: "Facebook", href: "https://www.facebook.com/" },
-    { icon: Youtube, label: "YouTube", href: "https://www.youtube.com/" },
+    { icon: Instagram, label: "Instagram", href: "https://www.instagram.com/desa.nusa?gwpx=NGdxOG85NDV4YzRx", external: true },
+    { icon: MessageCircle, label: "WhatsApp", href: "https://wa.me/6282111142229", external: true },
+    { icon: Mail, label: "Gmail", href: "mailto:desanusa@gmail.com", external: false },
   ];
   return (
-    <footer className="border-t border-border bg-card text-card-foreground">
+    <footer className="relative border-t border-earth/20 bg-earth/5 text-card-foreground">
       <div className="container-page grid gap-8 pt-9 pb-7 md:grid-cols-12 md:gap-10 md:py-14">
         <div className="md:col-span-5">
-          <Logo className="text-primary" />
+          <Logo className="text-earth" />
           <p className="mt-3.5 max-w-sm text-[13.5px] leading-[1.6] text-muted-foreground md:mt-4 md:text-sm md:leading-relaxed">
             {village
               ? `Portal resmi ${village.name}, Kecamatan ${village.district}, ${formatRegencyName(village.regency)} — bagian dari ekosistem DESANUSA.`
@@ -29,10 +36,10 @@ export function Footer({ village }: { village?: Village }) {
               <a
                 key={s.label}
                 href={s.href}
-                target="_blank"
-                rel="noreferrer"
+                target={s.external ? "_blank" : undefined}
+                rel={s.external ? "noreferrer" : undefined}
                 aria-label={s.label}
-                className="flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:border-primary hover:text-primary md:size-10"
+                className="flex size-9 items-center justify-center rounded-full border border-border text-muted-foreground transition hover:border-earth hover:text-earth md:size-10"
               >
                 <s.icon className="size-4" />
               </a>
@@ -59,7 +66,7 @@ export function Footer({ village }: { village?: Village }) {
                     <Link
                       to={to}
                       params={{ slug: village.slug }}
-                      className="flex min-h-10 items-center text-muted-foreground transition hover:text-foreground md:inline md:min-h-0"
+                      className="flex min-h-10 items-center text-muted-foreground transition hover:text-earth md:inline md:min-h-0"
                     >
                       {label}
                     </Link>
@@ -69,7 +76,7 @@ export function Footer({ village }: { village?: Village }) {
                   <li key={l.to}>
                     <Link
                       to={l.to}
-                      className="flex min-h-10 items-center text-muted-foreground transition hover:text-foreground md:inline md:min-h-0"
+                      className="flex min-h-10 items-center text-muted-foreground transition hover:text-earth md:inline md:min-h-0"
                     >
                       {l.label}
                     </Link>
@@ -79,7 +86,7 @@ export function Footer({ village }: { village?: Village }) {
               <li>
                 <Link
                   to="/wilayah"
-                  className="flex min-h-10 items-center text-muted-foreground transition hover:text-foreground md:inline md:min-h-0"
+                  className="flex min-h-10 items-center text-muted-foreground transition hover:text-earth md:inline md:min-h-0"
                 >
                   Jelajah Wilayah
                 </Link>
@@ -99,26 +106,26 @@ export function Footer({ village }: { village?: Village }) {
               </span>
             </li>
             <li className="flex min-w-0 items-center gap-2.5 md:items-start md:gap-3">
-              <Phone className="mt-0 size-4 shrink-0 text-gold md:mt-0.5" />
+              <Phone className="mt-0 size-4 shrink-0 text-earth md:mt-0.5" />
               <span className="min-w-0 break-words">
-                {village
-                  ? village.phone || "Nomor telepon belum diatur"
-                  : settings.supportPhone || "Nomor dukungan belum diatur"}
+                {supportPhone === "Nomor telepon belum diatur"
+                  ? supportPhone
+                  : <a href={supportPhoneHref} className="hover:text-earth">{supportPhone}</a>}
               </span>
             </li>
             <li className="flex min-w-0 items-center gap-2.5 md:items-start md:gap-3">
-              <Mail className="mt-0 size-4 shrink-0 text-gold md:mt-0.5" />
+              <Mail className="mt-0 size-4 shrink-0 text-earth md:mt-0.5" />
               <span className="min-w-0 break-words">
-                {village
-                  ? village.email || "Email belum diatur"
-                  : settings.supportEmail || "Email dukungan belum diatur"}
+                {supportEmail === "Email belum diatur"
+                  ? supportEmail
+                  : <a href={`mailto:${supportEmail}`} className="hover:text-earth">{supportEmail}</a>}
               </span>
             </li>
           </ul>
           {village && (
             <Link
               to="/"
-              className="mt-5 inline-block text-sm font-semibold text-gold hover:underline"
+              className="mt-5 inline-block text-sm font-semibold text-earth hover:underline"
             >
               ← Kembali ke DESANUSA
             </Link>
@@ -126,7 +133,7 @@ export function Footer({ village }: { village?: Village }) {
         </div>
       </div>
       <div className="border-t border-border">
-        <div className="container-page flex flex-col gap-2 bg-background pt-5 pb-[calc(6rem_+_env(safe-area-inset-bottom))] text-muted-foreground md:flex-row md:justify-between md:bg-transparent md:pb-5">
+        <div className="container-page flex flex-col gap-2 bg-earth/10 pt-5 pb-[calc(6rem_+_env(safe-area-inset-bottom))] text-muted-foreground md:flex-row md:justify-between md:bg-transparent md:pb-5">
           <p className="text-[12px] leading-[1.5] md:text-xs">
             © 2026 {settings.platformName}. {settings.tagline}.
           </p>

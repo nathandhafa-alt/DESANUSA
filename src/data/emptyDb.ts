@@ -28,8 +28,8 @@ export const emptyDb: Db = {
   settings: {
     platformName: "DESANUSA",
     tagline: "Platform Desa Cerdas Jawa Tengah",
-    supportEmail: "",
-    supportPhone: "",
+    supportEmail: "desanusa@gmail.com",
+    supportPhone: "082111142229",
     registrationOpen: true,
     maintenance: false,
     proposalReviewDays: 30,

@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { FlyingBirds } from "@/components/common/FlyingBirds";
 import { EmptyState } from "@/components/common/States";
 import { Footer } from "@/components/navigation/Footer";
 import { MobileBottomNav } from "@/components/navigation/MobileBottomNavbar";
@@ -28,9 +29,10 @@ export function VillageLayout({
     <div className="village-theme dark flex min-h-screen flex-col bg-background text-foreground">
       {village ? (
         <>
+          <FlyingBirds />
           <VillageNavbar village={village} />
-          <main className="flex-1 pb-20 xl:pb-0">{children}</main>
-          <div className="pb-20 xl:pb-0">
+          <main className="relative z-10 flex-1 pb-20 xl:pb-0">{children}</main>
+          <div className="relative z-10 pb-20 xl:pb-0">
             <Footer village={village} />
           </div>
           <MobileBottomNav overlay />
