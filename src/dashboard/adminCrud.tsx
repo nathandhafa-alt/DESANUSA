@@ -106,6 +106,23 @@ function statusLabel(value: unknown): string {
   return labels[key] ?? (key || "—");
 }
 
+function villageOption(row: DatabaseCrudRow): Option {
+  const district = typeof row.district_name === "string" ? row.district_name : "";
+  const regency = typeof row.regency_name === "string" ? row.regency_name : "";
+  const province = typeof row.province_name === "string" ? row.province_name : "";
+  const location = [district ? `Kec. ${district}` : "", regency, province]
+    .filter(Boolean)
+    .join(", ");
+  const code = String(row.code ?? "").trim();
+
+  return {
+    value: row.id,
+    label: [String(row.name ?? row.id), location, code ? `Kode ${code}` : `ID ${row.id}`]
+      .filter(Boolean)
+      .join(" — "),
+  };
+}
+
 function villageOptions(user: User): Promise<Option[]> {
   const endpoint = ["desa", "kecamatan", "kabupaten", "provinsi", "super"].includes(user.role)
     ? "/admin/villages"
@@ -114,16 +131,64 @@ function villageOptions(user: User): Promise<Option[]> {
     rows
       .filter((row) => row.is_active === true || Number(row.is_active) === 1)
       .filter((row) => user.role !== "desa" || String(row.id) === user.villageId)
-      .map((row) => ({ value: row.id, label: String(row.name ?? row.id) })),
+      .map(villageOption),
   );
 }
 
-function unconnectedVillageOptions(): Promise<Option[]> {
+function unconnectedVillageRows(): Promise<DatabaseCrudRow[]> {
   return list("/admin/villages").then((rows) =>
     rows
       .filter((row) => row.is_active === true || Number(row.is_active) === 1)
-      .filter((row) => row.is_connected !== true && Number(row.is_connected) !== 1)
-      .map((row) => ({ value: row.id, label: String(row.name ?? row.id) })),
+      .filter((row) => row.is_connected !== true && Number(row.is_connected) !== 1),
+  );
+}
+
+function unconnectedProvinceOptions(): Promise<Option[]> {
+  return unconnectedVillageRows().then((rows) => {
+    const options = new Map<string, Option>();
+    for (const row of rows) {
+      const id = String(row.province_id ?? "").trim();
+      const name = String(row.province_name ?? "").trim();
+      if (id && name && !options.has(id)) options.set(id, { value: id, label: name });
+    }
+    return Array.from(options.values()).sort((a, b) => a.label.localeCompare(b.label, "id"));
+  });
+}
+
+function unconnectedDistrictOptions(
+  _user: User,
+  values: DatabaseCrudValues,
+): Promise<Option[]> {
+  const provinceId = stringValue(values, "province_id");
+  if (!provinceId) return Promise.resolve([]);
+
+  return unconnectedVillageRows().then((rows) => {
+    const options = new Map<string, Option>();
+    for (const row of rows) {
+      if (String(row.province_id) !== provinceId) continue;
+      const id = String(row.district_id ?? "").trim();
+      const name = String(row.district_name ?? "").trim();
+      const regency = String(row.regency_name ?? "").trim();
+      if (id && name && !options.has(id)) {
+        options.set(id, {
+          value: id,
+          label: [name, regency, `Kode ${id}`].filter(Boolean).join(" — "),
+        });
+      }
+    }
+    return Array.from(options.values()).sort((a, b) => a.label.localeCompare(b.label, "id"));
+  });
+}
+
+function unconnectedVillageOptions(
+  _user: User,
+  values: DatabaseCrudValues,
+): Promise<Option[]> {
+  const districtId = stringValue(values, "district_id");
+  if (!districtId) return Promise.resolve([]);
+
+  return unconnectedVillageRows().then((rows) =>
+    rows.filter((row) => String(row.district_id) === districtId).map(villageOption),
   );
 }
 
@@ -740,7 +805,26 @@ export const villageAccountCrud: DatabaseCrudConfig = {
             help: "Kata sandi disimpan dengan hash aman dan tidak dapat dilihat kembali.",
           },
           { name: "phone", label: "Nomor telepon" },
-          { ...villageField, loadOptions: unconnectedVillageOptions },
+          {
+            name: "province_id",
+            label: "Provinsi",
+            type: "select",
+            required: true,
+            loadOptions: unconnectedProvinceOptions,
+          },
+          {
+            name: "district_id",
+            label: "Kecamatan",
+            type: "select",
+            required: true,
+            dependsOn: ["province_id"],
+            loadOptions: unconnectedDistrictOptions,
+          },
+          {
+            ...villageField,
+            dependsOn: ["district_id"],
+            loadOptions: unconnectedVillageOptions,
+          },
         ],
   list: () => list("/admin/users").then((rows) => rows.filter((row) => row.role_name === "village_admin")),
   create: async (values) => {
@@ -757,7 +841,12 @@ export const villageAccountCrud: DatabaseCrudConfig = {
     notifyVillageDataChanged();
    },
   defaults: () => ({ is_active: true }),
-  validate: (values) => (values.village_id ? undefined : "Pilih desa untuk akun ini."),
+  validate: (values) => {
+    if (!values.province_id) return "Pilih provinsi untuk akun ini.";
+    if (!values.district_id) return "Pilih kecamatan untuk akun ini.";
+    if (!values.village_id) return "Pilih desa untuk akun ini.";
+    return undefined;
+  },
 };
 
 export const villageStaffCrud: DatabaseCrudConfig = {

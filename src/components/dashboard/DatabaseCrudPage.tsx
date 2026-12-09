@@ -204,17 +204,28 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
     const value = values[field.name] ?? (field.type === "switch" ? false : "");
     const setValue = (next: string | boolean) => {
       if (field.name === "province_id") {
-        setOptions((current) => ({ ...current, regency_id: [], district_id: [] }));
+        setOptions((current) => ({
+          ...current,
+          regency_id: [],
+          district_id: [],
+          village_id: [],
+        }));
       } else if (field.name === "regency_id") {
-        setOptions((current) => ({ ...current, district_id: [] }));
+        setOptions((current) => ({ ...current, district_id: [], village_id: [] }));
+      } else if (field.name === "district_id") {
+        setOptions((current) => ({ ...current, village_id: [] }));
       }
       setValues((current) => {
         const updates: DatabaseCrudValues = { [field.name]: next };
         if (field.name === "province_id") {
           updates.regency_id = "";
           updates.district_id = "";
+          updates.village_id = "";
         } else if (field.name === "regency_id") {
           updates.district_id = "";
+          updates.village_id = "";
+        } else if (field.name === "district_id") {
+          updates.village_id = "";
         } else if (field.name === "maps_url" && typeof next === "string") {
           const coordinates = parseGoogleMapsCoordinates(next);
           if (coordinates) {
