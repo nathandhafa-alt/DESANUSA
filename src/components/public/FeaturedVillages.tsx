@@ -286,12 +286,27 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
       scheduleResume();
     };
 
-    const onPointerEnter = () => {
+    const getHoveredCard = (target: EventTarget | null) => {
+      if (!(target instanceof Element)) return null;
+      const card = target.closest("article");
+      return card && track.contains(card) ? card : null;
+    };
+
+    const onCardPointerOver = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const card = getHoveredCard(event.target);
+      if (!card) return;
+      if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
       hoverRef.current = true;
       stopAuto();
     };
 
-    const onPointerLeave = () => {
+    const onCardPointerOut = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const card = getHoveredCard(event.target);
+      if (!card) return;
+      if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
+      if (getHoveredCard(event.relatedTarget)) return;
       hoverRef.current = false;
       startAuto();
     };
@@ -317,8 +332,8 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
     viewport.addEventListener("pointermove", onPointerMove);
     viewport.addEventListener("pointerup", endDrag);
     viewport.addEventListener("pointercancel", endDrag);
-    shell.addEventListener("pointerenter", onPointerEnter);
-    shell.addEventListener("pointerleave", onPointerLeave);
+    track.addEventListener("pointerover", onCardPointerOver);
+    track.addEventListener("pointerout", onCardPointerOut);
     shell.addEventListener("focusin", onFocusIn);
     shell.addEventListener("focusout", onFocusOut);
     previousSlide?.addEventListener("click", onPreviousSlide);
@@ -338,8 +353,8 @@ export function FeaturedVillages({ villages }: { villages: Village[] }) {
       viewport.removeEventListener("pointermove", onPointerMove);
       viewport.removeEventListener("pointerup", endDrag);
       viewport.removeEventListener("pointercancel", endDrag);
-      shell.removeEventListener("pointerenter", onPointerEnter);
-      shell.removeEventListener("pointerleave", onPointerLeave);
+      track.removeEventListener("pointerover", onCardPointerOver);
+      track.removeEventListener("pointerout", onCardPointerOut);
       shell.removeEventListener("focusin", onFocusIn);
       shell.removeEventListener("focusout", onFocusOut);
       previousSlide?.removeEventListener("click", onPreviousSlide);
