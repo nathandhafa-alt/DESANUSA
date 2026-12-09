@@ -12,6 +12,7 @@ import { useDb } from "@/services/store";
 import { ProposalForm } from "@/components/forms/ProposalForm";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { villageGoogleMapsUrl } from "@/services/villageData";
+import { NewsArticlePage } from "@/components/public/NewsArticlePage";
 import type { News, Opportunity, Potential, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
 import { VILLAGE_SHORTCUTS } from "@/components/navigation/village-links";
@@ -319,8 +320,13 @@ export function VillageInvestmentDetail({ id }: { id: string }) {
 }
 
 export function VillageNewsDetail({ id }: { id: string }) {
-  const s=useDb(); const item=s.news.find((x)=>x.id===id); if(!item)return <EmptyState title="Berita tidak ditemukan"/>;
-  return <article className="container-page py-16"><p className="eyebrow text-gold">{item.category}</p><h1 className="display mt-4 text-5xl md:text-7xl">{item.title}</h1><Photo src={item.image} alt={item.title} eager className="mt-10 aspect-[16/7] rounded-3xl"/><div className="mx-auto mt-8 max-w-3xl space-y-5 text-lg leading-8 text-muted-foreground"><p>{item.excerpt}</p><p>{item.content}</p></div></article>;
+  const s = useDb();
+  const { slug } = useParams({ strict: false });
+  const village = useVillageBySlug(String(slug));
+  const item = s.news.find((newsItem) => newsItem.id === id && newsItem.villageId === village?.id);
+
+  if (!item || !village) return <EmptyState title="Berita tidak ditemukan" />;
+  return <NewsArticlePage item={item} village={village} portalSlug={village.slug} />;
 }
 
 export function VillageStatus() {
