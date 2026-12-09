@@ -1,5 +1,5 @@
 const RAW_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://127.0.0.1:8001/api';
+  import.meta.env.VITE_API_URL || 'https://backend-desanusa-production.up.railway.app/api';
 
 export const API_BASE_URL = RAW_BASE_URL.replace(/\/+$/, '');
 
