@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, KeyRound, LockKeyhole, Mail, UserPlus } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, Mail, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { FormInput, FormSelect } from "@/components/forms/Fields";
 import { Logo } from "@/components/navigation/Logo";
@@ -82,7 +82,7 @@ function AuthShell({
         {isLogin && (
           <Link
             to="/"
-            className="absolute left-[18%] right-4 top-[calc(34svh-3.25rem)] z-40 inline-flex min-h-10 items-center gap-2 rounded-xl border border-white/70 bg-slate-950/85 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-black/40 backdrop-blur-md transition hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:hidden"
+            className="absolute left-1/2 top-[max(0.75rem,calc(50svh-21rem))] z-40 inline-flex min-h-10 w-[min(88vw,28rem)] -translate-x-1/2 items-center gap-2 rounded-xl border border-white/70 bg-slate-950/85 px-4 py-2 text-sm font-semibold text-white shadow-lg shadow-black/40 backdrop-blur-md transition hover:bg-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:hidden"
           >
             <ArrowLeft className="size-4" />
             Kembali ke beranda
@@ -107,7 +107,7 @@ function AuthShell({
           <aside
             className={
               isLogin
-                ? "absolute inset-0 z-30 flex min-h-[100svh] flex-col justify-between px-6 py-7 text-white sm:relative sm:inset-auto sm:z-auto sm:min-h-0 sm:justify-end sm:p-10 sm:pb-8 lg:p-14 lg:pb-10"
+                ? "relative hidden min-h-[100svh] flex-col justify-end p-10 pb-8 text-white sm:flex lg:p-14 lg:pb-10"
                 : "relative hidden flex-col justify-between p-10 text-white md:flex lg:p-14"
             }
           >
@@ -190,7 +190,7 @@ function AuthShell({
           <section
             className={`flex items-center px-5 py-7 shadow-xl sm:px-9 sm:py-10 md:px-10 lg:px-14 ${
               isLogin
-                ? "absolute left-[18%] right-4 top-[34svh] bottom-4 z-20 min-h-0 rounded-2xl border border-white/20 bg-slate-950/15 px-5 py-5 text-white shadow-2xl backdrop-blur-sm sm:static sm:inset-auto sm:z-auto sm:min-h-[100svh] sm:rounded-none sm:border-0 sm:bg-slate-950/10 sm:px-9 sm:py-10 sm:shadow-xl"
+                ? "absolute left-1/2 top-1/2 z-20 max-h-[calc(100svh-5.5rem)] w-[min(88vw,28rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-[1.75rem] border border-white/65 bg-slate-950/25 px-5 py-7 text-white shadow-2xl shadow-black/30 backdrop-blur-md sm:static sm:left-auto sm:top-auto sm:max-h-none sm:w-auto sm:translate-x-0 sm:translate-y-0 sm:overflow-visible sm:rounded-none sm:border-0 sm:bg-slate-950/10 sm:px-9 sm:py-10 sm:shadow-xl"
                 : "bg-background"
             }`}
           >
@@ -216,7 +216,7 @@ function AuthShell({
               <h1
                 className={
                   isLogin
-                    ? "text-4xl font-medium text-white sm:text-3xl lg:text-4xl"
+                    ? "text-4xl font-bold text-white sm:text-3xl sm:font-medium lg:text-4xl"
                     : isRegister
                       ? "display text-3xl text-foreground sm:text-5xl"
                       : "display text-4xl text-foreground sm:text-5xl"
@@ -224,10 +224,26 @@ function AuthShell({
               >
                 {title}
               </h1>
-              {!isLogin && (
-                <p className="mt-2 text-sm leading-6 text-muted-foreground">{subtitle}</p>
+              <p
+                className={`mt-2 text-sm leading-6 ${
+                  isLogin ? "text-white/85 sm:hidden" : "text-muted-foreground"
+                }`}
+              >
+                {subtitle}
+              </p>
+              <div className={`${isLogin ? "mt-6 sm:mt-8" : "mt-7 sm:mt-8"}`}>{children}</div>
+              {isLogin && (
+                <p className="mt-5 text-center text-sm text-white/90 sm:hidden">
+                  Belum punya akun?{" "}
+                  <Link
+                    to="/daftar"
+                    search={{ role: "umkm" }}
+                    className="font-bold text-white underline decoration-white/70 underline-offset-4"
+                  >
+                    Daftar
+                  </Link>
+                </p>
               )}
-              <div className="mt-7 sm:mt-8">{children}</div>
               {!isUtility && !isLogin && (
                 <p
                   className={`mt-6 text-center text-sm ${
@@ -269,6 +285,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleLogin(e: FormEvent) {
@@ -291,53 +308,69 @@ export function LoginPage() {
   }
 
   return (
-    <AuthShell mode="login" title="Masuk" subtitle="Masuk ke akun DESANUSA Anda.">
-      <form className="space-y-6" onSubmit={handleLogin}>
+    <AuthShell
+      mode="login"
+      title="Masuk"
+      subtitle="Selamat datang kembali, silakan masuk ke akun Anda."
+    >
+      <form className="space-y-4 sm:space-y-6" onSubmit={handleLogin}>
         <label className="block text-sm text-white/70">
-          <span>Email</span>
-          <span className="relative mt-2 block">
+          <span className="sr-only sm:not-sr-only">Email</span>
+          <span className="relative mt-1.5 block sm:mt-2">
             <input
+              id="login-email"
               type="email"
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="Email"
               required
-              className="h-11 w-full border-0 border-b border-white/45 bg-transparent pr-10 text-white outline-none transition placeholder:text-white/40 focus:border-white focus:ring-0"
-              aria-label="Email"
+              className="h-[3.6rem] w-full rounded-xl border border-white/55 bg-white/10 px-4 pr-12 text-white outline-none backdrop-blur transition placeholder:text-white/75 hover:border-white/75 focus:border-white focus:bg-white/15 focus:ring-2 focus:ring-white/30 sm:h-11 sm:rounded-none sm:border-0 sm:border-b sm:border-white/45 sm:bg-transparent sm:px-0 sm:pr-10 sm:backdrop-blur-0 sm:focus:bg-transparent sm:focus:ring-0"
             />
-            <Mail className="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-white/65" />
+            <Mail className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-white/80 sm:right-2" />
           </span>
         </label>
-        <label className="block text-sm text-white/70">
-          <span>Kata sandi</span>
-          <span className="relative mt-2 block">
+        <div className="block text-sm text-white/70">
+          <label htmlFor="login-password" className="sr-only sm:not-sr-only">
+            Kata sandi
+          </label>
+          <span className="relative mt-1.5 block sm:mt-2">
             <input
-              type="password"
+              id="login-password"
+              type={showPassword ? "text" : "password"}
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              placeholder="Kata sandi"
               required
-              className="h-11 w-full border-0 border-b border-white/45 bg-transparent pr-10 text-white outline-none transition placeholder:text-white/40 focus:border-white focus:ring-0"
-              aria-label="Kata sandi"
+              className="h-[3.6rem] w-full rounded-xl border border-white/55 bg-white/10 px-4 pr-12 text-white outline-none backdrop-blur transition placeholder:text-white/75 hover:border-white/75 focus:border-white focus:bg-white/15 focus:ring-2 focus:ring-white/30 sm:h-11 sm:rounded-none sm:border-0 sm:border-b sm:border-white/45 sm:bg-transparent sm:px-0 sm:pr-10 sm:backdrop-blur-0 sm:focus:bg-transparent sm:focus:ring-0"
             />
-            <LockKeyhole className="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-white/65" />
+            <button
+              type="button"
+              aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((visible) => !visible)}
+              className="absolute right-3 top-1/2 inline-flex -translate-y-1/2 rounded-md p-1 text-white/75 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 sm:right-2"
+            >
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+            </button>
           </span>
-        </label>
-        <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+        </div>
+        <div className="flex flex-col gap-4 pt-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+          <Link
+            to="/lupa-sandi"
+            className="self-end text-sm font-medium text-white/85 underline-offset-4 hover:text-white hover:underline sm:order-2"
+          >
+            Lupa sandi?
+          </Link>
           <Button
             type="submit"
             size="lg"
             disabled={submitting}
-            className="min-w-32 rounded-full border border-white/40 bg-white/10 px-6 text-white hover:bg-white/20"
+            className="h-12 w-full rounded-xl bg-gradient-to-r from-lime-500 via-emerald-500 to-emerald-600 text-base font-bold text-white shadow-lg shadow-emerald-950/30 hover:brightness-110 sm:order-1 sm:h-11 sm:w-auto sm:rounded-full sm:border sm:border-white/40 sm:bg-none sm:bg-white/10 sm:px-6 sm:text-sm sm:font-medium sm:shadow-none sm:hover:bg-white/20"
           >
-            {submitting ? "Memproses..." : "Masuk"} <ArrowRight />
+            {submitting ? "Memproses..." : "Masuk"} <ArrowRight className="sm:hidden" />
           </Button>
-          <Link
-            to="/lupa-sandi"
-            className="text-sm text-white/70 underline-offset-4 hover:underline"
-          >
-            Lupa sandi?
-          </Link>
         </div>
       </form>
     </AuthShell>
