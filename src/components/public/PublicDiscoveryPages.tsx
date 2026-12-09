@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MainLayout } from "@/layouts/MainLayout";
 import { TourismDiscoveryPage } from "@/components/public/TourismDiscoveryPage";
+import { UmkmDiscoveryPage } from "@/components/public/UmkmDiscoveryPage";
 import { NewsArticlePage } from "@/components/public/NewsArticlePage";
 import { useDb } from "@/services/store";
 import type { News, Opportunity, Potential, Tourism, Umkm, Village } from "@/types";
@@ -418,7 +419,7 @@ function ListingShell({ title, eyebrow, searchPlaceholder, rows, type }: { title
 }
 
 export function TourismDiscovery() { return <TourismDiscoveryPage />; }
-export function UmkmDiscovery() { const s = useDb(); return <ListingShell title="UMKM & Produk Lokal" eyebrow="Ekonomi desa" searchPlaceholder="Cari UMKM atau produk…" rows={s.umkm} type="umkm" />; }
+export function UmkmDiscovery() { return <UmkmDiscoveryPage />; }
 export function PotentialDiscovery() { const s = useDb(); return <ListingShell title="Potensi Desa" eyebrow="Peluang pengembangan" searchPlaceholder="Cari potensi desa…" rows={s.potentials} type="potential" />; }
 export function InvestmentDiscovery() { const s = useDb(); return <ListingShell title="Peluang Investasi & Kemitraan" eyebrow="Kolaborasi pembangunan" searchPlaceholder="Cari peluang kemitraan…" rows={s.opportunities} type="investment" />; }
 export function NewsDiscovery() { const s = useDb(); return <ListingShell title="Berita & Cerita Desa" eyebrow="Informasi terkini" searchPlaceholder="Cari berita atau kegiatan…" rows={[...s.news].sort((a, b) => b.date.localeCompare(a.date))} type="news" />; }
