@@ -1377,7 +1377,7 @@ const umkmEditFields: DatabaseCrudField[] = [
 export const umkmCrud: DatabaseCrudConfig = {
   title: "UMKM Desa",
   description:
-    "Pemilik UMKM dapat mengajukan usaha dengan foto. Admin Desa memeriksa dan menyetujui sebelum UMKM tampil untuk umum.",
+    "UMKM yang ditambahkan Admin Desa langsung terverifikasi dan tampil untuk umum. Pengajuan dari pemilik UMKM tetap menunggu verifikasi Admin Desa.",
   singular: "UMKM",
   columns: [
     {

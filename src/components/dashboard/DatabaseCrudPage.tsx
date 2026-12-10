@@ -20,7 +20,8 @@ type AuthenticatedUser = NonNullable<ReturnType<typeof useAuth>["user"]>;
 export interface DatabaseCrudField {
   name: string;
   label: string;
-  type?: "text" | "email" | "url" | "password" | "textarea" | "number" | "select" | "switch" | "image";
+  type?:
+    "text" | "email" | "url" | "password" | "textarea" | "number" | "select" | "switch" | "image";
   required?: boolean;
   placeholder?: string;
   help?: string;
@@ -105,6 +106,19 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
     void reload();
   }, [reload]);
 
+  useEffect(() => {
+    const refreshWhenFocused = () => void reload();
+    const intervalId = window.setInterval(() => {
+      if (!document.hidden) void reload();
+    }, 30_000);
+
+    window.addEventListener("focus", refreshWhenFocused);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener("focus", refreshWhenFocused);
+    };
+  }, [reload]);
+
   const fields = user && form ? config.fields(user, form.row) : [];
   const optionValuesKey = JSON.stringify(
     Object.fromEntries(
@@ -124,10 +138,9 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
     const optionValues = JSON.parse(optionValuesKey) as DatabaseCrudValues;
     const optionFields = config.fields(user, form.row).filter((field) => field.loadOptions);
     Promise.all(
-      optionFields.map(async (field) => [
-        field.name,
-        await field.loadOptions!(user, optionValues),
-      ] as const),
+      optionFields.map(
+        async (field) => [field.name, await field.loadOptions!(user, optionValues)] as const,
+      ),
     )
       .then((loaded) => {
         if (!active) return;
@@ -458,9 +471,9 @@ export function DatabaseCrudPage({ config }: { config: DatabaseCrudConfig }) {
                   ? "Menyimpan…"
                   : readingImage
                     ? "Memproses foto…"
-                  : form.row
-                    ? "Simpan perubahan"
-                    : `Tambah ${config.singular}`}
+                    : form.row
+                      ? "Simpan perubahan"
+                      : `Tambah ${config.singular}`}
               </Button>
               <Button type="button" variant="ghost" onClick={closeForm} disabled={saving}>
                 Batal
