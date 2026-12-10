@@ -736,22 +736,34 @@ export function InvestmentDetail({ id }: { id: string }) {
   }
 
   const isClosed = item.status === "Ditutup";
+  const needs = item.needs ?? [];
 
   return (
     <PageShell title={item.title} eyebrow={`${item.category} · ${village?.name}`}>
-      <div className="grid gap-8 lg:grid-cols-[1.3fr_.7fr]">
-        <div className="space-y-6">
-          <Photo src={item.image} alt={item.title} className="aspect-[16/8] rounded-3xl" />
-          <div className="rounded-3xl border border-border bg-card p-6">
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(17rem,.7fr)]">
+        <div className="min-w-0 space-y-6">
+          <div className="relative aspect-video max-h-[28rem] overflow-hidden rounded-3xl bg-muted">
+            <Photo src={item.image} alt={item.title} eager className="absolute inset-0" />
+          </div>
+          {item.description && (
+            <p className="max-w-prose leading-relaxed text-muted-foreground">{item.description}</p>
+          )}
+          <div className="rounded-3xl border border-border bg-card p-5 md:p-6">
             <h2 className="text-xl font-semibold">Kebutuhan pengembangan</h2>
-            <ul className="mt-4 space-y-2">
-              {item.needs.map((need) => (
-                <li key={need} className="flex gap-2 text-sm">
-                  <CheckCircle2 className="mt-0.5 size-4 text-primary" />
-                  {need}
-                </li>
-              ))}
-            </ul>
+            {needs.length > 0 ? (
+              <ul className="mt-4 space-y-2">
+                {needs.map((need) => (
+                  <li key={need} className="flex gap-2 text-sm">
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
+                    <span>{need}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm text-muted-foreground">
+                Belum ada rincian kebutuhan pengembangan yang dicantumkan.
+              </p>
+            )}
           </div>
         </div>
         <aside className="h-fit rounded-3xl border border-border bg-card p-6">
