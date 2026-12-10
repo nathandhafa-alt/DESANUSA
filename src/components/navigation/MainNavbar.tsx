@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { LogIn, Search } from "lucide-react";
 import { useState } from "react";
 import { NotificationDropdown, ProfileDropdown } from "./Dropdowns";
@@ -23,9 +23,11 @@ export const MAIN_LINKS = [
 /** `overlay` lets the bar float transparently over a hero photo until the page scrolls. */
 export function MainNavbar({ overlay = false }: { overlay?: boolean }) {
   const scrolled = useScrolled();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user } = useAuth();
   const [search, setSearch] = useState(false);
   const floating = overlay && !scrolled;
+  const newsPage = pathname === "/berita" || pathname.startsWith("/berita/");
 
   return (
     <header
@@ -59,6 +61,14 @@ export function MainNavbar({ overlay = false }: { overlay?: boolean }) {
           ))}
         </nav>
         <div className="flex items-center gap-1">
+          {newsPage && (
+            <span
+              aria-current="page"
+              className="mr-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-primary-foreground xl:hidden"
+            >
+              Berita
+            </span>
+          )}
           <button
             type="button"
             onClick={() => setSearch(true)}

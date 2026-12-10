@@ -15,7 +15,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useState } from "react";
-import { InvestmentCard, NewsCard, ProductCard, UmkmCard } from "@/components/cards";
+import { InvestmentCard, ProductCard, UmkmCard } from "@/components/cards";
 import { Photo } from "@/components/common/Photo";
 import { Reveal } from "@/components/common/Reveal";
 import { SectionHeading } from "@/components/common/SectionHeading";
@@ -23,6 +23,7 @@ import { HoverSwapText } from "@/components/common/HoverSwapText";
 import { ProductDialog } from "@/components/detail/UmkmDetail";
 import { FeaturedTourism } from "@/components/public/FeaturedTourism";
 import { FeaturedVillages } from "@/components/public/FeaturedVillages";
+import { FeaturedNewsSection } from "@/components/public/FeaturedNewsSection";
 import { Button } from "@/components/ui/button";
 import { MainLayout } from "@/layouts/MainLayout";
 import { useDb } from "@/services/store";
@@ -75,6 +76,9 @@ function Index() {
   const opportunities = s.opportunities.filter((o) => o.status === "Terbuka").slice(0, 3);
   const news = [...s.news].sort((a, b) => b.date.localeCompare(a.date));
   const lead = news.find((n) => n.featured) ?? news[0];
+  const newsHighlights = lead
+    ? [lead, ...news.filter((item) => item.id !== lead.id).slice(0, 2)]
+    : [];
   const stats = [
     { label: "Desa terhubung", value: s.villages.length, icon: Leaf },
     { label: "Destinasi wisata", value: s.tourism.length, icon: Mountain },
@@ -347,45 +351,7 @@ function Index() {
       </section>
 
       {/* 9. Stories & news */}
-      <section className="container-page pb-20">
-        <SectionHeading
-          eyebrow="Cerita & kabar"
-          title="Kabar dari desa"
-          action={
-            <Button asChild variant="outline" size="lg">
-              <Link to="/berita">
-                Semua berita <ArrowUpRight />
-              </Link>
-            </Button>
-          }
-        />
-        {news.length > 0 ? (
-          <div className="grid gap-10 lg:grid-cols-2">
-            {lead && (
-              <Reveal>
-                <NewsCard item={lead} large />
-              </Reveal>
-            )}
-            <div className="grid gap-8 sm:grid-cols-2">
-              {news
-                .filter((n) => n.id !== lead?.id)
-                .slice(0, 2)
-                .map((n, i) => (
-                  <Reveal key={n.id} delay={i * 0.08}>
-                    <NewsCard item={n} />
-                  </Reveal>
-                ))}
-            </div>
-          </div>
-        ) : (
-          <p
-            role="status"
-            className="rounded-2xl border border-border bg-card px-5 py-8 text-center text-sm text-muted-foreground"
-          >
-            Berita desa yang sudah disetujui Super Admin akan tampil di sini.
-          </p>
-        )}
-      </section>
+      <FeaturedNewsSection items={newsHighlights} villages={s.villages} />
 
       {/* 10. CTA */}
       <section className="p-2 md:p-3">

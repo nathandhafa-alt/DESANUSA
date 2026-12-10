@@ -10,6 +10,9 @@ import { Photo } from "@/components/common/Photo";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { MainLayout } from "@/layouts/MainLayout";
+import { TourismDiscoveryPage } from "@/components/public/TourismDiscoveryPage";
+import { UmkmDiscoveryPage } from "@/components/public/UmkmDiscoveryPage";
+import { NewsArticlePage } from "@/components/public/NewsArticlePage";
 import { useDb } from "@/services/store";
 import type { News, Opportunity, Potential, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
@@ -415,8 +418,8 @@ function ListingShell({ title, eyebrow, searchPlaceholder, rows, type }: { title
   );
 }
 
-export function TourismDiscovery() { const s = useDb(); return <ListingShell title="Temukan Wisata Desa" eyebrow="Destinasi" searchPlaceholder="Cari destinasi wisata…" rows={s.tourism} type="tourism" />; }
-export function UmkmDiscovery() { const s = useDb(); return <ListingShell title="UMKM & Produk Lokal" eyebrow="Ekonomi desa" searchPlaceholder="Cari UMKM atau produk…" rows={s.umkm} type="umkm" />; }
+export function TourismDiscovery() { return <TourismDiscoveryPage />; }
+export function UmkmDiscovery() { return <UmkmDiscoveryPage />; }
 export function PotentialDiscovery() { const s = useDb(); return <ListingShell title="Potensi Desa" eyebrow="Peluang pengembangan" searchPlaceholder="Cari potensi desa…" rows={s.potentials} type="potential" />; }
 export function InvestmentDiscovery() { const s = useDb(); return <ListingShell title="Peluang Investasi & Kemitraan" eyebrow="Kolaborasi pembangunan" searchPlaceholder="Cari peluang kemitraan…" rows={s.opportunities} type="investment" />; }
 export function NewsDiscovery() { const s = useDb(); return <ListingShell title="Berita & Cerita Desa" eyebrow="Informasi terkini" searchPlaceholder="Cari berita atau kegiatan…" rows={[...s.news].sort((a, b) => b.date.localeCompare(a.date))} type="news" />; }
@@ -442,9 +445,19 @@ export function InvestmentDetail({ id }: { id: string }) {
 }
 
 export function NewsDetail({ id }: { id: string }) {
-  const s = useDb(); const item = s.news.find((x) => x.id === id); const village = item && s.villages.find((v) => v.id === item.villageId);
-  if (!item) return <PageShell title="Berita tidak ditemukan" eyebrow="Berita"><EmptyState title="Data tidak tersedia" /></PageShell>;
-  return <PageShell title={item.title} eyebrow={`${item.category} · ${village?.name}`}><Photo src={item.image} alt={item.title} className="mb-8 aspect-[16/7] rounded-3xl" /><article className="mx-auto max-w-3xl space-y-5 text-lg leading-8 text-foreground/85">{item.excerpt}<p>{item.content}</p></article></PageShell>;
+  const s = useDb();
+  const item = s.news.find((newsItem) => newsItem.id === id);
+  const village = item && s.villages.find((v) => v.id === item.villageId);
+
+  if (!item) {
+    return (
+      <PageShell title="Berita tidak ditemukan" eyebrow="Berita">
+        <EmptyState title="Data tidak tersedia" />
+      </PageShell>
+    );
+  }
+
+  return <NewsArticlePage item={item} village={village} />;
 }
 
 export function AboutPage() {
