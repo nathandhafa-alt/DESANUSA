@@ -151,14 +151,19 @@ export function AdminOverview({ title = "Ringkasan Aktivitas" }: { title?: strin
         title={title}
         description="Pantau data dan aktivitas wilayah Anda dari satu tempat."
         actions={
-          <Button variant="outline" onClick={() => void load()} disabled={loading}>
+          <Button
+            variant="outline"
+            className="min-h-10 w-full sm:w-auto"
+            onClick={() => void load()}
+            disabled={loading}
+          >
             <RefreshCw className={loading ? "animate-spin" : ""} /> Perbarui data
           </Button>
         }
       />
 
-      <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-primary/80 p-6 text-primary-foreground shadow-soft md:p-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <section className="overflow-hidden rounded-3xl bg-gradient-to-br from-primary via-primary to-primary/80 p-5 text-primary-foreground shadow-soft sm:p-6 md:p-8">
+        <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between md:gap-6">
           <div className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-foreground/70">
               {user ? ROLE_LABEL[user.role] : "Dashboard"}
@@ -172,13 +177,13 @@ export function AdminOverview({ title = "Ringkasan Aktivitas" }: { title?: strin
             </p>
           </div>
           {actions.length > 0 && (
-            <div className="flex flex-wrap gap-2">
+            <div className="-mx-1 flex flex-nowrap gap-2 overflow-x-auto px-1 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0">
               {actions.map((action) => (
                 <Button
                   key={action.page}
                   variant="secondary"
                   asChild
-                  className="border border-white/15 bg-white/10 text-primary-foreground hover:bg-white/20"
+                  className="shrink-0 border border-white/15 bg-white/10 text-primary-foreground hover:bg-white/20"
                 >
                   <Link to="/dashboard/$page" params={{ page: action.page }}>
                     <action.icon /> {action.label} <ArrowUpRight />
@@ -203,22 +208,22 @@ export function AdminOverview({ title = "Ringkasan Aktivitas" }: { title?: strin
         <>
           <section
             aria-label="Ringkasan utama"
-            className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
           >
             {primaryMetrics.map((metric) => (
-              <Panel key={metric.key} className="transition-shadow hover:shadow-elevated">
-                <div className="flex items-start justify-between gap-4">
+              <Panel key={metric.key} className="h-full p-3.5 transition-shadow hover:shadow-elevated sm:p-5 md:p-6">
+                <div className="flex items-start justify-between gap-2 sm:gap-4">
                   <div>
-                    <p className="text-sm font-medium text-muted-foreground">{metric.label}</p>
-                    <p className="mt-3 text-3xl font-semibold tracking-tight text-foreground">
+                    <p className="text-xs font-medium leading-snug text-muted-foreground sm:text-sm">{metric.label}</p>
+                    <p className="mt-2 text-2xl font-semibold tracking-tight text-foreground sm:mt-3 sm:text-3xl">
                       {formatted(data[metric.key])}
                     </p>
-                    <p className="mt-1 text-xs text-muted-foreground">Data tersimpan di platform</p>
+                    <p className="mt-1 hidden text-xs text-muted-foreground sm:block">Data tersimpan di platform</p>
                   </div>
                   <span
-                    className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${metric.tone}`}
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-11 sm:rounded-2xl ${metric.tone}`}
                   >
-                    <metric.icon className="size-5" />
+                    <metric.icon className="size-4 sm:size-5" />
                   </span>
                 </div>
               </Panel>
@@ -229,14 +234,14 @@ export function AdminOverview({ title = "Ringkasan Aktivitas" }: { title?: strin
             title="Aktivitas dan layanan"
             description="Indikator operasional dalam cakupan akun Anda."
           >
-            <div className="grid divide-y divide-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
               {secondaryMetrics.map((metric, index) => (
                 <div
                   key={metric.key}
-                  className={`flex items-center gap-3 py-4 sm:px-4 ${index > 1 ? "lg:border-l lg:border-border" : ""} ${index % 2 === 1 ? "sm:border-l sm:border-border" : ""}`}
+                  className={`flex min-w-0 items-center gap-2.5 rounded-xl border border-border/70 bg-muted/35 px-3 py-3 sm:gap-3 sm:px-4 sm:py-4 ${index > 0 ? "lg:border-l lg:border-border" : ""}`}
                 >
                   <span
-                    className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${metric.tone}`}
+                    className={`flex size-9 shrink-0 items-center justify-center rounded-xl sm:size-10 ${metric.tone}`}
                   >
                     <metric.icon className="size-4" />
                   </span>

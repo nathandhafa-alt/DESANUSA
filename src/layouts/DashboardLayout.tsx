@@ -106,14 +106,14 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-border shadow-sm lg:block">
         <DashboardSidebar user={user} items={items} active={active} />
       </aside>
-      <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border/80 bg-background/95 px-4 shadow-sm backdrop-blur-xl md:px-8">
-        <p className="truncate text-sm font-semibold text-foreground md:hidden">
+      <header className="sticky top-0 z-20 flex min-h-16 flex-wrap items-center gap-x-3 gap-y-2 border-b border-border/80 bg-background/95 px-4 py-2 shadow-sm backdrop-blur-xl md:h-16 md:flex-nowrap md:px-8 md:py-0">
+        <p className="order-1 min-w-0 flex-1 truncate text-sm font-semibold text-foreground md:hidden">
           {current?.label ?? "Dashboard"}
         </p>
         <div className="hidden min-w-0 md:block">
           <Breadcrumb items={[{ label: "Dashboard", href: "/dashboard" }, ...(current ? [params.id ? { label: current.label, href: `/dashboard/${current.key}` } : { label: current.label }] : []), ...(params.id ? [{ label: "Detail" }] : [])]} />
         </div>
-        <div className="relative ml-auto w-full max-w-xs">
+        <div className="relative order-3 w-full md:order-none md:ml-auto md:max-w-xs">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari menu…" aria-label="Cari menu dashboard"
@@ -130,10 +130,10 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
             </div>
           )}
         </div>
-        <NotificationDropdown />
-        <ProfileDropdown />
+        <NotificationDropdown className="order-2 shrink-0 md:order-none" />
+        <ProfileDropdown className="order-2 shrink-0 md:order-none" />
       </header>
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 pb-44 md:px-8 md:py-8 md:pb-44 lg:pb-8">{children}</main>
+      <main className="mx-auto w-full max-w-7xl px-4 py-5 pb-44 sm:py-6 md:px-8 md:py-8 md:pb-44 lg:pb-8">{children}</main>
       <DashboardMobileNav items={items} activeKey={active} />
     </div>
   );
