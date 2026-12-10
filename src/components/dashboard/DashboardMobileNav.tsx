@@ -62,7 +62,7 @@ export function DashboardMobileNav({ items, activeKey }: { items: MenuItem[]; ac
   const ActiveIcon = activeItem.icon;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 bg-[#fef8f3] px-4 pb-[env(safe-area-inset-bottom)] pt-3 text-[#1d1b18] shadow-[0_-8px_24px_rgba(15,46,31,0.12)] lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 bg-transparent px-4 pb-[env(safe-area-inset-bottom)] pt-3 text-[#1d1b18] lg:hidden">
       <div className="flex flex-col items-center gap-2">
         <div
           className="inline-flex items-center gap-2 rounded-full border border-[#1e4d36] bg-[#0f2e1f] px-3 py-1 text-[11px] font-semibold text-white shadow-[0_4px_12px_rgba(15,46,31,0.16)]"

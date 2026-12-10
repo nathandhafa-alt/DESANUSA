@@ -24,8 +24,10 @@ describe("DashboardMobileNav", () => {
   });
 
   it("shows the current role-based page and navigates from a wheel slot", () => {
-    render(<DashboardMobileNav items={items} activeKey="wisata" />);
+    const { container } = render(<DashboardMobileNav items={items} activeKey="wisata" />);
 
+    expect(container.firstElementChild).toHaveClass("bg-transparent");
+    expect(container.firstElementChild).not.toHaveClass("shadow-[0_-8px_24px_rgba(15,46,31,0.12)]");
     expect(screen.getByText("Destinasi Wisata")).toBeTruthy();
     expect(screen.getByText("2/3")).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Navigasi dashboard" })).toBeTruthy();

@@ -1,5 +1,5 @@
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { ArrowLeft, LogOut, Menu, Search, X } from "lucide-react";
+import { ArrowLeft, LogOut, Search } from "lucide-react";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Breadcrumb } from "@/components/common/Breadcrumb";
@@ -17,7 +17,7 @@ import type { User } from "@/types";
 import { ROLE_LABEL } from "@/utils/roles";
 import { scopeLabel } from "@/utils/scope";
 
-export function DashboardSidebar({ user, items, active, onNavigate }: { user: User; items: MenuItem[]; active: string; onNavigate?: () => void }) {
+export function DashboardSidebar({ user, items, active }: { user: User; items: MenuItem[]; active: string }) {
   const villages = useDb().villages;
   const { logout } = useAuth();
   const navigate = useNavigate();
@@ -44,7 +44,6 @@ export function DashboardSidebar({ user, items, active, onNavigate }: { user: Us
               <Link
                 to="/dashboard/$page"
                 params={{ page: m.key }}
-                {...(onNavigate ? { onClick: onNavigate } : {})}
                 aria-current={active === m.key ? "page" : undefined}
                 className={cn(
                   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
@@ -87,7 +86,6 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const params = useParams({ strict: false });
   const active = params.page ?? "";
-  const [drawer, setDrawer] = useState(false);
   const [q, setQ] = useState("");
 
   useEffect(() => {
@@ -108,19 +106,7 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-sidebar-border shadow-sm lg:block">
         <DashboardSidebar user={user} items={items} active={active} />
       </aside>
-      {drawer && (
-        <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu dashboard">
-          <button type="button" className="absolute inset-0 bg-scrim/60" aria-label="Tutup menu" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-elevated">
-            <DashboardSidebar user={user} items={items} active={active} onNavigate={() => setDrawer(false)} />
-          </div>
-          <button type="button" className="glass absolute right-4 top-4 rounded-full p-2 text-on-image" aria-label="Tutup menu" onClick={() => setDrawer(false)}><X className="size-5" /></button>
-        </div>
-      )}
       <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-border/80 bg-background/95 px-4 shadow-sm backdrop-blur-xl md:px-8">
-        <button type="button" className="flex size-10 items-center justify-center rounded-full hover:bg-muted lg:hidden" aria-label="Buka menu" onClick={() => setDrawer(true)}>
-          <Menu className="size-5" />
-        </button>
         <p className="truncate text-sm font-semibold text-foreground md:hidden">
           {current?.label ?? "Dashboard"}
         </p>
