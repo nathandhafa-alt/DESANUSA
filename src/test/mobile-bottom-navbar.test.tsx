@@ -62,7 +62,10 @@ describe("MobileBottomNav", () => {
     expect(tray).not.toBeNull();
     expect(tray).toHaveAttribute("aria-hidden", "true");
     expect(rightTray).toHaveAttribute("aria-hidden", "true");
-    expect(toggle).toHaveClass("left-1/2", "-translate-x-1/2");
+    expect(toggle).toHaveClass("left-1/2", "-translate-x-1/2", "size-[54px]");
+    expect(nav.querySelector(":scope > div")).toHaveClass(
+      "h-[calc(60px_+_env(safe-area-inset-bottom))]",
+    );
 
     fireEvent.click(toggle);
 

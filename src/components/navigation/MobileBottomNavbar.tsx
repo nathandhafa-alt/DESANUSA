@@ -153,7 +153,7 @@ export function MobileBottomNav({
             : "border-t border-[#e6e2da] bg-[#fef8f3] text-[#1d1b18] shadow-[0_-2px_10px_rgba(29,27,24,0.04)]",
       )}
     >
-      <div className="relative mx-auto flex h-[calc(68px_+_env(safe-area-inset-bottom))] w-full max-w-[512px] items-center justify-center overflow-hidden pb-[env(safe-area-inset-bottom)]">
+      <div className="relative mx-auto flex h-[calc(60px_+_env(safe-area-inset-bottom))] w-full max-w-[512px] items-center justify-center overflow-hidden pb-[env(safe-area-inset-bottom)]">
         {!floating && <NavigationBackdrop />}
 
         <div
@@ -162,7 +162,7 @@ export function MobileBottomNav({
           aria-label={villageMode ? "Navigasi halaman desa" : "Menu Desanusa"}
           aria-hidden={!menuOpen}
           className={cn(
-            "absolute left-2.5 right-[calc(50%+37px)] top-1/2 z-10 grid h-[46px] -translate-y-1/2 grid-cols-4 items-center rounded-full border px-1.5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "absolute left-2.5 right-[calc(50%+35px)] top-1/2 z-10 grid h-[42px] -translate-y-1/2 grid-cols-4 items-center rounded-full border px-1.5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
             dark
               ? "border-[#2e2d26] bg-[#141411] shadow-[0_4px_16px_rgba(0,0,0,0.45)]"
               : "border-[#e2ddd4] bg-[#fef8f3] shadow-[0_4px_14px_rgba(29,27,24,0.08)]",
@@ -194,7 +194,7 @@ export function MobileBottomNav({
           aria-label={villageMode ? "Navigasi halaman desa lanjutan" : "Menu Desanusa lanjutan"}
           aria-hidden={!menuOpen}
           className={cn(
-            "absolute left-[calc(50%+37px)] right-2.5 top-1/2 z-10 grid h-[46px] -translate-y-1/2 grid-cols-3 items-center rounded-full border px-1.5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+            "absolute left-[calc(50%+35px)] right-2.5 top-1/2 z-10 grid h-[42px] -translate-y-1/2 grid-cols-3 items-center rounded-full border px-1.5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
             dark
               ? "border-[#2e2d26] bg-[#141411] shadow-[0_4px_16px_rgba(0,0,0,0.45)]"
               : "border-[#e2ddd4] bg-[#fef8f3] shadow-[0_4px_14px_rgba(29,27,24,0.08)]",
@@ -232,7 +232,7 @@ export function MobileBottomNav({
             void navigate({ to: "/" });
           }}
           className={cn(
-            "absolute left-1/2 top-1 z-20 flex size-[60px] -translate-x-1/2 items-center justify-center rounded-full border-[3px] transition-[background-color,transform] duration-150 hover:-translate-y-px active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+            "absolute left-1/2 top-[3px] z-20 flex size-[54px] -translate-x-1/2 items-center justify-center rounded-full border-[3px] transition-[background-color,transform] duration-150 hover:-translate-y-px active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
             dark
               ? "border-[#1b1b17] bg-[#d1b46a] text-[#141411] shadow-[0_4px_14px_rgba(209,180,106,0.25),0_1px_3px_rgba(0,0,0,0.35)] hover:bg-[#dfc37b] focus-visible:ring-[#d1b46a] focus-visible:ring-offset-[#1b1b17]"
               : "border-white bg-[#164a32] text-white shadow-[0_4px_12px_rgba(22,74,50,0.24),0_1px_3px_rgba(0,0,0,0.08)] hover:bg-[#1d5c3f] focus-visible:ring-[#164a32]",
@@ -240,7 +240,7 @@ export function MobileBottomNav({
         >
           <ActiveIcon
             className={cn(
-              "size-7 transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
+              "size-6 transition-transform duration-[420ms] ease-[cubic-bezier(0.22,1,0.36,1)]",
               menuOpen && "rotate-[360deg]",
             )}
             aria-hidden="true"
