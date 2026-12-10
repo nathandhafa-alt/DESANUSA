@@ -155,10 +155,7 @@ function unconnectedProvinceOptions(): Promise<Option[]> {
   });
 }
 
-function unconnectedDistrictOptions(
-  _user: User,
-  values: DatabaseCrudValues,
-): Promise<Option[]> {
+function unconnectedDistrictOptions(_user: User, values: DatabaseCrudValues): Promise<Option[]> {
   const provinceId = stringValue(values, "province_id");
   if (!provinceId) return Promise.resolve([]);
 
@@ -180,10 +177,7 @@ function unconnectedDistrictOptions(
   });
 }
 
-function unconnectedVillageOptions(
-  _user: User,
-  values: DatabaseCrudValues,
-): Promise<Option[]> {
+function unconnectedVillageOptions(_user: User, values: DatabaseCrudValues): Promise<Option[]> {
   const districtId = stringValue(values, "district_id");
   if (!districtId) return Promise.resolve([]);
 
@@ -364,7 +358,9 @@ export const villageMasterCrud: DatabaseCrudConfig = {
                 : "bg-muted text-muted-foreground"
             }`}
           >
-            <span className={`size-1.5 rounded-full ${connected ? "bg-emerald-500" : "bg-muted-foreground/50"}`} />
+            <span
+              className={`size-1.5 rounded-full ${connected ? "bg-emerald-500" : "bg-muted-foreground/50"}`}
+            />
             {connected ? "Akun terhubung" : "Belum terhubung"}
           </span>
         );
@@ -378,9 +374,7 @@ export const villageMasterCrud: DatabaseCrudConfig = {
         return (
           <span
             className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
-              active
-                ? "bg-primary/10 text-primary"
-                : "bg-destructive/10 text-destructive"
+              active ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
             }`}
           >
             {active ? "Aktif" : "Nonaktif"}
@@ -555,8 +549,17 @@ export const villageProfileCrud: DatabaseCrudConfig = {
         row.population_count == null ? "—" : Number(row.population_count).toLocaleString("id-ID"),
     },
     { key: "contact_phone", label: "Telepon", render: (row) => rowValue(row, "contact_phone") },
-    { key: "is_connected", label: "Koneksi", render: (row) => (row.is_connected ? "Terhubung" : "Belum terhubung") },
-    { key: "status", label: "Publikasi", render: (row) => (row.status === "published" ? "Terbit" : row.status === "archived" ? "Tidak terbit" : "Draf") },
+    {
+      key: "is_connected",
+      label: "Koneksi",
+      render: (row) => (row.is_connected ? "Terhubung" : "Belum terhubung"),
+    },
+    {
+      key: "status",
+      label: "Publikasi",
+      render: (row) =>
+        row.status === "published" ? "Terbit" : row.status === "archived" ? "Tidak terbit" : "Draf",
+    },
   ],
   searchText: (row) => `${row.name ?? ""} ${row.address ?? ""}`,
   fields: () => [
@@ -844,7 +847,8 @@ export const villageAccountCrud: DatabaseCrudConfig = {
             loadOptions: unconnectedVillageOptions,
           },
         ],
-  list: () => list("/admin/users").then((rows) => rows.filter((row) => row.role_name === "village_admin")),
+  list: () =>
+    list("/admin/users").then((rows) => rows.filter((row) => row.role_name === "village_admin")),
   create: async (values) => {
     await mutate("/admin/users", "POST", {
       name: stringValue(values, "name"),
@@ -857,7 +861,7 @@ export const villageAccountCrud: DatabaseCrudConfig = {
       village_id: numberOrNull(values, "village_id"),
     });
     notifyVillageDataChanged();
-   },
+  },
   defaults: () => ({ is_active: true }),
   validate: (values) => {
     if (!values.province_id) return "Pilih provinsi untuk akun ini.";
@@ -870,7 +874,8 @@ export const villageAccountCrud: DatabaseCrudConfig = {
 export const villageStaffCrud: DatabaseCrudConfig = {
   ...userCrud,
   title: "Staf Desa",
-  description: "Admin Desa mengelola staf di desanya; Super Admin dapat mengelola staf lintas desa.",
+  description:
+    "Admin Desa mengelola staf di desanya; Super Admin dapat mengelola staf lintas desa.",
   singular: "staf",
   fields: (user, row) =>
     row
@@ -1050,6 +1055,13 @@ const potentialFields: DatabaseCrudField[] = [
     required: true,
     options: potentialCategories,
   },
+  {
+    name: "image",
+    label: "Foto potensi desa",
+    type: "image",
+    required: true,
+    help: "Unggah foto JPEG yang sesuai dengan potensi desa.",
+  },
   { name: "description", label: "Deskripsi", type: "textarea" },
   { name: "current_condition", label: "Kondisi saat ini", type: "textarea" },
   { name: "development_status", label: "Status pengembangan" },
@@ -1058,6 +1070,10 @@ const potentialFields: DatabaseCrudField[] = [
   { name: "location_details", label: "Lokasi", type: "textarea" },
   statusField(),
 ];
+
+const potentialEditFields = potentialFields
+  .filter((field) => field.name !== "village_id")
+  .map((field) => (field.name === "image" ? { ...field, required: false } : field));
 
 export const potentialCrud: DatabaseCrudConfig = {
   title: "Potensi Desa",
@@ -1075,14 +1091,14 @@ export const potentialCrud: DatabaseCrudConfig = {
   ],
   searchText: (row) =>
     `${row.title ?? ""} ${row.category ?? ""} ${row.village_name ?? ""} ${row.status ?? ""}`,
-  fields: (_user, row) =>
-    row ? potentialFields.filter((field) => field.name !== "village_id") : potentialFields,
+  fields: (_user, row) => (row ? potentialEditFields : potentialFields),
   list: () => list("/admin/potentials?all_status=1&per_page=100"),
-  create: (values) =>
-    mutate("/potentials", "POST", {
+  create: async (values) => {
+    await mutate("/potentials", "POST", {
       title: stringValue(values, "title"),
       village_id: numberOrNull(values, "village_id"),
       category: stringValue(values, "category"),
+      image: stringValue(values, "image"),
       description: stringValue(values, "description") || null,
       current_condition: stringValue(values, "current_condition") || null,
       development_status: stringValue(values, "development_status") || null,
@@ -1090,11 +1106,16 @@ export const potentialCrud: DatabaseCrudConfig = {
       estimated_scale: stringValue(values, "estimated_scale") || null,
       location_details: stringValue(values, "location_details") || null,
       status: stringValue(values, "status") || "draft",
-    }),
-  update: (id, values) =>
-    mutate(`/potentials/${id}`, "PUT", {
+    });
+    notifyVillageDataChanged();
+  },
+  update: async (id, values) => {
+    await mutate(`/potentials/${id}`, "PUT", {
       title: stringValue(values, "title"),
       category: stringValue(values, "category"),
+      ...(stringValue(values, "image").startsWith("data:image/")
+        ? { image: stringValue(values, "image") }
+        : {}),
       description: stringValue(values, "description") || null,
       current_condition: stringValue(values, "current_condition") || null,
       development_status: stringValue(values, "development_status") || null,
@@ -1102,7 +1123,9 @@ export const potentialCrud: DatabaseCrudConfig = {
       estimated_scale: stringValue(values, "estimated_scale") || null,
       location_details: stringValue(values, "location_details") || null,
       status: stringValue(values, "status"),
-    }),
+    });
+    notifyVillageDataChanged();
+  },
   archive: (id) => mutate(`/potentials/${id}`, "DELETE"),
   defaults: villageDefault,
   canCreate: isContentEditor,
@@ -1126,9 +1149,9 @@ const opportunityCreateFields: DatabaseCrudField[] = [
   statusField(),
 ];
 
-const opportunityEditFields = opportunityCreateFields.filter(
-  (field) => field.name !== "village_id",
-).map((field) => (field.name === "image" ? { ...field, required: false } : field));
+const opportunityEditFields = opportunityCreateFields
+  .filter((field) => field.name !== "village_id")
+  .map((field) => (field.name === "image" ? { ...field, required: false } : field));
 
 export const opportunityCrud: DatabaseCrudConfig = {
   title: "Peluang Investasi",
@@ -1267,7 +1290,13 @@ const umkmCreateFields: DatabaseCrudField[] = [
     type: "select",
     loadOptions: () => catalogOptions("/umkm-categories"),
   },
-  { name: "image", label: "Foto UMKM", type: "image", required: true, help: "Foto wajib dilampirkan sebelum pengajuan disimpan." },
+  {
+    name: "image",
+    label: "Foto UMKM",
+    type: "image",
+    required: true,
+    help: "Foto wajib dilampirkan sebelum pengajuan disimpan.",
+  },
   { name: "contact_phone", label: "Nomor telepon" },
   { name: "contact_whatsapp", label: "WhatsApp" },
   { name: "external_link", label: "Tautan eksternal" },
@@ -1287,7 +1316,13 @@ const umkmOwnerCreateFields: DatabaseCrudField[] = [
     type: "select",
     loadOptions: () => catalogOptions("/umkm-categories"),
   },
-  { name: "image", label: "Foto UMKM", type: "image", required: true, help: "Foto wajib dilampirkan sebelum pengajuan disimpan." },
+  {
+    name: "image",
+    label: "Foto UMKM",
+    type: "image",
+    required: true,
+    help: "Foto wajib dilampirkan sebelum pengajuan disimpan.",
+  },
   { name: "contact_phone", label: "Nomor telepon" },
   { name: "contact_whatsapp", label: "WhatsApp" },
   { name: "external_link", label: "Tautan eksternal" },
@@ -1303,7 +1338,12 @@ const umkmEditFields: DatabaseCrudField[] = [
     type: "select",
     loadOptions: () => catalogOptions("/umkm-categories"),
   },
-  { name: "image", label: "Foto UMKM", type: "image", help: "Unggah foto baru jika ingin mengganti foto saat ini." },
+  {
+    name: "image",
+    label: "Foto UMKM",
+    type: "image",
+    help: "Unggah foto baru jika ingin mengganti foto saat ini.",
+  },
   { name: "contact_phone", label: "Nomor telepon" },
   { name: "contact_whatsapp", label: "WhatsApp" },
   { name: "external_link", label: "Tautan eksternal" },
@@ -1452,7 +1492,12 @@ const productEditFields: DatabaseCrudField[] = [
       { value: "out_of_stock", label: "Habis" },
     ],
   },
-  { name: "image", label: "Foto dagangan", type: "image", help: "Unggah foto baru jika ingin mengganti foto saat ini." },
+  {
+    name: "image",
+    label: "Foto dagangan",
+    type: "image",
+    help: "Unggah foto baru jika ingin mengganti foto saat ini.",
+  },
 ];
 
 export const productCrud: DatabaseCrudConfig = {
@@ -1488,8 +1533,7 @@ export const productCrud: DatabaseCrudConfig = {
       render: (row) => statusLabel(row.availability_status),
     },
   ],
-  searchText: (row) =>
-    `${row.name ?? ""} ${row.umkm_name ?? ""} ${row.availability_status ?? ""}`,
+  searchText: (row) => `${row.name ?? ""} ${row.umkm_name ?? ""} ${row.availability_status ?? ""}`,
   fields: (_user, row) => (row ? productEditFields : productCreateFields),
   list: async () => {
     const businesses = await list("/umkms?include_unverified=1&per_page=100");

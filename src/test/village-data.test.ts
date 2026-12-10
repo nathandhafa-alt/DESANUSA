@@ -92,6 +92,7 @@ describe("API-backed village data", () => {
       village_name: "Desa Baru",
       title: "Kebun Kopi",
       category: "agriculture",
+      image: "potentials/7c12f206-6db8-4d12-8d42-6a1350e54283.jpg",
       description: "Potensi pertanian desa.",
       current_condition: "Dikelola warga",
       development_status: "Pengembangan produk lokal",
@@ -103,6 +104,9 @@ describe("API-backed village data", () => {
       id: "25",
       villageId: "17",
       category: "Pertanian",
+      image: expect.stringMatching(
+        /\/api\/media\/potentials\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/,
+      ),
       development: "Pengembangan produk lokal",
       needs: "Pendampingan usaha",
       location: "Dusun Atas",

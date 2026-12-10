@@ -67,6 +67,7 @@ export interface ApiPotential {
   village_name?: string | null;
   title: string;
   category: string;
+  image?: string | null;
   description?: string | null;
   current_condition?: string | null;
   development_status?: string | null;

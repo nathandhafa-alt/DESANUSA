@@ -57,9 +57,22 @@ describe("database-backed admin permissions", () => {
       opportunityCrud.fields(user("desa")).find((field) => field.name === "image"),
     ).toMatchObject({ type: "image", required: true });
     expect(
-      opportunityCrud.fields(user("desa"), { id: "opportunity-1", image: "opportunities/example.jpg" })
+      opportunityCrud
+        .fields(user("desa"), { id: "opportunity-1", image: "opportunities/example.jpg" })
         .find((field) => field.name === "image"),
     ).toMatchObject({ type: "image", required: false });
+  });
+
+  it("requires a photo when creating a village potential but allows editing without replacing it", () => {
+    const createImageField = potentialCrud
+      .fields(user("desa"))
+      .find((field) => field.name === "image");
+    const editImageField = potentialCrud
+      .fields(user("desa"), { id: "potential-1", image: "potentials/123.jpg" })
+      .find((field) => field.name === "image");
+
+    expect(createImageField).toMatchObject({ type: "image", required: true });
+    expect(editImageField).toMatchObject({ type: "image", required: false });
   });
 
   it("keeps village accounts in account management and requires one public email", () => {
@@ -149,9 +162,7 @@ describe("database-backed admin permissions", () => {
   });
 
   it("requires a photo when creating village news but permits editing without replacing it", () => {
-    const createImageField = newsCrud
-      .fields(user("desa"))
-      .find((field) => field.name === "image");
+    const createImageField = newsCrud.fields(user("desa")).find((field) => field.name === "image");
     const editImageField = newsCrud
       .fields(user("desa"), { id: "news-1", image: "news/123.jpg" })
       .find((field) => field.name === "image");

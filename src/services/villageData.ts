@@ -46,7 +46,11 @@ export function publicImageUrl(value: unknown): string {
   const storedPath = image
     .replace(/^\/+/, "")
     .replace(/^(?:storage\/app\/public\/|storage\/|public\/|api\/media\/|media\/)/i, "");
-  if (!/^(tourism|villages|umkm|products|news|opportunities)\/[a-f0-9-]+\.jpg$/i.test(storedPath)) {
+  if (
+    !/^(tourism|villages|potentials|umkm|products|news|opportunities)\/[a-f0-9-]+\.jpg$/i.test(
+      storedPath,
+    )
+  ) {
     return "";
   }
   return `${API_BASE_URL}/media/${storedPath.split("/").map(encodeURIComponent).join("/")}`;
@@ -154,7 +158,7 @@ export function mapApiPotentialToDomain(item: ApiPotential): Potential {
     title: text(item.title) || "Potensi desa",
     category: potentialCategoryLabels[category] || category || "Potensi desa",
     description: text(item.description),
-    image: "",
+    image: publicImageUrl(item.image),
     location: text(item.location_details) || text(item.village_name),
     condition: text(item.current_condition),
     development: text(item.development_status),
