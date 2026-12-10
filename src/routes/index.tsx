@@ -1,5 +1,7 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { motion } from "framer-motion";
+import heroJatengImage from "@/assets/img/hero-jateng.jpg";
+import heroJatengVideo from "@/assets/img/hero-jateng.mp4";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -102,10 +104,17 @@ function Index() {
             animate={{ scale: 1 }}
             transition={{ duration: 1.8, ease: "easeOut" }}
           >
-            <Photo
-              src="hero-jateng"
-              alt="Panorama sawah berundak dan gunung berapi di Jawa Tengah saat matahari terbit"
-              eager
+            <video
+              src={heroJatengVideo}
+              poster={heroJatengImage}
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              aria-hidden="true"
+              tabIndex={-1}
+              className="h-full w-full object-cover"
             />
           </motion.div>
           <div className="scrim-hero pointer-events-none absolute inset-0" />
