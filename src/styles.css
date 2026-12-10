@@ -292,3 +292,114 @@
   background: var(--gold);
   transform: scale(1.35);
 }
+
+.mobile-nav-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  color: #164a32;
+}
+
+.village-theme .mobile-nav-art {
+  color: #d1b46a;
+}
+
+.mobile-nav-bird,
+.mobile-nav-leaf {
+  position: absolute;
+  display: block;
+}
+
+.mobile-nav-bird {
+  left: -36px;
+  animation: mobile-nav-fly var(--fly-duration, 9s) linear infinite;
+  animation-delay: var(--fly-delay, 0s);
+}
+
+.mobile-nav-bird svg,
+.mobile-nav-leaf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.mobile-nav-wing-back {
+  transform-origin: 12px 11px;
+  animation: mobile-nav-flap-back var(--flap-duration, 0.4s) ease-in-out infinite alternate;
+}
+
+.mobile-nav-wing-front {
+  transform-origin: 12px 11px;
+  animation: mobile-nav-flap-front var(--flap-duration, 0.4s) ease-in-out infinite alternate;
+}
+
+.mobile-nav-leaf {
+  top: -18px;
+  animation: mobile-nav-leaf-fall var(--leaf-duration, 7s) linear infinite;
+  animation-delay: var(--leaf-delay, 0s);
+}
+
+@keyframes mobile-nav-fly {
+  0% {
+    transform: translateX(0) translateY(2px) rotate(-4deg);
+  }
+  25% {
+    transform: translateX(115px) translateY(-7px) rotate(3deg);
+  }
+  50% {
+    transform: translateX(230px) translateY(4px) rotate(-3deg);
+  }
+  75% {
+    transform: translateX(345px) translateY(-6px) rotate(4deg);
+  }
+  100% {
+    transform: translateX(460px) translateY(1px) rotate(-2deg);
+  }
+}
+
+@keyframes mobile-nav-flap-front {
+  from {
+    transform: scaleY(1) rotate(-8deg);
+  }
+  to {
+    transform: scaleY(-0.75) rotate(12deg);
+  }
+}
+
+@keyframes mobile-nav-flap-back {
+  from {
+    transform: scaleY(0.9) rotate(6deg);
+  }
+  to {
+    transform: scaleY(-0.65) rotate(-10deg);
+  }
+}
+
+@keyframes mobile-nav-leaf-fall {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(-32px, 24px) rotate(-28deg);
+  }
+  50% {
+    transform: translate(-60px, 48px) rotate(18deg);
+  }
+  75% {
+    transform: translate(-92px, 72px) rotate(-22deg);
+  }
+  100% {
+    transform: translate(-125px, 96px) rotate(15deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-bird,
+  .mobile-nav-leaf,
+  .mobile-nav-wing-back,
+  .mobile-nav-wing-front {
+    animation: none;
+  }
+}
