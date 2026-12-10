@@ -201,13 +201,13 @@ export function UmkmDiscoveryPage() {
                 type="button"
                 onClick={() => setSelected(featured)}
                 aria-label={`Lihat produk ${featured.product.name}`}
-                className="group relative block aspect-[4/3] overflow-hidden bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary md:col-span-7 md:aspect-auto md:min-h-[22rem]"
+                className="group relative block aspect-[4/3] overflow-hidden bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary md:col-span-7 md:aspect-auto md:h-[24rem]"
               >
                 <Photo
                   src={featured.product.image}
                   alt={featured.product.name}
                   eager
-                  className="img-zoom"
+                  className="absolute inset-0 img-zoom"
                 />
                 <span className="absolute left-4 top-4 rounded-full bg-black/60 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-md md:left-6 md:top-6">
                   Perajin pilihan
@@ -254,13 +254,13 @@ export function UmkmDiscoveryPage() {
                 to="/umkm/$id"
                 params={{ id: featuredBusiness.shop.id }}
                 aria-label={`Lihat profil ${featuredBusiness.shop.name}`}
-                className="group relative block aspect-[4/3] overflow-hidden bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary md:col-span-7 md:aspect-auto md:min-h-[22rem]"
+                className="group relative block aspect-[4/3] overflow-hidden bg-muted text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary md:col-span-7 md:aspect-auto md:h-[24rem]"
               >
                 <Photo
                   src={featuredBusiness.shop.image}
                   alt={featuredBusiness.shop.name}
                   eager
-                  className="img-zoom"
+                  className="absolute inset-0 img-zoom"
                 />
                 <span className="absolute left-4 top-4 rounded-full bg-black/60 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-md md:left-6 md:top-6">
                   UMKM lokal
