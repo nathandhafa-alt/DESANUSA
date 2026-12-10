@@ -55,18 +55,25 @@ describe("MobileBottomNav", () => {
     const nav = screen.getByRole("navigation", { name: "Navigasi bawah seluler" });
     const toggle = screen.getByRole("button", { name: "Beranda — buka menu navigasi" });
     const tray = nav.querySelector("#mobile-navigation-tray");
+    const rightTray = nav.querySelector("#mobile-navigation-tray-right");
 
     expect(tray).not.toBeNull();
     expect(tray).toHaveAttribute("aria-hidden", "true");
+    expect(rightTray).toHaveAttribute("aria-hidden", "true");
+    expect(toggle).toHaveClass("left-1/2", "-translate-x-1/2");
 
     fireEvent.click(toggle);
 
     expect(toggle).toHaveAttribute("aria-expanded", "true");
     expect(tray).toHaveAttribute("aria-hidden", "false");
+    expect(rightTray).toHaveAttribute("aria-hidden", "false");
 
-    const links = within(tray!).getAllByRole("link");
+    const links = [
+      ...within(tray!).getAllByRole("link"),
+      ...within(rightTray!).getAllByRole("link"),
+    ];
     expect(links).toHaveLength(7);
-    const investmentLink = within(tray!).getByRole("link", { name: "Investasi" });
+    const investmentLink = screen.getByRole("link", { name: "Investasi" });
     expect(investmentLink).toHaveAttribute("href", "/investasi");
 
     fireEvent.click(investmentLink);
@@ -84,15 +91,19 @@ describe("MobileBottomNav", () => {
 
     fireEvent.click(toggle);
 
-    const tray = nav.querySelector("#mobile-navigation-tray");
-    expect(tray).toHaveAttribute("aria-label", "Navigasi halaman desa");
-    expect(within(tray!).getAllByRole("link")).toHaveLength(6);
-    expect(within(tray!).queryByRole("link", { name: "Wisata" })).toBeNull();
-    expect(within(tray!).getByRole("link", { name: "Profil" })).toHaveAttribute(
+    const leftTray = nav.querySelector("#mobile-navigation-tray");
+    const rightTray = nav.querySelector("#mobile-navigation-tray-right");
+    expect(leftTray).toHaveAttribute("aria-label", "Navigasi halaman desa");
+    expect([
+      ...within(leftTray!).getAllByRole("link"),
+      ...within(rightTray!).getAllByRole("link"),
+    ]).toHaveLength(6);
+    expect(screen.queryByRole("link", { name: "Wisata" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Profil" })).toHaveAttribute(
       "href",
       "/desa/kedunggede/profil",
     );
-    expect(within(tray!).queryByRole("link", { name: "Jelajahi Desa" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Jelajahi Desa" })).toBeNull();
 
     fireEvent.keyDown(nav, { key: "Escape" });
 
@@ -103,15 +114,16 @@ describe("MobileBottomNav", () => {
   it("makes the bar transparent over an overlay hero until the page scrolls", () => {
     const { rerender } = render(<MobileBottomNav overlay />);
     const nav = screen.getByRole("navigation", { name: "Navigasi bawah seluler" });
+    const toggle = screen.getByRole("button", { name: "Beranda — buka menu navigasi" });
 
     expect(nav).toHaveClass("bg-transparent", "border-transparent", "shadow-none");
-    expect(nav.querySelector("span")).toHaveClass("text-white");
+    expect(toggle).toHaveClass("text-white");
 
     scrollState.scrolled = true;
     rerender(<MobileBottomNav overlay />);
 
     expect(nav).toHaveClass("bg-[#fef8f3]", "border-[#e6e2da]");
-    expect(nav.querySelector("span")).toHaveClass("text-[#164a32]");
+    expect(toggle).toHaveClass("text-white");
   });
 
   it("uses the dark village palette for the navbar and expanded tray", () => {
@@ -124,13 +136,14 @@ describe("MobileBottomNav", () => {
     });
 
     expect(nav).toHaveClass("bg-[#1b1b17]", "border-[#2e2d26]");
-    expect(nav.querySelector("span")).toHaveClass("text-[#d1b46a]");
     expect(toggle).toHaveClass("bg-[#d1b46a]", "text-[#141411]");
 
     fireEvent.click(toggle);
 
-    const tray = nav.querySelector("#mobile-navigation-tray");
-    expect(tray).toHaveClass("bg-[#141411]", "border-[#2e2d26]");
-    expect(within(tray!).getByRole("link", { name: "Investasi" })).toHaveClass("text-[#a39e93]");
+    const leftTray = nav.querySelector("#mobile-navigation-tray");
+    const rightTray = nav.querySelector("#mobile-navigation-tray-right");
+    expect(leftTray).toHaveClass("bg-[#141411]", "border-[#2e2d26]");
+    expect(rightTray).toHaveClass("bg-[#141411]", "border-[#2e2d26]");
+    expect(screen.getByRole("link", { name: "Investasi" })).toHaveClass("text-[#a39e93]");
   });
 });
