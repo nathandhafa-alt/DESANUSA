@@ -367,7 +367,7 @@ export const authService = {
   async login(email: string, password: string): Promise<LoginResponseData> {
     const res = await apiFetch<ApiResponse<LoginResponseData> | LoginResponseData>("/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
     });
 
     const data = extractItem<LoginResponseData>(res);
