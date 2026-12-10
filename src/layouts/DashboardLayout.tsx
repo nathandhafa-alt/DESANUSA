@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { LoadingState } from "@/components/common/States";
+import { DashboardMobileNav } from "@/components/dashboard/DashboardMobileNav";
 import { NotificationDropdown, ProfileDropdown } from "@/components/navigation/Dropdowns";
 import { Logo } from "@/components/navigation/Logo";
 import { MENUS } from "@/dashboard/registry";
@@ -146,7 +147,8 @@ export function DashboardLayout({ children }: { children: ReactNode }) {
         <NotificationDropdown />
         <ProfileDropdown />
       </header>
-      <main className="mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:py-8">{children}</main>
+      <main className="mx-auto w-full max-w-7xl px-4 py-6 pb-44 md:px-8 md:py-8 md:pb-44 lg:pb-8">{children}</main>
+      <DashboardMobileNav items={items} activeKey={active} />
     </div>
   );
 }
