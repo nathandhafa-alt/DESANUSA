@@ -801,14 +801,22 @@ export const userCrud: DatabaseCrudConfig = {
     `${row.name ?? ""} ${row.email ?? ""} ${row.role_name ?? ""} ${row.village_id ?? ""}`,
   fields: (_user, row) => (row ? userEditFields : userCreateFields()),
   list: () => list("/admin/users"),
-  create: (values) => mutate("/admin/users", "POST", userPayload(values)),
-  update: (id, values) =>
-    mutate(`/admin/users/${id}`, "PUT", {
+  create: async (values) => {
+    await mutate("/admin/users", "POST", userPayload(values));
+    notifyVillageDataChanged();
+  },
+  update: async (id, values) => {
+    await mutate(`/admin/users/${id}`, "PUT", {
       name: stringValue(values, "name"),
       phone: stringValue(values, "phone") || null,
       is_active: Boolean(values.is_active),
-    }),
-  archive: (id) => mutate(`/admin/users/${id}`, "DELETE"),
+    });
+    notifyVillageDataChanged();
+  },
+  archive: async (id) => {
+    await mutate(`/admin/users/${id}`, "DELETE");
+    notifyVillageDataChanged();
+  },
   canCreate: isSuper,
   canEdit: (user) => isSuper(user) || user.role === "desa",
   canArchive: (user) => isSuper(user) || user.role === "desa",
@@ -898,9 +906,9 @@ export const villageStaffCrud: DatabaseCrudConfig = {
           { name: "phone", label: "Nomor telepon" },
           ...(isSuper(user) ? [villageField] : []),
         ],
-  create: (values, user) => {
+  create: async (values, user) => {
     const villageId = isSuper(user) ? numberOrNull(values, "village_id") : null;
-    return mutate("/admin/users", "POST", {
+    await mutate("/admin/users", "POST", {
       name: stringValue(values, "name"),
       email: stringValue(values, "email"),
       password: stringValue(values, "password"),
@@ -909,6 +917,7 @@ export const villageStaffCrud: DatabaseCrudConfig = {
       scope_type: "village",
       ...(villageId ? { scope_id: villageId, village_id: villageId } : {}),
     });
+    notifyVillageDataChanged();
   },
   list: () =>
     list("/admin/users").then((rows) => rows.filter((row) => row.role_name === "village_staff")),
@@ -1137,7 +1146,10 @@ export const potentialCrud: DatabaseCrudConfig = {
     });
     notifyVillageDataChanged();
   },
-  archive: (id) => mutate(`/potentials/${id}`, "DELETE"),
+  archive: async (id) => {
+    await mutate(`/potentials/${id}`, "DELETE");
+    notifyVillageDataChanged();
+  },
   defaults: villageDefault,
   canCreate: isContentEditor,
   canEdit: isContentEditor,
