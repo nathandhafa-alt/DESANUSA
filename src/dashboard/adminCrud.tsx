@@ -1302,6 +1302,14 @@ export const newsCrud: DatabaseCrudConfig = {
   canArchive: isContentEditor,
 };
 
+const umkmWhatsAppField: DatabaseCrudField = {
+  name: "contact_whatsapp",
+  label: "WhatsApp",
+  type: "tel",
+  placeholder: "08... atau +62...",
+  help: "Gunakan satu nomor WhatsApp yang dapat dihubungi pelanggan.",
+};
+
 const umkmCreateFields: DatabaseCrudField[] = [
   { name: "name", label: "Nama UMKM", required: true },
   villageField,
@@ -1320,13 +1328,12 @@ const umkmCreateFields: DatabaseCrudField[] = [
     required: true,
     help: "Foto wajib dilampirkan sebelum pengajuan disimpan.",
   },
-  { name: "contact_phone", label: "Nomor telepon" },
-  { name: "contact_whatsapp", label: "WhatsApp" },
+  umkmWhatsAppField,
   { name: "external_link", label: "Tautan eksternal" },
 ];
 
 const umkmVillageAdminCreateFields = umkmCreateFields.filter(
-  (field) => field.name !== "umkm_category_id" && field.name !== "contact_phone",
+  (field) => field.name !== "umkm_category_id",
 );
 
 const umkmOwnerCreateFields: DatabaseCrudField[] = [
@@ -1346,8 +1353,7 @@ const umkmOwnerCreateFields: DatabaseCrudField[] = [
     required: true,
     help: "Foto wajib dilampirkan sebelum pengajuan disimpan.",
   },
-  { name: "contact_phone", label: "Nomor telepon" },
-  { name: "contact_whatsapp", label: "WhatsApp" },
+  umkmWhatsAppField,
   { name: "external_link", label: "Tautan eksternal" },
 ];
 
@@ -1367,8 +1373,7 @@ const umkmEditFields: DatabaseCrudField[] = [
     type: "image",
     help: "Unggah foto baru jika ingin mengganti foto saat ini.",
   },
-  { name: "contact_phone", label: "Nomor telepon" },
-  { name: "contact_whatsapp", label: "WhatsApp" },
+  umkmWhatsAppField,
   { name: "external_link", label: "Tautan eksternal" },
 
   { name: "status", label: "Status", type: "select", options: ["draft", "published", "archived"] },
@@ -1436,7 +1441,6 @@ export const umkmCrud: DatabaseCrudConfig = {
       ...(user.role === "desa"
         ? {}
         : {
-            contact_phone: stringValue(values, "contact_phone") || null,
             umkm_category_id: numberOrNull(values, "umkm_category_id"),
           }),
     };
@@ -1460,7 +1464,6 @@ export const umkmCrud: DatabaseCrudConfig = {
       description: stringValue(values, "description") || null,
       address: stringValue(values, "address") || null,
       image: stringValue(values, "image"),
-      contact_phone: stringValue(values, "contact_phone") || null,
       contact_whatsapp: stringValue(values, "contact_whatsapp") || null,
       external_link: stringValue(values, "external_link") || null,
       umkm_category_id: numberOrNull(values, "umkm_category_id"),

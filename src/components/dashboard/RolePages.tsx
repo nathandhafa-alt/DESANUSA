@@ -34,7 +34,7 @@ export function ActivityList({ kind, title, description }: { kind:"villages"|"to
   if(kind==="reports"&&user?.role==="masyarakat") rows=rows.filter((r:any)=>r.userId===user.id);
   const columns=[
     {key:"name",label:title,render:(r:any)=><div><p className="font-semibold">{r.name??r.title??r.label??r.email??r.id}</p><p className="text-xs text-muted-foreground">{r.category??r.status??r.role??r.description?.slice(0,45)??""}</p></div>},
-    {key:"meta",label:"Informasi",render:(r:any)=><span>{r.regency??r.owner??r.partnerName??r.userName??r.location??r.stage??r.phone??"-"}</span>},
+    {key:"meta",label:"Informasi",render:(r:any)=><span>{r.regency??r.owner??r.partnerName??r.userName??r.location??r.stage??r.whatsapp??r.phone??"-"}</span>},
   ];
   return <><PageHeader title={title} description={description}/><DataTable rows={rows} columns={columns} searchText={(r:any)=>`${r.name??""} ${r.title??""} ${r.category??""} ${r.status??""}`} searchPlaceholder={`Cari ${title.toLowerCase()}…`} pageSize={8}/></>;
 }

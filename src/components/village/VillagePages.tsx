@@ -16,6 +16,7 @@ import { NewsArticlePage } from "@/components/public/NewsArticlePage";
 import type { News, Opportunity, Potential, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
 import { VILLAGE_SHORTCUTS } from "@/components/navigation/village-links";
+import { whatsappUrl } from "@/utils/whatsapp";
 
 function MobileVillageHome({
   village,
@@ -310,8 +311,59 @@ export function VillageTourismDetail({ id }: { id: string }) {
 }
 
 export function VillageUmkmDetail({ id }: { id: string }) {
-  const s=useDb(); const item=s.umkm.find((x)=>x.id===id); const products=item?s.products.filter((x)=>x.umkmId===item.id):[]; if(!item)return <EmptyState title="UMKM tidak ditemukan"/>;
-  return <article className="container-page py-16"><p className="eyebrow text-gold">{item.category}</p><h1 className="display mt-4 text-5xl md:text-7xl">{item.name}</h1><div className="mt-10 grid gap-8 lg:grid-cols-2"><Photo src={item.image} alt={item.name} eager className="aspect-[4/3] rounded-3xl"/><div className="rounded-2xl border border-border p-6"><p className="text-muted-foreground">{item.description}</p><p className="mt-5 text-sm">Pemilik: {item.owner}</p><p className="mt-2 text-sm">{item.address}</p><p className="mt-2 text-sm">{item.phone}</p></div></div>{products.length>0&&<><h2 className="mt-12 text-3xl font-semibold">Katalog produk</h2><div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">{products.map((p)=><div key={p.id} className="rounded-2xl border border-border p-3"><Photo src={p.image} alt={p.name} className="aspect-square rounded-xl"/><p className="mt-3 font-semibold">{p.name}</p><p className="text-sm text-gold">Rp{p.price.toLocaleString("id-ID")}</p></div>)}</div></>}</article>;
+  const state = useDb();
+  const item = state.umkm.find((entry) => entry.id === id);
+  const products = item ? state.products.filter((product) => product.umkmId === item.id) : [];
+  if (!item) return <EmptyState title="UMKM tidak ditemukan" />;
+
+  const contactWhatsApp = whatsappUrl(item.whatsapp);
+  return (
+    <article className="container-page py-16">
+      <p className="eyebrow text-gold">{item.category}</p>
+      <h1 className="display mt-4 text-5xl md:text-7xl">{item.name}</h1>
+      <div className="mt-10 grid gap-8 lg:grid-cols-2">
+        <Photo
+          src={item.image}
+          alt={item.name}
+          eager
+          className="aspect-[4/3] rounded-3xl"
+        />
+        <div className="rounded-2xl border border-border p-6">
+          <p className="text-muted-foreground">{item.description}</p>
+          <p className="mt-5 text-sm">Pemilik: {item.owner}</p>
+          <p className="mt-2 text-sm">{item.address}</p>
+          <p className="mt-2 text-sm">
+            WhatsApp:{" "}
+            {contactWhatsApp ? (
+              <a href={contactWhatsApp} target="_blank" rel="noreferrer">
+                {item.whatsapp}
+              </a>
+            ) : (
+              item.whatsapp || "Belum dicantumkan"
+            )}
+          </p>
+        </div>
+      </div>
+      {products.length > 0 && (
+        <>
+          <h2 className="mt-12 text-3xl font-semibold">Katalog produk</h2>
+          <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
+            {products.map((product) => (
+              <div key={product.id} className="rounded-2xl border border-border p-3">
+                <Photo
+                  src={product.image}
+                  alt={product.name}
+                  className="aspect-square rounded-xl"
+                />
+                <p className="mt-3 font-semibold">{product.name}</p>
+                <p className="text-sm text-gold">Rp{product.price.toLocaleString("id-ID")}</p>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </article>
+  );
 }
 
 export function VillageInvestmentDetail({ id }: { id: string }) {

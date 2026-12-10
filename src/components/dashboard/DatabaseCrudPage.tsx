@@ -21,7 +21,16 @@ export interface DatabaseCrudField {
   name: string;
   label: string;
   type?:
-    "text" | "email" | "url" | "password" | "textarea" | "number" | "select" | "switch" | "image";
+    | "text"
+    | "email"
+    | "url"
+    | "tel"
+    | "password"
+    | "textarea"
+    | "number"
+    | "select"
+    | "switch"
+    | "image";
   required?: boolean;
   placeholder?: string;
   help?: string;

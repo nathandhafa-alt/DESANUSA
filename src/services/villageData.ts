@@ -177,7 +177,7 @@ export function mapApiUmkmToDomain(item: ApiUmkm): Umkm {
     description: text(item.description),
     image,
     address: text(item.address),
-    phone: text(item.contact_phone) || text(item.contact_whatsapp),
+    whatsapp: text(item.contact_whatsapp),
     owner: text(item.owner_name) || "Pelaku UMKM",
     since: 0,
     lat: numberValue(item.latitude),

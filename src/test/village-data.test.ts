@@ -122,12 +122,12 @@ describe("API-backed village data", () => {
       name: "Keripik Desa",
       category_name: "Makanan",
       image: "umkm/7c12f206-6db8-4d12-8d42-6a1350e54283.jpg",
-      contact_phone: "08123456789",
+      contact_whatsapp: "08123456789",
     });
 
     expect(item.villageId).toBe("17");
     expect(item.owner).toBe("Siti");
-    expect(item.phone).toBe("08123456789");
+    expect(item.whatsapp).toBe("08123456789");
     expect(item.image).toMatch(/\/api\/media\/umkm\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/);
   });
 

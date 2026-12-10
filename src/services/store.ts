@@ -17,12 +17,36 @@ let state: Db = emptyDb;
 let loaded = false;
 const listeners = new Set<() => void>();
 
+function migrateLegacyUmkmContacts(db: Db): Db {
+  const umkm = db.umkm.map((entry) => {
+    const { phone, ...current } = entry as typeof entry & { phone?: string };
+    return { ...current, whatsapp: current.whatsapp || phone || "" };
+  });
+  const contentSubmissions = db.contentSubmissions.map((submission) => {
+    if (submission.kind !== "umkm") return submission;
+    const { phone, ...current } = submission.data as typeof submission.data & {
+      phone?: string;
+    };
+    return {
+      ...submission,
+      data: { ...current, whatsapp: current.whatsapp || phone || "" },
+    };
+  });
+
+  return { ...db, umkm, contentSubmissions };
+}
+
 function load() {
   if (loaded || typeof window === "undefined") return;
   loaded = true;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (raw) state = { ...emptyDb, ...(JSON.parse(raw) as Partial<Db>) };
+    if (raw) {
+      state = migrateLegacyUmkmContacts({
+        ...emptyDb,
+        ...(JSON.parse(raw) as Partial<Db>),
+      });
+    }
   } catch {
     state = emptyDb;
   }

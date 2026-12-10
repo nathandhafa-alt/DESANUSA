@@ -9,6 +9,7 @@ import { useDb } from "@/services/store";
 import type { Product, Umkm, Village } from "@/types";
 import { cn } from "@/lib/utils";
 import { formatRegencyName, rupiah } from "@/utils/format";
+import { whatsappUrl } from "@/utils/whatsapp";
 
 interface ProductListing {
   product: Product;
@@ -550,10 +551,9 @@ function UmkmProductDetails({
     shop: null,
     village: undefined,
   };
-  const phone = shop?.phone.replace(/\D/g, "").replace(/^0/, "");
-  const whatsappUrl =
-    product && shop && phone && phone.length >= 9 && phone.length <= 12
-      ? `https://wa.me/62${phone}?text=${encodeURIComponent(`Halo ${shop.name}, saya tertarik dengan ${product.name}.`)}`
+  const whatsappLink =
+    product && shop
+      ? whatsappUrl(shop.whatsapp, `Halo ${shop.name}, saya tertarik dengan ${product.name}.`)
       : null;
 
   return (
@@ -603,9 +603,9 @@ function UmkmProductDetails({
                     Profil UMKM <ArrowUpRight aria-hidden="true" />
                   </Link>
                 </Button>
-                {whatsappUrl && (
+                {whatsappLink && (
                   <Button asChild disabled={product.stock === 0}>
-                    <a href={whatsappUrl} target="_blank" rel="noreferrer">
+                    <a href={whatsappLink} target="_blank" rel="noreferrer">
                       <MessageCircle aria-hidden="true" /> Pesan via WhatsApp
                     </a>
                   </Button>

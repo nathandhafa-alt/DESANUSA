@@ -128,7 +128,7 @@ function ContentReviewDialog({
                     <span className="font-semibold">Pemilik:</span> {submission.data.owner}
                   </p>
                   <p>
-                    <span className="font-semibold">Kontak:</span> {submission.data.phone}
+                    <span className="font-semibold">WhatsApp:</span> {submission.data.whatsapp}
                   </p>
                   <p>
                     <span className="font-semibold">Alamat:</span> {submission.data.address}
@@ -199,7 +199,7 @@ export function ContentSubmissionsPage() {
   const [facilities, setFacilities] = useState("");
   const [accessibility, setAccessibility] = useState("");
   const [owner, setOwner] = useState("");
-  const [phone, setPhone] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [address, setAddress] = useState("");
   const [operation, setOperation] = useState<"create" | "update" | "delete">("create");
   const [targetId, setTargetId] = useState<string | null>(null);
@@ -245,7 +245,7 @@ export function ContentSubmissionsPage() {
     setFacilities("");
     setAccessibility("");
     setOwner("");
-    setPhone("");
+    setWhatsapp("");
     setAddress("");
     setOperation("create");
     setTargetId(null);
@@ -300,7 +300,7 @@ export function ContentSubmissionsPage() {
       setAccessibility(submission.data.accessibility);
     } else {
       setOwner(submission.data.owner);
-      setPhone(submission.data.phone);
+      setWhatsapp(submission.data.whatsapp);
       setAddress(submission.data.address);
     }
     setFormOpen(true);
@@ -372,7 +372,7 @@ export function ContentSubmissionsPage() {
           description: description.trim(),
           image,
           owner: owner.trim(),
-          phone: phone.trim(),
+          whatsapp: whatsapp.trim(),
           address: address.trim(),
           since: new Date().getFullYear(),
         };
@@ -629,10 +629,10 @@ export function ContentSubmissionsPage() {
                         required
                       />
                       <FormInput
-                        label="Nomor kontak usaha"
+                        label="Nomor WhatsApp usaha"
                         type="tel"
-                        value={phone}
-                        onChange={(event) => setPhone(event.target.value)}
+                        value={whatsapp}
+                        onChange={(event) => setWhatsapp(event.target.value)}
                         required
                       />
                       <FormInput

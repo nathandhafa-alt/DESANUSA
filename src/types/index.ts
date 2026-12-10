@@ -80,7 +80,7 @@ export interface Umkm {
   description: string;
   image: string;
   address: string;
-  phone: string;
+  whatsapp: string;
   owner: string;
   since: number;
   lat: number;
@@ -104,7 +104,7 @@ export interface UmkmSubmissionData {
   description: string;
   image: string;
   address: string;
-  phone: string;
+  whatsapp: string;
   owner: string;
   since: number;
 }

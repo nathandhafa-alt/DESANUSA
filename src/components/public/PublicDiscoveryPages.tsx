@@ -38,6 +38,7 @@ import { NewsArticlePage } from "@/components/public/NewsArticlePage";
 import { useDb } from "@/services/store";
 import type { News, Opportunity, Potential, Tourism, Umkm, Village } from "@/types";
 import { formatRegencyName } from "@/utils/format";
+import { whatsappUrl } from "@/utils/whatsapp";
 
 type MobileDiscoveryType = "village" | "tourism" | "umkm" | "potential";
 type ListingRow = Tourism | Umkm | Potential | Opportunity | News;
@@ -677,6 +678,7 @@ export function UmkmDetail({ id }: { id: string }) {
         <EmptyState title="Data tidak tersedia" />
       </PageShell>
     );
+  const contactWhatsApp = whatsappUrl(item.whatsapp);
   return (
     <PageShell title={item.name} eyebrow={`${item.category} · ${village?.name}`}>
       <div className="grid gap-8 lg:grid-cols-2">
@@ -692,7 +694,16 @@ export function UmkmDetail({ id }: { id: string }) {
               <MapPin className="mr-2 inline size-4" />
               {item.address}
             </p>
-            <p>Kontak: {item.phone}</p>
+            <p>
+              WhatsApp:{" "}
+              {contactWhatsApp ? (
+                <a href={contactWhatsApp} target="_blank" rel="noreferrer" className="underline">
+                  {item.whatsapp}
+                </a>
+              ) : (
+                item.whatsapp || "Belum dicantumkan"
+              )}
+            </p>
           </div>
         </div>
       </div>

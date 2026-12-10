@@ -91,7 +91,6 @@ export interface ApiUmkm {
   address?: string | null;
   latitude?: number | string | null;
   longitude?: number | string | null;
-  contact_phone?: string | null;
   contact_whatsapp?: string | null;
 }
 
