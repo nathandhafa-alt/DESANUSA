@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
-import { Archive, Check, Phone, RefreshCw } from "lucide-react";
+import { Archive, Check, Download, FileText, Phone, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/common/States";
 import { PageHeader, Panel } from "@/components/dashboard/PageHeader";
 import { Button } from "@/components/ui/button";
 import { FormTextarea } from "@/components/forms/Fields";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import {
   desanusaService,
+  type ApiProposalDocument,
   type ApiInvestmentSubmission,
   type ApiSubmissionStatus,
 } from "@/services/desanusaService";
@@ -49,6 +51,12 @@ export function InvestmentProposalReviewPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [openingDocumentId, setOpeningDocumentId] = useState<string | null>(null);
+  const [openedDocument, setOpenedDocument] = useState<{
+    url: string;
+    fileName: string;
+    contentType: string;
+  } | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -66,6 +74,13 @@ export function InvestmentProposalReviewPage() {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+
+  useEffect(() => {
+    const url = openedDocument?.url;
+    return () => {
+      if (url) URL.revokeObjectURL(url);
+    };
+  }, [openedDocument?.url]);
 
   if (!user || (user.role !== "desa" && user.role !== "super")) return null;
 
@@ -102,6 +117,23 @@ export function InvestmentProposalReviewPage() {
       toast.error(reason instanceof Error ? reason.message : "Peluang gagal ditutup.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function openDocument(document: ApiProposalDocument) {
+    if (!selected) return;
+    setOpeningDocumentId(document.id);
+    try {
+      const file = await desanusaService.getInvestmentDocument(String(selected.id), document.id);
+      setOpenedDocument({
+        url: URL.createObjectURL(file),
+        fileName: document.file_name,
+        contentType: file.type,
+      });
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Dokumen tidak dapat dibuka.");
+    } finally {
+      setOpeningDocumentId(null);
     }
   }
 
@@ -147,6 +179,7 @@ export function InvestmentProposalReviewPage() {
                   onClick={() => {
                     setSelectedId(String(submission.id));
                     setReport("");
+                    setOpenedDocument(null);
                   }}
                   className={`w-full rounded-xl border p-3 text-left transition hover:bg-muted/60 ${
                     selected?.id === submission.id
@@ -203,12 +236,37 @@ export function InvestmentProposalReviewPage() {
                       {selected.execution_plan || "Belum dicantumkan"}
                     </dd>
                   </div>
-                  {selected.support_form && (
+                  {selected.documents && selected.documents.length > 0 ? (
                     <div className="sm:col-span-2">
                       <dt className="text-xs text-muted-foreground">Dokumen pendukung</dt>
-                      <dd className="mt-1 font-medium">{selected.support_form}</dd>
+                      <dd className="mt-2 flex flex-wrap gap-2">
+                        {selected.documents.map((document) => (
+                          <Button
+                            key={document.id}
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            disabled={openingDocumentId === document.id}
+                            onClick={() => void openDocument(document)}
+                          >
+                            <FileText className="size-4" />
+                            {openingDocumentId === document.id
+                              ? "Membuka…"
+                              : `Buka ${document.file_name}`}
+                          </Button>
+                        ))}
+                      </dd>
                     </div>
-                  )}
+                  ) : selected.support_form ? (
+                    <div className="sm:col-span-2">
+                      <dt className="text-xs text-muted-foreground">Dokumen pendukung lama</dt>
+                      <dd className="mt-1 font-medium">{selected.support_form}</dd>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        Pengajuan lama hanya menyimpan nama berkas. Minta investor mengunggah ulang
+                        dokumennya agar dapat dibuka.
+                      </p>
+                    </div>
+                  ) : null}
                 </dl>
                 <div className="mt-4 rounded-xl bg-muted/50 p-4">
                   <p className="text-sm font-semibold">Kontak investor</p>
@@ -309,6 +367,37 @@ export function InvestmentProposalReviewPage() {
           )}
         </div>
       )}
+      <Dialog
+        open={openedDocument !== null}
+        onOpenChange={(open) => {
+          if (!open) setOpenedDocument(null);
+        }}
+      >
+        <DialogContent className="grid-rows-[auto_auto_minmax(0,1fr)_auto] overflow-hidden h-[90dvh] w-[calc(100%-1rem)] max-w-5xl">
+          <DialogTitle>Dokumen pendukung</DialogTitle>
+          <DialogDescription>{openedDocument?.fileName}</DialogDescription>
+          {openedDocument?.contentType === "application/pdf" ? (
+            <iframe
+              title={openedDocument.fileName}
+              src={openedDocument.url}
+              className="h-full min-h-0 w-full rounded-lg border border-border"
+            />
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Pratinjau tidak tersedia untuk format ini. Unduh berkas untuk membukanya.
+            </p>
+          )}
+          {openedDocument && (
+            <a
+              href={openedDocument.url}
+              download={openedDocument.fileName}
+              className="inline-flex w-fit items-center gap-2 text-sm font-medium text-primary underline"
+            >
+              <Download className="size-4" /> Unduh dokumen
+            </a>
+          )}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

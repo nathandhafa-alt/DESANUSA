@@ -1,4 +1,4 @@
-import { ApiException, apiFetch, ApiResponse, setAuthToken } from "@/lib/api";
+import { ApiException, apiFetch, apiFetchBlob, ApiResponse, setAuthToken } from "@/lib/api";
 import { mapApiRoleToAppRole } from "@/utils/roles";
 import type { Role, User } from "@/types";
 
@@ -163,8 +163,15 @@ export interface ApiInvestmentSubmission {
   financing_plan?: string | null;
   execution_plan?: string | null;
   support_form?: string | null;
+  documents?: ApiProposalDocument[];
   latest_status_note?: string | null;
   opportunity_status?: string | null;
+}
+
+export interface ApiProposalDocument {
+  id: string;
+  file_name: string;
+  file_size: number;
 }
 
 export type ApiMeetingStatus = "proposed" | "confirmed" | "rescheduled" | "completed" | "cancelled";
@@ -641,13 +648,18 @@ export const desanusaService = {
       financing_plan?: string;
       execution_plan?: string;
       support_form?: string;
+      support_file?: File;
     },
   ): Promise<ApiInvestmentSubmission> {
+    const formData = new FormData();
+    Object.entries(payload).forEach(([key, value]) => {
+      if (value !== undefined) formData.append(key, value);
+    });
     const response = await apiFetch<unknown>(
       `/opportunities/${encodeURIComponent(opportunityId)}/submissions`,
       {
         method: "POST",
-        body: JSON.stringify(payload),
+        body: formData,
       },
     );
     const submission = extractItem<ApiInvestmentSubmission>(response);
@@ -655,6 +667,12 @@ export const desanusaService = {
       throw new ApiException("Respons pengajuan proposal dari server tidak lengkap.", 502);
     }
     return submission;
+  },
+
+  async getInvestmentDocument(submissionId: string, documentId: string): Promise<Blob> {
+    return apiFetchBlob(
+      `/submissions/${encodeURIComponent(submissionId)}/documents/${encodeURIComponent(documentId)}`,
+    );
   },
 
   async getInvestmentSubmissions(): Promise<ApiInvestmentSubmission[]> {

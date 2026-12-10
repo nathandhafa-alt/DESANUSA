@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
+import { FileText, Paperclip, X } from "lucide-react";
 import { toast } from "sonner";
-import { FileUpload } from "./FileUpload";
 import { FormInput, FormSelect, FormTextarea } from "./Fields";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
@@ -18,12 +18,23 @@ interface Values {
 }
 
 /** Proposal submission. Pass `opportunityId` to lock the opportunity, or omit to let the partner choose. */
-export function ProposalForm({ opportunityId, onDone }: { opportunityId?: string; onDone: () => void }) {
+export function ProposalForm({
+  opportunityId,
+  onDone,
+}: {
+  opportunityId?: string;
+  onDone: () => void;
+}) {
   const { user } = useAuth();
   const s = useDb();
   const open = s.opportunities.filter((o) => o.status === "Terbuka");
-  const [files, setFiles] = useState<string[]>([]);
-  const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values>({
+  const fileInput = useRef<HTMLInputElement>(null);
+  const [supportFile, setSupportFile] = useState<File | null>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<Values>({
     defaultValues: {
       opportunityId: opportunityId ?? "",
       title: "",
@@ -34,7 +45,12 @@ export function ProposalForm({ opportunityId, onDone }: { opportunityId?: string
     },
   });
 
-  if (!user || user.role !== "mitra") return <p className="text-sm text-muted-foreground">Hanya akun Investor / Mitra yang dapat mengajukan proposal.</p>;
+  if (!user || user.role !== "mitra")
+    return (
+      <p className="text-sm text-muted-foreground">
+        Hanya akun Investor / Mitra yang dapat mengajukan proposal.
+      </p>
+    );
 
   return (
     <form
@@ -49,7 +65,7 @@ export function ProposalForm({ opportunityId, onDone }: { opportunityId?: string
             description: v.summary.trim(),
             financing_plan: v.budget.trim(),
             execution_plan: v.duration.trim(),
-            ...(files.length > 0 ? { support_form: files.join("\n") } : {}),
+            ...(supportFile ? { support_file: supportFile } : {}),
           });
           toast.success("Proposal terkirim", {
             description: "Admin desa akan menghubungi Anda melalui nomor HP yang dicantumkan.",
@@ -62,13 +78,27 @@ export function ProposalForm({ opportunityId, onDone }: { opportunityId?: string
     >
       {!opportunityId && (
         <FormSelect
-          label="Peluang yang dituju" required placeholder="Pilih peluang"
-          options={open.map((o) => ({ value: o.id, label: `${o.title} — ${s.villages.find((x) => x.id === o.villageId)?.name ?? ""}` }))}
+          label="Peluang yang dituju"
+          required
+          placeholder="Pilih peluang"
+          options={open.map((o) => ({
+            value: o.id,
+            label: `${o.title} — ${s.villages.find((x) => x.id === o.villageId)?.name ?? ""}`,
+          }))}
           error={errors.opportunityId?.message}
           {...register("opportunityId", { required: "Pilih peluang yang dituju." })}
         />
       )}
-      <FormInput label="Judul proposal" required placeholder="Contoh: Kemitraan Rumah Produksi Teh" error={errors.title?.message} {...register("title", { required: "Judul wajib diisi.", minLength: { value: 8, message: "Judul minimal 8 karakter." } })} />
+      <FormInput
+        label="Judul proposal"
+        required
+        placeholder="Contoh: Kemitraan Rumah Produksi Teh"
+        error={errors.title?.message}
+        {...register("title", {
+          required: "Judul wajib diisi.",
+          minLength: { value: 8, message: "Judul minimal 8 karakter." },
+        })}
+      />
       <FormInput
         label="Nomor HP yang bisa dihubungi"
         type="tel"
@@ -85,16 +115,85 @@ export function ProposalForm({ opportunityId, onDone }: { opportunityId?: string
           },
         })}
       />
-      <FormTextarea label="Ringkasan rencana kerja sama" required rows={5} placeholder="Jelaskan tujuan, skema kerja sama, dan manfaat bagi desa." error={errors.summary?.message} {...register("summary", { required: "Ringkasan wajib diisi.", minLength: { value: 40, message: "Ringkasan minimal 40 karakter." } })} />
+      <FormTextarea
+        label="Ringkasan rencana kerja sama"
+        required
+        rows={5}
+        placeholder="Jelaskan tujuan, skema kerja sama, dan manfaat bagi desa."
+        error={errors.summary?.message}
+        {...register("summary", {
+          required: "Ringkasan wajib diisi.",
+          minLength: { value: 40, message: "Ringkasan minimal 40 karakter." },
+        })}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormInput label="Perkiraan nilai kerja sama" required placeholder="Contoh: Rp500 juta" error={errors.budget?.message} {...register("budget", { required: "Nilai wajib diisi." })} />
-        <FormInput label="Jangka waktu" required placeholder="Contoh: 24 bulan" error={errors.duration?.message} {...register("duration", { required: "Jangka waktu wajib diisi." })} />
+        <FormInput
+          label="Perkiraan nilai kerja sama"
+          required
+          placeholder="Contoh: Rp500 juta"
+          error={errors.budget?.message}
+          {...register("budget", { required: "Nilai wajib diisi." })}
+        />
+        <FormInput
+          label="Jangka waktu"
+          required
+          placeholder="Contoh: 24 bulan"
+          error={errors.duration?.message}
+          {...register("duration", { required: "Jangka waktu wajib diisi." })}
+        />
       </div>
-      <FileUpload label="Dokumen pendukung" files={files} onChange={setFiles} help="Pada versi demo hanya nama berkas yang disimpan." />
+      <div className="space-y-2">
+        <span className="block text-sm font-medium text-foreground">Dokumen pendukung</span>
+        <input
+          ref={fileInput}
+          type="file"
+          accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+          className="hidden"
+          onChange={(event) => {
+            const file = event.target.files?.[0] ?? null;
+            if (file && file.size > 5 * 1024 * 1024) {
+              toast.error("Ukuran dokumen maksimal 5 MB.");
+              setSupportFile(null);
+            } else {
+              setSupportFile(file);
+            }
+            event.target.value = "";
+          }}
+        />
+        <button
+          type="button"
+          onClick={() => fileInput.current?.click()}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-input bg-muted/40 px-4 py-5 text-sm text-muted-foreground transition hover:border-ring hover:text-foreground"
+        >
+          <Paperclip className="size-4" /> Pilih dokumen (PDF atau Word)
+        </button>
+        {supportFile && (
+          <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm">
+            <FileText className="size-4 shrink-0 text-primary" />
+            <span className="min-w-0 flex-1 truncate">{supportFile.name}</span>
+            <button
+              type="button"
+              aria-label={`Hapus ${supportFile.name}`}
+              onClick={() => setSupportFile(null)}
+              className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-destructive"
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+        )}
+        <p className="text-xs text-muted-foreground">
+          PDF atau Word, maksimal 5 MB. Dokumen tersimpan dan hanya dapat dibuka oleh pihak yang
+          berwenang.
+        </p>
+      </div>
       <p className="rounded-xl bg-muted px-4 py-3 text-xs leading-relaxed text-muted-foreground">
-        DESANUSA memfasilitasi penemuan peluang dan alur kemitraan. Pengajuan ini bukan otorisasi investasi secara hukum; kesepakatan resmi dibuat langsung antara mitra dan pemerintah desa sesuai peraturan yang berlaku.
+        DESANUSA memfasilitasi penemuan peluang dan alur kemitraan. Pengajuan ini bukan otorisasi
+        investasi secara hukum; kesepakatan resmi dibuat langsung antara mitra dan pemerintah desa
+        sesuai peraturan yang berlaku.
       </p>
-      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>Kirim proposal</Button>
+      <Button type="submit" size="lg" className="w-full" disabled={isSubmitting}>
+        Kirim proposal
+      </Button>
     </form>
   );
 }
