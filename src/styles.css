@@ -293,6 +293,86 @@
   transform: scale(1.35);
 }
 
+.about-hero-leaf {
+  opacity: var(--about-leaf-opacity, 0.14);
+}
+
+.about-hero-leaf-fall {
+  animation: about-hero-leaf-fall var(--about-leaf-duration, 12s) linear infinite;
+  animation-delay: var(--about-leaf-delay, 0s);
+}
+
+.about-hero-leaf-fall-alt {
+  animation: about-hero-leaf-fall-alt var(--about-leaf-duration, 14s) linear infinite;
+  animation-delay: var(--about-leaf-delay, 0s);
+}
+
+@keyframes about-hero-leaf-fall {
+  0% {
+    transform: translate(0, -140px) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--about-leaf-opacity, 0.14);
+  }
+  35% {
+    transform: translate(-34px, 160px) rotate(-18deg);
+  }
+  65% {
+    transform: translate(26px, 380px) rotate(14deg);
+  }
+  88% {
+    opacity: var(--about-leaf-opacity, 0.14);
+  }
+  100% {
+    transform: translate(-20px, 650px) rotate(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes about-hero-leaf-fall-alt {
+  0% {
+    transform: translate(0, -120px) rotate(12deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--about-leaf-opacity, 0.14);
+  }
+  40% {
+    transform: translate(30px, 180px) rotate(28deg);
+  }
+  70% {
+    transform: translate(-22px, 410px) rotate(-12deg);
+  }
+  88% {
+    opacity: var(--about-leaf-opacity, 0.14);
+  }
+  100% {
+    transform: translate(16px, 650px) rotate(22deg);
+    opacity: 0;
+  }
+}
+
+.about-fog-drift {
+  animation: about-fog-drift 15s ease-in-out infinite;
+  transform-box: fill-box;
+}
+
+.about-fog-drift-slow {
+  animation: about-fog-drift 20s ease-in-out infinite reverse;
+  transform-box: fill-box;
+}
+
+@keyframes about-fog-drift {
+  0%,
+  100% {
+    transform: translateX(-28px);
+  }
+  50% {
+    transform: translateX(28px);
+  }
+}
+
 .mobile-nav-art {
   position: absolute;
   inset: 0;
@@ -399,7 +479,11 @@
   .mobile-nav-bird,
   .mobile-nav-leaf,
   .mobile-nav-wing-back,
-  .mobile-nav-wing-front {
+  .mobile-nav-wing-front,
+  .about-hero-leaf-fall,
+  .about-hero-leaf-fall-alt,
+  .about-fog-drift,
+  .about-fog-drift-slow {
     animation: none;
   }
 }

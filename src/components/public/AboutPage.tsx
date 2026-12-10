@@ -1,9 +1,8 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import {
   Compass,
   Database,
   Eye,
-  Leaf,
   ShieldCheck,
   Store,
   UsersRound,
@@ -68,6 +67,83 @@ const pillars = [
     point: { x: 365, y: 438, labelX: 382, labelY: 426 },
   },
 ] as const;
+
+const fallingLeaves = [
+  {
+    position: "right-[8%]",
+    size: "size-28 sm:size-40",
+    color: "text-primary",
+    animation: "about-hero-leaf-fall",
+    duration: "13s",
+    delay: "-2s",
+    opacity: 0.13,
+  },
+  {
+    position: "right-[32%]",
+    size: "size-20 sm:size-28",
+    color: "text-gold",
+    animation: "about-hero-leaf-fall-alt",
+    duration: "11s",
+    delay: "-5s",
+    opacity: 0.2,
+  },
+  {
+    position: "left-[7%]",
+    size: "size-24 sm:size-36",
+    color: "text-primary",
+    animation: "about-hero-leaf-fall-alt",
+    duration: "16s",
+    delay: "-4s",
+    opacity: 0.1,
+  },
+  {
+    position: "left-[38%]",
+    size: "size-16 sm:size-20",
+    color: "text-gold",
+    animation: "about-hero-leaf-fall",
+    duration: "12s",
+    delay: "-7s",
+    opacity: 0.18,
+  },
+] as const;
+
+type FallingLeafStyle = CSSProperties & {
+  "--about-leaf-duration": string;
+  "--about-leaf-delay": string;
+  "--about-leaf-opacity": number;
+};
+
+function FallingLeaves() {
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-[1] overflow-hidden">
+      {fallingLeaves.map((leaf) => (
+        <svg
+          key={leaf.position}
+          viewBox="0 0 200 200"
+          fill="currentColor"
+          className={`about-hero-leaf absolute top-0 ${leaf.position} ${leaf.size} ${leaf.color} ${leaf.animation}`}
+          style={
+            {
+              "--about-leaf-duration": leaf.duration,
+              "--about-leaf-delay": leaf.delay,
+              "--about-leaf-opacity": leaf.opacity,
+            } satisfies FallingLeafStyle
+          }
+        >
+          <path d="M168 22C110 24 58 64 40 132c-3 11 7 21 18 18 68-18 108-70 110-128Z" />
+          <path
+            d="M46 144 148 42M84 106 78 72M112 78 108 50M98 92l30 4M72 118l28 4"
+            fill="none"
+            stroke="var(--background)"
+            strokeLinecap="round"
+            strokeWidth="3"
+            opacity=".7"
+          />
+        </svg>
+      ))}
+    </div>
+  );
+}
 
 function FilmReel({ side }: { side: "left" | "right" }) {
   return (
@@ -529,25 +605,26 @@ export function AboutPage() {
             d="M0 245 180 185 340 225 560 135 760 205 980 95 1190 175 1340 120 1440 160v200H0Z"
             fill="currentColor"
           />
+          <g className="about-fog-drift" fill="var(--background)" opacity=".66">
+            <ellipse cx="320" cy="245" rx="340" ry="34" />
+            <ellipse cx="960" cy="210" rx="380" ry="42" />
+          </g>
           <path
             d="M0 300 210 240 410 280 650 190 860 250 1090 140 1290 215 1440 185v175H0Z"
             fill="currentColor"
             opacity=".65"
           />
+          <g className="about-fog-drift-slow" fill="var(--background)" opacity=".7">
+            <ellipse cx="540" cy="292" rx="360" ry="30" />
+            <ellipse cx="1180" cy="268" rx="340" ry="32" />
+          </g>
           <path
             d="M0 330 260 285 520 315 780 255 1030 295 1260 220 1440 265v95H0Z"
             fill="currentColor"
             opacity=".55"
           />
         </svg>
-        <Leaf
-          aria-hidden="true"
-          className="pointer-events-none absolute right-[8%] top-24 size-16 rotate-[-28deg] text-primary/10 sm:size-24"
-        />
-        <Leaf
-          aria-hidden="true"
-          className="pointer-events-none absolute left-[7%] top-52 size-12 rotate-[22deg] text-gold/20 sm:size-20"
-        />
+        <FallingLeaves />
 
         <div className="container-page relative z-10 space-y-7 py-9 sm:space-y-9 sm:py-12 md:space-y-10 md:py-14">
           <div className="max-w-3xl space-y-3 sm:space-y-5">
