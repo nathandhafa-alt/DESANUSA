@@ -136,6 +136,35 @@ export interface ApiNews {
   featured?: boolean | number;
 }
 
+export type ApiSubmissionStatus =
+  | "submitted"
+  | "under_review"
+  | "need_revision"
+  | "approved_for_discussion"
+  | "in_negotiation"
+  | "accepted"
+  | "rejected"
+  | "withdrawn"
+  | "completed";
+
+export interface ApiInvestmentSubmission {
+  id: number | string;
+  investment_opportunity_id: number | string;
+  village_id: number | string;
+  proposal_title: string;
+  contact_phone: string | null;
+  status: ApiSubmissionStatus;
+  submitted_at?: string | null;
+  opportunity_title?: string | null;
+  village_name?: string | null;
+  organization_name?: string | null;
+  description?: string | null;
+  financing_plan?: string | null;
+  execution_plan?: string | null;
+  support_form?: string | null;
+  latest_status_note?: string | null;
+}
+
 export interface LoginResponseData {
   token: string;
   token_type?: string;
@@ -569,5 +598,49 @@ export const desanusaService = {
       : "";
     const res = await apiFetch<unknown>(`/news${query}`);
     return extractList<T>(res);
+  },
+
+  async submitInvestmentProposal(
+    opportunityId: string,
+    payload: {
+      proposal_title: string;
+      contact_phone: string;
+      organization_name?: string;
+      description?: string;
+      financing_plan?: string;
+      execution_plan?: string;
+      support_form?: string;
+    },
+  ): Promise<ApiInvestmentSubmission> {
+    const response = await apiFetch<unknown>(`/opportunities/${encodeURIComponent(opportunityId)}/submissions`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    const submission = extractItem<ApiInvestmentSubmission>(response);
+    if (submission?.id === undefined || submission?.id === null) {
+      throw new ApiException("Respons pengajuan proposal dari server tidak lengkap.", 502);
+    }
+    return submission;
+  },
+
+  async getInvestmentSubmissions(): Promise<ApiInvestmentSubmission[]> {
+    const response = await apiFetch<unknown>("/submissions");
+    return extractList<ApiInvestmentSubmission>(response);
+  },
+
+  async reviewInvestmentSubmission(
+    id: string,
+    status: ApiSubmissionStatus,
+    notes?: string,
+  ): Promise<ApiInvestmentSubmission> {
+    const response = await apiFetch<unknown>(`/submissions/${encodeURIComponent(id)}/review`, {
+      method: "POST",
+      body: JSON.stringify({ status, ...(notes ? { notes } : {}) }),
+    });
+    const submission = extractItem<ApiInvestmentSubmission>(response);
+    if (submission?.id === undefined || submission?.id === null) {
+      throw new ApiException("Respons pembaruan status proposal tidak lengkap.", 502);
+    }
+    return submission;
   },
 };

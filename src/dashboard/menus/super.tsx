@@ -15,6 +15,7 @@ import { NotificationsPage } from "@/components/dashboard/NotificationsPage";
 import { AdminOverview } from "@/components/dashboard/AdminOverview";
 import { DatabaseCrudPage } from "@/components/dashboard/DatabaseCrudPage";
 import { AdminContentReviewPage } from "@/components/dashboard/AdminContentReviewPage";
+import { InvestmentProposalReviewPage } from "@/components/dashboard/InvestmentProposalReviewPage";
 import {
   villageAccountCrud,
   villageMasterCrud,
@@ -72,6 +73,12 @@ export const menu: MenuItem[] = [
     label: "Peluang Investasi",
     icon: Handshake,
     component: () => <DatabaseCrudPage config={opportunityCrud} />,
+  },
+  {
+    key: "kemitraan",
+    label: "Proposal Kemitraan",
+    icon: ClipboardCheck,
+    component: InvestmentProposalReviewPage,
   },
   {
     key: "berita",

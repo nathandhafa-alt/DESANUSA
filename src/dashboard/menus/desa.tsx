@@ -1,6 +1,7 @@
 import {
   Bell,
   Building2,
+  ClipboardCheck,
   Handshake,
   LayoutDashboard,
   MapPinned,
@@ -12,6 +13,7 @@ import {
 import { AdminOverview } from "@/components/dashboard/AdminOverview";
 import { DatabaseCrudPage } from "@/components/dashboard/DatabaseCrudPage";
 import { NotificationsPage } from "@/components/dashboard/NotificationsPage";
+import { InvestmentProposalReviewPage } from "@/components/dashboard/InvestmentProposalReviewPage";
 import {
   newsCrud,
   opportunityCrud,
@@ -54,6 +56,12 @@ export const menu: MenuItem[] = [
     label: "Peluang Investasi",
     icon: Handshake,
     component: () => <DatabaseCrudPage config={opportunityCrud} />,
+  },
+  {
+    key: "kemitraan",
+    label: "Proposal Kemitraan",
+    icon: ClipboardCheck,
+    component: InvestmentProposalReviewPage,
   },
   {
     key: "berita",

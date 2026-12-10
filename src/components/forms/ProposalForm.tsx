@@ -6,25 +6,32 @@ import { FormInput, FormSelect, FormTextarea } from "./Fields";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { useDb } from "@/services/store";
-import { submitProposal } from "@/services/workflows";
-import type { Proposal } from "@/types";
+import { desanusaService } from "@/services/desanusaService";
 
 interface Values {
   opportunityId: string;
   title: string;
+  phone: string;
   summary: string;
   budget: string;
   duration: string;
 }
 
 /** Proposal submission. Pass `opportunityId` to lock the opportunity, or omit to let the partner choose. */
-export function ProposalForm({ opportunityId, onDone }: { opportunityId?: string; onDone: (p: Proposal) => void }) {
+export function ProposalForm({ opportunityId, onDone }: { opportunityId?: string; onDone: () => void }) {
   const { user } = useAuth();
   const s = useDb();
   const open = s.opportunities.filter((o) => o.status === "Terbuka");
   const [files, setFiles] = useState<string[]>([]);
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<Values>({
-    defaultValues: { opportunityId: opportunityId ?? "", title: "", summary: "", budget: "", duration: "" },
+    defaultValues: {
+      opportunityId: opportunityId ?? "",
+      title: "",
+      phone: user?.phone ?? "",
+      summary: "",
+      budget: "",
+      duration: "",
+    },
   });
 
   if (!user || user.role !== "mitra") return <p className="text-sm text-muted-foreground">Hanya akun Investor / Mitra yang dapat mengajukan proposal.</p>;
@@ -33,10 +40,24 @@ export function ProposalForm({ opportunityId, onDone }: { opportunityId?: string
     <form
       noValidate
       className="space-y-4"
-      onSubmit={handleSubmit((v) => {
-        const p = submitProposal(user, { ...v, attachments: files });
-        toast.success("Proposal terkirim", { description: "Pemerintah desa akan meninjau dan menghubungi Anda melalui ruang komunikasi privat." });
-        onDone(p);
+      onSubmit={handleSubmit(async (v) => {
+        try {
+          await desanusaService.submitInvestmentProposal(v.opportunityId, {
+            proposal_title: v.title.trim(),
+            contact_phone: v.phone.trim(),
+            organization_name: user.org || user.name,
+            description: v.summary.trim(),
+            financing_plan: v.budget.trim(),
+            execution_plan: v.duration.trim(),
+            ...(files.length > 0 ? { support_form: files.join("\n") } : {}),
+          });
+          toast.success("Proposal terkirim", {
+            description: "Admin desa akan menghubungi Anda melalui nomor HP yang dicantumkan.",
+          });
+          onDone();
+        } catch (reason) {
+          toast.error(reason instanceof Error ? reason.message : "Proposal gagal dikirim.");
+        }
       })}
     >
       {!opportunityId && (
@@ -48,6 +69,22 @@ export function ProposalForm({ opportunityId, onDone }: { opportunityId?: string
         />
       )}
       <FormInput label="Judul proposal" required placeholder="Contoh: Kemitraan Rumah Produksi Teh" error={errors.title?.message} {...register("title", { required: "Judul wajib diisi.", minLength: { value: 8, message: "Judul minimal 8 karakter." } })} />
+      <FormInput
+        label="Nomor HP yang bisa dihubungi"
+        type="tel"
+        autoComplete="tel"
+        required
+        placeholder="Contoh: 081234567890"
+        error={errors.phone?.message}
+        {...register("phone", {
+          required: "Nomor HP wajib diisi agar admin desa dapat menghubungi Anda.",
+          maxLength: { value: 30, message: "Nomor HP maksimal 30 karakter." },
+          pattern: {
+            value: /^\+?(?=(?:\D*\d){8,15}\D*$)[0-9\s().-]{8,30}$/,
+            message: "Masukkan nomor HP yang valid.",
+          },
+        })}
+      />
       <FormTextarea label="Ringkasan rencana kerja sama" required rows={5} placeholder="Jelaskan tujuan, skema kerja sama, dan manfaat bagi desa." error={errors.summary?.message} {...register("summary", { required: "Ringkasan wajib diisi.", minLength: { value: 40, message: "Ringkasan minimal 40 karakter." } })} />
       <div className="grid gap-4 sm:grid-cols-2">
         <FormInput label="Perkiraan nilai kerja sama" required placeholder="Contoh: Rp500 juta" error={errors.budget?.message} {...register("budget", { required: "Nilai wajib diisi." })} />

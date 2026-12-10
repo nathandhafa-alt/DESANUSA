@@ -20,7 +20,7 @@ type AuthenticatedUser = NonNullable<ReturnType<typeof useAuth>["user"]>;
 export interface DatabaseCrudField {
   name: string;
   label: string;
-  type?: "text" | "email" | "password" | "textarea" | "number" | "select" | "switch" | "image";
+  type?: "text" | "email" | "url" | "password" | "textarea" | "number" | "select" | "switch" | "image";
   required?: boolean;
   placeholder?: string;
   help?: string;
