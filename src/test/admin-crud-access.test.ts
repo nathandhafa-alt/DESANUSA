@@ -68,6 +68,12 @@ describe("database-backed admin permissions", () => {
       expect(fields.map((field) => field.name)).not.toContain("admin_email");
       expect(fields.map((field) => field.name)).not.toContain("admin_password");
     }
+    expect(createFields.find((field) => field.name === "address")?.required).toBe(true);
+    expect(createFields.find((field) => field.name === "maps_url")).toMatchObject({
+      type: "url",
+      required: true,
+    });
+    expect(editFields.find((field) => field.name === "maps_url")?.required).toBe(false);
   });
 
   it("requires complete, valid map coordinates for both village forms", () => {
@@ -86,6 +92,9 @@ describe("database-backed admin permissions", () => {
     expect(villageProfileCrud.validate?.(values)).toBeUndefined();
     expect(villageMasterCrud.validate?.({ ...values, longitude: "" })).toContain("wajib diisi");
     expect(villageMasterCrud.validate?.({ ...values, contact_email: "" })).toContain("Email");
+    expect(
+      villageMasterCrud.validate?.({ ...values, maps_url: "https://example.com/location" }),
+    ).toContain("Google Maps");
     expect(villageProfileCrud.validate?.({ ...values, address: "" })).toContain("Alamat");
     expect(villageProfileCrud.validate?.({ ...values, latitude: "-91" })).toContain("Latitude");
   });

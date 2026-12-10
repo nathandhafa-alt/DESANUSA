@@ -257,6 +257,10 @@ function validateVillageLocation(values: DatabaseCrudValues): string | undefined
     return "Pilih provinsi, kabupaten/kota, dan kecamatan desa.";
   }
   if (!String(values.address ?? "").trim()) return "Alamat kantor desa wajib diisi.";
+  const mapsUrl = stringValue(values, "maps_url");
+  if (mapsUrl && !isGoogleMapsUrl(mapsUrl)) {
+    return "Masukkan tautan Google Maps yang valid dan diawali https://.";
+  }
   if (!String(values.contact_email ?? "").trim()) {
     return "Email kontak desa wajib diisi agar profil dapat diterbitkan.";
   }
@@ -432,12 +436,14 @@ export const villageMasterCrud: DatabaseCrudConfig = {
     },
     { name: "population_count", label: "Jumlah penduduk", type: "number", min: 0, required: true },
     { name: "hamlet_count", label: "Jumlah dusun", type: "number", min: 0, required: true },
-    { name: "address", label: "Alamat kantor desa", type: "textarea" },
+    { name: "address", label: "Alamat kantor desa", type: "textarea", required: true },
     {
       name: "maps_url",
-      label: "Tautan Google Maps (opsional)",
+      label: "Tautan Google Maps desa",
+      type: "url",
+      required: !row,
       placeholder: "Tempel tautan lokasi desa",
-      help: "Jika tautan memuat koordinat, latitude dan longitude akan terisi otomatis. Tautan tidak disimpan.",
+      help: "Wajib saat menambahkan desa. Tempel tautan pin kantor desa; koordinat akan terisi otomatis jika tersedia.",
     },
     { name: "contact_phone", label: "Telepon kantor" },
     {
@@ -481,6 +487,7 @@ export const villageMasterCrud: DatabaseCrudConfig = {
       population_count: numberOrNull(values, "population_count"),
       hamlet_count: numberOrNull(values, "hamlet_count"),
       address: stringValue(values, "address"),
+      maps_url: stringValue(values, "maps_url"),
       contact_phone: stringValue(values, "contact_phone") || null,
       contact_email: stringValue(values, "contact_email") || null,
       latitude: numberOrNull(values, "latitude"),
@@ -502,6 +509,7 @@ export const villageMasterCrud: DatabaseCrudConfig = {
       population_count: numberOrNull(values, "population_count"),
       hamlet_count: numberOrNull(values, "hamlet_count"),
       address: stringValue(values, "address"),
+      ...(stringValue(values, "maps_url") ? { maps_url: stringValue(values, "maps_url") } : {}),
       contact_phone: stringValue(values, "contact_phone") || null,
       contact_email: stringValue(values, "contact_email") || null,
       latitude: numberOrNull(values, "latitude"),
