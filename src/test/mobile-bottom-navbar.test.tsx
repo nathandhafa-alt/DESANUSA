@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MobileBottomNav } from "@/components/navigation/MobileBottomNavbar";
 
-const routerState = vi.hoisted(() => ({ pathname: "/" }));
+const routerState = vi.hoisted(() => ({ pathname: "/", navigate: vi.fn() }));
 const scrollState = vi.hoisted(() => ({ scrolled: false }));
 
 vi.mock("@tanstack/react-router", () => ({
@@ -35,6 +35,7 @@ vi.mock("@tanstack/react-router", () => ({
   }: {
     select: (state: { location: { pathname: string } }) => unknown;
   }) => select({ location: routerState }),
+  useNavigate: () => routerState.navigate,
 }));
 
 vi.mock("@/hooks/use-data", () => ({
@@ -44,6 +45,7 @@ vi.mock("@/hooks/use-data", () => ({
 describe("MobileBottomNav", () => {
   beforeEach(() => {
     routerState.pathname = "/";
+    routerState.navigate.mockReset();
     scrollState.scrolled = false;
   });
 
@@ -54,8 +56,8 @@ describe("MobileBottomNav", () => {
 
     const nav = screen.getByRole("navigation", { name: "Navigasi bawah seluler" });
     const toggle = screen.getByRole("button", { name: "Beranda — buka menu navigasi" });
-    const tray = nav.querySelector("#mobile-navigation-tray");
-    const rightTray = nav.querySelector("#mobile-navigation-tray-right");
+    const tray = nav.querySelector<HTMLElement>("#mobile-navigation-tray");
+    const rightTray = nav.querySelector<HTMLElement>("#mobile-navigation-tray-right");
 
     expect(tray).not.toBeNull();
     expect(tray).toHaveAttribute("aria-hidden", "true");
@@ -82,6 +84,15 @@ describe("MobileBottomNav", () => {
     expect(toggle).toHaveFocus();
   });
 
+  it("navigates to the main homepage when the center icon is double-clicked", () => {
+    routerState.pathname = "/umkm";
+    render(<MobileBottomNav />);
+
+    fireEvent.doubleClick(screen.getByRole("button", { name: "UMKM — buka menu navigasi" }));
+
+    expect(routerState.navigate).toHaveBeenCalledWith({ to: "/" });
+  });
+
   it("uses the village page destinations on village portals and closes on Escape", () => {
     routerState.pathname = "/desa/kedunggede/wisata";
     render(<MobileBottomNav variant="dark" villageSlug="kedunggede" />);
@@ -91,8 +102,8 @@ describe("MobileBottomNav", () => {
 
     fireEvent.click(toggle);
 
-    const leftTray = nav.querySelector("#mobile-navigation-tray");
-    const rightTray = nav.querySelector("#mobile-navigation-tray-right");
+    const leftTray = nav.querySelector<HTMLElement>("#mobile-navigation-tray");
+    const rightTray = nav.querySelector<HTMLElement>("#mobile-navigation-tray-right");
     expect(leftTray).toHaveAttribute("aria-label", "Navigasi halaman desa");
     expect([
       ...within(leftTray!).getAllByRole("link"),

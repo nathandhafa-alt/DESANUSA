@@ -1,4 +1,4 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Compass, Home, Info, MapPin, Newspaper, Sparkles, Store, TrendingUp } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { useScrolled } from "@/hooks/use-data";
@@ -115,6 +115,7 @@ export function MobileBottomNav({
   const villageMode = dark && Boolean(villageSlug);
   const floating = !dark && overlay && !scrolled;
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -226,6 +227,10 @@ export function MobileBottomNav({
           aria-expanded={menuOpen}
           aria-controls="mobile-navigation-tray mobile-navigation-tray-right"
           onClick={() => setMenuOpen((open) => !open)}
+          onDoubleClick={() => {
+            setMenuOpen(false);
+            void navigate({ to: "/" });
+          }}
           className={cn(
             "absolute left-1/2 top-1 z-20 flex size-[60px] -translate-x-1/2 items-center justify-center rounded-full border-[3px] transition-[background-color,transform] duration-150 hover:-translate-y-px active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
             dark
