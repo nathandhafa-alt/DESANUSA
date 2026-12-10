@@ -1,5 +1,7 @@
 import {
   Bell,
+  Briefcase,
+  CalendarDays,
   Building2,
   ClipboardCheck,
   Handshake,
@@ -14,6 +16,8 @@ import { AdminOverview } from "@/components/dashboard/AdminOverview";
 import { DatabaseCrudPage } from "@/components/dashboard/DatabaseCrudPage";
 import { NotificationsPage } from "@/components/dashboard/NotificationsPage";
 import { InvestmentProposalReviewPage } from "@/components/dashboard/InvestmentProposalReviewPage";
+import { PartnershipMeetingsPage } from "@/components/dashboard/PartnershipMeetingsPage";
+import { PartnershipProjectsPage } from "@/components/dashboard/PartnershipProjectsPage";
 import {
   newsCrud,
   opportunityCrud,
@@ -62,6 +66,18 @@ export const menu: MenuItem[] = [
     label: "Proposal Kemitraan",
     icon: ClipboardCheck,
     component: InvestmentProposalReviewPage,
+  },
+  {
+    key: "pertemuan",
+    label: "Jadwal Pertemuan",
+    icon: CalendarDays,
+    component: PartnershipMeetingsPage,
+  },
+  {
+    key: "proyek",
+    label: "Proyek Kemitraan",
+    icon: Briefcase,
+    component: PartnershipProjectsPage,
   },
   {
     key: "berita",

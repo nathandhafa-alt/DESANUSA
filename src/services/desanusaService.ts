@@ -163,6 +163,42 @@ export interface ApiInvestmentSubmission {
   execution_plan?: string | null;
   support_form?: string | null;
   latest_status_note?: string | null;
+  opportunity_status?: string | null;
+}
+
+export type ApiMeetingStatus = "proposed" | "confirmed" | "rescheduled" | "completed" | "cancelled";
+
+export interface ApiPartnershipMeeting {
+  id: number | string;
+  submission_id: number | string;
+  proposal_title: string;
+  opportunity_title: string;
+  village_name: string;
+  organization_name?: string | null;
+  contact_phone?: string | null;
+  title: string;
+  scheduled_at: string;
+  location_or_link?: string | null;
+  agenda?: string | null;
+  status: ApiMeetingStatus;
+}
+
+export type ApiProjectStatus = "planning" | "in_progress" | "on_hold" | "completed" | "cancelled";
+
+export interface ApiPartnershipProject {
+  id: number | string;
+  submission_id: number | string;
+  proposal_title: string;
+  opportunity_title: string;
+  village_name: string;
+  organization_name?: string | null;
+  contact_phone?: string | null;
+  title: string;
+  description?: string | null;
+  start_date?: string | null;
+  target_end_date?: string | null;
+  duration_period?: string | null;
+  status: ApiProjectStatus;
 }
 
 export interface LoginResponseData {
@@ -372,13 +408,10 @@ export const authService = {
     new_password: string;
     new_password_confirmation: string;
   }): Promise<void> {
-    const response = await apiFetch<ApiResponse<unknown> | { success: boolean }>(
-      "/auth/password",
-      {
-        method: "POST",
-        body: JSON.stringify(payload),
-      },
-    );
+    const response = await apiFetch<ApiResponse<unknown> | { success: boolean }>("/auth/password", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
     const result = extractItem<{ success?: boolean }>(response);
     if (!result?.success) {
       throw new ApiException("Kata sandi gagal diubah.", 502);
@@ -398,10 +431,7 @@ export const authService = {
 export const desanusaService = {
   async getVillages(params?: Record<string, string | number>): Promise<ApiVillage[]> {
     const queryParams = new URLSearchParams(
-      Object.entries({ per_page: 100, ...params }).map(([key, value]) => [
-        key,
-        String(value),
-      ]),
+      Object.entries({ per_page: 100, ...params }).map(([key, value]) => [key, String(value)]),
     );
     const villages: ApiVillage[] = [];
     const firstPage = Number(params?.page ?? 1);
@@ -612,10 +642,13 @@ export const desanusaService = {
       support_form?: string;
     },
   ): Promise<ApiInvestmentSubmission> {
-    const response = await apiFetch<unknown>(`/opportunities/${encodeURIComponent(opportunityId)}/submissions`, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
+    const response = await apiFetch<unknown>(
+      `/opportunities/${encodeURIComponent(opportunityId)}/submissions`,
+      {
+        method: "POST",
+        body: JSON.stringify(payload),
+      },
+    );
     const submission = extractItem<ApiInvestmentSubmission>(response);
     if (submission?.id === undefined || submission?.id === null) {
       throw new ApiException("Respons pengajuan proposal dari server tidak lengkap.", 502);
@@ -642,5 +675,81 @@ export const desanusaService = {
       throw new ApiException("Respons pembaruan status proposal tidak lengkap.", 502);
     }
     return submission;
+  },
+
+  async closeInvestmentOpportunity(submissionId: string): Promise<void> {
+    await apiFetch<unknown>(`/submissions/${encodeURIComponent(submissionId)}/close-opportunity`, {
+      method: "POST",
+    });
+  },
+
+  async getPartnershipMeetings(): Promise<ApiPartnershipMeeting[]> {
+    return extractList<ApiPartnershipMeeting>(await apiFetch<unknown>("/meetings"));
+  },
+
+  async proposePartnershipMeeting(
+    submissionId: string,
+    payload: {
+      title: string;
+      scheduled_at: string;
+      location_or_link?: string;
+      agenda?: string;
+    },
+  ): Promise<void> {
+    await apiFetch<unknown>(`/submissions/${encodeURIComponent(submissionId)}/meetings`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updatePartnershipMeeting(
+    meetingId: string,
+    payload: {
+      status: ApiMeetingStatus;
+      scheduled_at?: string;
+      location_or_link?: string;
+      agenda?: string;
+    },
+  ): Promise<void> {
+    await apiFetch<unknown>(`/meetings/${encodeURIComponent(meetingId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async getPartnershipProjects(): Promise<ApiPartnershipProject[]> {
+    return extractList<ApiPartnershipProject>(await apiFetch<unknown>("/projects"));
+  },
+
+  async createPartnershipProject(
+    submissionId: string,
+    payload: {
+      title: string;
+      description?: string;
+      start_date?: string;
+      target_end_date?: string;
+      duration_period?: string;
+    },
+  ): Promise<void> {
+    await apiFetch<unknown>(`/submissions/${encodeURIComponent(submissionId)}/projects`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updatePartnershipProject(
+    projectId: string,
+    payload: {
+      title?: string;
+      description?: string | null;
+      start_date?: string | null;
+      target_end_date?: string | null;
+      status?: ApiProjectStatus;
+    },
+  ): Promise<void> {
+    await apiFetch<unknown>(`/projects/${encodeURIComponent(projectId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
   },
 };

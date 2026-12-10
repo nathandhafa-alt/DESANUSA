@@ -1,9 +1,9 @@
+import { ImageOff } from "lucide-react";
 import { useState } from "react";
 import { imgUrl } from "@/data/mock/images";
-import { images } from "@/data/mock/images";
 import { cn } from "@/lib/utils";
 
-/** Image that resolves a library key (or uploaded data URL) and lazy-loads. */
+/** Loads a stored image and shows a neutral placeholder instead of an unrelated mock photo. */
 export function Photo({
   src,
   alt,
@@ -16,18 +16,29 @@ export function Photo({
   eager?: boolean;
 }) {
   const resolvedSrc = imgUrl(src);
-  const fallbackSrc = images["hero-jateng"] ?? "";
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
-  const imageSrc = failedSrc === resolvedSrc ? fallbackSrc : resolvedSrc;
+  const unavailable = !resolvedSrc || failedSrc === resolvedSrc;
 
-  return (
+  return unavailable ? (
+    <div
+      role="img"
+      aria-label={`${alt}: foto tidak tersedia`}
+      className={cn(
+        "flex h-full w-full items-center justify-center gap-2 bg-muted text-sm text-muted-foreground",
+        className,
+      )}
+    >
+      <ImageOff className="size-5 shrink-0" aria-hidden="true" />
+      <span>Foto tidak tersedia</span>
+    </div>
+  ) : (
     <img
-      src={imageSrc}
+      src={resolvedSrc}
       alt={alt}
       loading={eager ? "eager" : "lazy"}
       decoding="async"
       onError={() => {
-        if (imageSrc !== fallbackSrc) setFailedSrc(resolvedSrc);
+        setFailedSrc(resolvedSrc);
       }}
       className={cn("block h-full w-full max-w-full object-cover", className)}
     />

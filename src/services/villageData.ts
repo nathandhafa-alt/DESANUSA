@@ -43,8 +43,13 @@ export function publicImageUrl(value: unknown): string {
   const image = text(value);
   if (!image) return "";
   if (image.startsWith("data:image/") || /^https?:\/\//i.test(image)) return image;
-  if (!/^(tourism|villages|umkm|products|news|opportunities)\/[a-f0-9-]+\.jpg$/i.test(image)) return "";
-  return `${API_BASE_URL}/media/${image.split("/").map(encodeURIComponent).join("/")}`;
+  const storedPath = image
+    .replace(/^\/+/, "")
+    .replace(/^(?:storage\/app\/public\/|storage\/|public\/|api\/media\/|media\/)/i, "");
+  if (!/^(tourism|villages|umkm|products|news|opportunities)\/[a-f0-9-]+\.jpg$/i.test(storedPath)) {
+    return "";
+  }
+  return `${API_BASE_URL}/media/${storedPath.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 function missionItems(value: ApiVillage["mission"]): string[] {
@@ -77,7 +82,11 @@ export function mapApiVillageToDomain(village: ApiVillage): Village {
     history: text(village.history),
     vision: text(village.vision),
     mission: missionItems(village.mission),
-    geography: [district && `Kecamatan ${district}`, regency && formatRegencyName(regency), province]
+    geography: [
+      district && `Kecamatan ${district}`,
+      regency && formatRegencyName(regency),
+      province,
+    ]
       .filter(Boolean)
       .join(", "),
     boundaries: { utara: "", selatan: "", timur: "", barat: "" },
@@ -198,10 +207,7 @@ export function mapApiOpportunityToDomain(item: ApiOpportunity): Opportunity {
     cooperation: text(item.cooperation_scheme) || "Kemitraan",
     description: text(item.description),
     image: publicImageUrl(item.image),
-    value:
-      estimatedCost > 0
-        ? `Rp ${estimatedCost.toLocaleString("id-ID")}`
-        : "Belum ditentukan",
+    value: estimatedCost > 0 ? `Rp ${estimatedCost.toLocaleString("id-ID")}` : "Belum ditentukan",
     conditions: text(item.current_condition),
     development: text(item.potential_summary),
     needs: textItems(item.needs_summary),

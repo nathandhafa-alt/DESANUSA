@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, Phone, RefreshCw } from "lucide-react";
+import { Archive, Check, Phone, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/common/States";
 import { PageHeader, Panel } from "@/components/dashboard/PageHeader";
@@ -86,6 +86,20 @@ export function InvestmentProposalReviewPage() {
       await refresh();
     } catch (reason) {
       toast.error(reason instanceof Error ? reason.message : "Status proposal gagal diperbarui.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function closeOpportunity() {
+    if (!selected) return;
+    setSaving(true);
+    try {
+      await desanusaService.closeInvestmentOpportunity(String(selected.id));
+      toast.success("Peluang ditutup dan tetap tampil di halaman umum.");
+      await refresh();
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Peluang gagal ditutup.");
     } finally {
       setSaving(false);
     }
@@ -251,6 +265,22 @@ export function InvestmentProposalReviewPage() {
                     >
                       Tolak proposal
                     </Button>
+                  )}
+                  {selected.status === "accepted" &&
+                    selected.opportunity_status === "published" && (
+                      <Button
+                        variant="outline"
+                        disabled={saving}
+                        onClick={() => void closeOpportunity()}
+                      >
+                        <Archive className="size-4" />
+                        Tutup peluang investasi
+                      </Button>
+                    )}
+                  {selected.opportunity_status === "closed" && (
+                    <span className="inline-flex items-center rounded-full bg-secondary px-3 py-2 text-sm font-medium">
+                      Peluang sudah ditutup dan tampil di halaman umum
+                    </span>
                   )}
                 </div>
                 {selected.status === "accepted" && (

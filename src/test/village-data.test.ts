@@ -74,6 +74,17 @@ describe("API-backed village data", () => {
     );
   });
 
+  it("resolves Laravel media paths without substituting demo image keys", () => {
+    const storedPhoto = "villages/7c12f206-6db8-4d12-8d42-6a1350e54283.jpg";
+    expect(publicImageUrl(`storage/app/public/${storedPhoto}`)).toMatch(
+      /\/api\/media\/villages\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/,
+    );
+    expect(publicImageUrl(`/api/media/${storedPhoto}`)).toMatch(
+      /\/api\/media\/villages\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/,
+    );
+    expect(publicImageUrl("kemuning")).toBe("");
+  });
+
   it("maps approved village potentials into public cards", () => {
     const potential = mapApiPotentialToDomain({
       id: 25,

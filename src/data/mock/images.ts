@@ -42,9 +42,9 @@ export const imageLabels: Record<string, string> = {
 
 export const imageKeys = Object.keys(imageLabels);
 
-/** Resolve an image key (or a full/data URL from an upload) to something an <img> can load. */
+/** Resolve a bundled image key or uploaded image URL without substituting unrelated images. */
 export function imgUrl(key: string | undefined): string {
-  if (!key) return images["hero-jateng"] ?? "";
+  if (!key) return "";
   if (key.startsWith("http") || key.startsWith("data:") || key.startsWith("/")) return key;
-  return images[key] ?? images["hero-jateng"] ?? "";
+  return images[key] ?? "";
 }
