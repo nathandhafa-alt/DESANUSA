@@ -12,7 +12,6 @@ import {
   MapPin,
   Mountain,
   Search,
-  ShieldCheck,
   Sparkles,
   Store,
 } from "lucide-react";
@@ -816,41 +815,4 @@ export function NewsDetail({ id }: { id: string }) {
   }
 
   return <NewsArticlePage item={item} village={village} />;
-}
-
-export function AboutPage() {
-  return (
-    <PageShell title="Menghubungkan Potensi Desa" eyebrow="Tentang DESANUSA">
-      <div className="grid gap-8 lg:grid-cols-2">
-        <div className="space-y-5 text-lg leading-relaxed text-muted-foreground">
-          <p>
-            DESANUSA adalah platform publik untuk menjelajahi desa, mempertemukan produk lokal, dan
-            memfasilitasi kolaborasi pembangunan Jawa Tengah.
-          </p>
-          <p>
-            DESANUSA bukan lembaga pemberi izin investasi. Setiap kemitraan tetap melalui
-            musyawarah, verifikasi, dan prosedur resmi pemerintah desa serta mitra terkait.
-          </p>
-        </div>
-        <Photo
-          src="hero-jateng"
-          alt="Pemandangan Jawa Tengah"
-          className="aspect-[4/3] rounded-3xl"
-        />
-      </div>
-      <div className="mt-12 grid gap-5 md:grid-cols-3">
-        {[
-          { icon: MapPin, title: "Discover", text: "Temukan desa dan kekayaan lokal." },
-          { icon: ShieldCheck, title: "Connect", text: "Hubungkan warga, UMKM, dan mitra." },
-          { icon: Building2, title: "Develop", text: "Fasilitasi proposal dan pemantauan dampak." },
-        ].map((p) => (
-          <div key={p.title} className="rounded-3xl border border-border bg-card p-6">
-            <p.icon className="size-7 text-primary" />
-            <h2 className="mt-5 display text-3xl">{p.title}</h2>
-            <p className="mt-2 text-sm text-muted-foreground">{p.text}</p>
-          </div>
-        ))}
-      </div>
-    </PageShell>
-  );
 }
