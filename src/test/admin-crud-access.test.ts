@@ -37,16 +37,9 @@ describe("database-backed admin permissions", () => {
   it("gives Super Admin the village content-management screens", () => {
     const keys = superAdminMenu.map((item) => item.key);
     expect(keys).toEqual(
-      expect.arrayContaining([
-        "profil-desa",
-        "potensi",
-        "destinasi",
-        "umkm",
-        "peluang",
-        "berita",
-        "staf",
-      ]),
+      expect.arrayContaining(["desa", "potensi", "destinasi", "umkm", "peluang", "berita", "staf"]),
     );
+    expect(keys).not.toContain("profil-desa");
   });
 
   it("omits the opportunity category from investment forms", () => {

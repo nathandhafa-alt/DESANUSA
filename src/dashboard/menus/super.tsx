@@ -20,10 +20,9 @@ import { AdminContentReviewPage } from "@/components/dashboard/AdminContentRevie
 import { InvestmentProposalReviewPage } from "@/components/dashboard/InvestmentProposalReviewPage";
 import { PartnershipMeetingsPage } from "@/components/dashboard/PartnershipMeetingsPage";
 import { PartnershipProjectsPage } from "@/components/dashboard/PartnershipProjectsPage";
+import { VillageManagementPage } from "@/components/dashboard/VillageManagementPage";
 import {
   villageAccountCrud,
-  villageMasterCrud,
-  villageProfileCrud,
   tourismCrud,
   potentialCrud,
   opportunityCrud,
@@ -46,13 +45,7 @@ export const menu: MenuItem[] = [
     key: "desa",
     label: "Manajemen Desa",
     icon: Building2,
-    component: () => <DatabaseCrudPage config={villageMasterCrud} />,
-  },
-  {
-    key: "profil-desa",
-    label: "Profil Desa",
-    icon: Building2,
-    component: () => <DatabaseCrudPage config={villageProfileCrud} />,
+    component: VillageManagementPage,
   },
   {
     key: "potensi",
