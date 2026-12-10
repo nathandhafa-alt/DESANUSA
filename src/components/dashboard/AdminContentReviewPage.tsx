@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Check, ClipboardCheck, RefreshCw, X } from "lucide-react";
 import { toast } from "sonner";
 import { DataTable, type Column } from "@/components/common/DataTable";
@@ -102,8 +102,10 @@ export function AdminContentReviewPage() {
   const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [issuedAccount, setIssuedAccount] = useState<IssuedVillageAccount | null>(null);
+  const requestId = useRef(0);
 
   const load = useCallback(async () => {
+    const currentRequestId = ++requestId.current;
     setLoading(true);
     setError("");
     try {
@@ -111,16 +113,32 @@ export function AdminContentReviewPage() {
       if (!response.success || !Array.isArray(response.data)) {
         throw new ApiException("Server tidak mengembalikan daftar konten.", 502);
       }
-      setSubmissions(response.data);
+      if (requestId.current === currentRequestId) setSubmissions(response.data);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "Daftar persetujuan tidak dapat dimuat.");
+      if (requestId.current === currentRequestId) {
+        setError(
+          reason instanceof Error ? reason.message : "Daftar persetujuan tidak dapat dimuat.",
+        );
+      }
     } finally {
-      setLoading(false);
+      if (requestId.current === currentRequestId) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
     void load();
+    const refreshWhenActive = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    const timer = window.setInterval(refreshWhenActive, 30_000);
+    window.addEventListener("focus", refreshWhenActive);
+    document.addEventListener("visibilitychange", refreshWhenActive);
+    return () => {
+      requestId.current += 1;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshWhenActive);
+      document.removeEventListener("visibilitychange", refreshWhenActive);
+    };
   }, [load]);
 
   async function review(decision: "approve" | "reject") {

@@ -89,6 +89,22 @@ describe("database-backed admin permissions", () => {
     expect(editFields.find((field) => field.name === "maps_url")?.required).toBe(false);
   });
 
+  it("requires a village photo on create and when an existing village has no photo", () => {
+    const createImage = villageMasterCrud
+      .fields(user("super"))
+      .find((field) => field.name === "image");
+    const editWithoutImage = villageMasterCrud
+      .fields(user("super"), { id: "village-1" })
+      .find((field) => field.name === "image");
+    const editWithImage = villageMasterCrud
+      .fields(user("super"), { id: "village-1", image: "villages/photo.jpg" })
+      .find((field) => field.name === "image");
+
+    expect(createImage).toMatchObject({ type: "image", required: true });
+    expect(editWithoutImage).toMatchObject({ type: "image", required: true });
+    expect(editWithImage).toMatchObject({ type: "image", required: false });
+  });
+
   it("requires complete, valid map coordinates for both village forms", () => {
     const values = {
       province_id: "1",

@@ -418,6 +418,13 @@ export const villageMasterCrud: DatabaseCrudConfig = {
       help: "Daftar kecamatan akan menyesuaikan kabupaten/kota yang dipilih.",
       loadOptions: districtOptions,
     },
+    {
+      name: "image",
+      label: "Foto desa",
+      type: "image",
+      required: !row || !String(row.image ?? "").trim(),
+      help: "Foto wajib diunggah saat menambahkan desa. Desa yang belum memiliki foto juga wajib melengkapinya.",
+    },
     { name: "history", label: "Sejarah desa", type: "textarea" },
     { name: "vision", label: "Visi", type: "textarea" },
     { name: "mission", label: "Misi", type: "textarea" },
@@ -474,6 +481,7 @@ export const villageMasterCrud: DatabaseCrudConfig = {
       province_id: numberOrNull(values, "province_id"),
       regency_id: numberOrNull(values, "regency_id"),
       district_id: numberOrNull(values, "district_id"),
+      image: stringValue(values, "image"),
       history: stringValue(values, "history") || null,
       vision: stringValue(values, "vision") || null,
       mission: stringValue(values, "mission") || null,
@@ -503,6 +511,9 @@ export const villageMasterCrud: DatabaseCrudConfig = {
       population_count: numberOrNull(values, "population_count"),
       hamlet_count: numberOrNull(values, "hamlet_count"),
       address: stringValue(values, "address"),
+      ...(stringValue(values, "image").startsWith("data:image/")
+        ? { image: stringValue(values, "image") }
+        : {}),
       ...(stringValue(values, "maps_url") ? { maps_url: stringValue(values, "maps_url") } : {}),
       contact_phone: stringValue(values, "contact_phone") || null,
       contact_email: stringValue(values, "contact_email") || null,

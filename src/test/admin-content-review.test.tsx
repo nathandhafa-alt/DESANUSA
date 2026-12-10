@@ -18,7 +18,7 @@ vi.mock("sonner", () => ({
 
 import { AdminContentReviewPage } from "@/components/dashboard/AdminContentReviewPage";
 
-describe("admin news review", () => {
+describe("admin content review", () => {
   beforeEach(() => {
     mocks.apiFetch.mockReset().mockResolvedValue({
       success: true,
@@ -50,5 +50,57 @@ describe("admin news review", () => {
     await waitFor(() => {
       expect(screen.getByText("Isi lengkap berita desa yang akan dipublikasikan.")).toBeVisible();
     });
+  });
+
+  it("shows pending tourism submissions returned from the database approval queue", async () => {
+    mocks.apiFetch.mockResolvedValueOnce({
+      success: true,
+      data: [
+        {
+          id: "42",
+          type: "destinasi",
+          title: "Bukit Desa Uji",
+          village_name: "Desa Uji",
+          village_id: 3,
+          status: "review",
+          created_at: "2026-12-10T08:00:00Z",
+          content: {
+            name: "Bukit Desa Uji",
+            submission_note: "Mohon tinjau destinasi.",
+          },
+        },
+      ],
+    });
+
+    render(<AdminContentReviewPage />);
+
+    expect(await screen.findByText("Bukit Desa Uji")).toBeVisible();
+    expect(mocks.apiFetch).toHaveBeenCalledWith("/admin/content-submissions");
+  });
+
+  it("refreshes the approval queue when the page regains focus", async () => {
+    mocks.apiFetch.mockResolvedValueOnce({ success: true, data: [] }).mockResolvedValueOnce({
+      success: true,
+      data: [
+        {
+          id: "43",
+          type: "destinasi",
+          title: "Destinasi Baru",
+          village_name: "Desa Uji",
+          village_id: 3,
+          status: "review",
+          created_at: "2026-12-10T08:00:00Z",
+          content: { name: "Destinasi Baru" },
+        },
+      ],
+    });
+
+    render(<AdminContentReviewPage />);
+    expect(await screen.findByText("Tidak ada konten menunggu")).toBeVisible();
+
+    window.dispatchEvent(new Event("focus"));
+
+    expect(await screen.findByText("Destinasi Baru")).toBeVisible();
+    expect(mocks.apiFetch).toHaveBeenCalledTimes(2);
   });
 });
