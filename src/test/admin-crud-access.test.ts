@@ -53,6 +53,13 @@ describe("database-backed admin permissions", () => {
     expect(opportunityCrud.fields(user("desa")).map((field) => field.name)).not.toContain(
       "investment_category_id",
     );
+    expect(
+      opportunityCrud.fields(user("desa")).find((field) => field.name === "image"),
+    ).toMatchObject({ type: "image", required: true });
+    expect(
+      opportunityCrud.fields(user("desa"), { id: "opportunity-1", image: "opportunities/example.jpg" })
+        .find((field) => field.name === "image"),
+    ).toMatchObject({ type: "image", required: false });
   });
 
   it("keeps village accounts in account management and requires one public email", () => {

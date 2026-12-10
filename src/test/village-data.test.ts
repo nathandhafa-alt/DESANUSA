@@ -141,6 +141,7 @@ describe("API-backed village data", () => {
       id: 51,
       village_id: 17,
       title: "Kemitraan Agrowisata",
+      image: "opportunities/7c12f206-6db8-4d12-8d42-6a1350e54283.jpg",
       category_name: "Pariwisata",
       description: "Pengembangan wisata kebun.",
       current_condition: "Lahan tersedia",
@@ -164,6 +165,9 @@ describe("API-backed village data", () => {
       id: "51",
       villageId: "17",
       category: "Pariwisata",
+      image: expect.stringMatching(
+        /\/api\/media\/opportunities\/7c12f206-6db8-4d12-8d42-6a1350e54283\.jpg$/,
+      ),
       value: "Rp 1.250.000",
       needs: ["Pendampingan pemasaran", "Peralatan"],
       status: "Terbuka",

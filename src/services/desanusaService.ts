@@ -111,6 +111,7 @@ export interface ApiOpportunity {
   id: number | string;
   village_id: number | string;
   title: string;
+  image?: string | null;
   category_name?: string | null;
   description?: string | null;
   current_condition?: string | null;

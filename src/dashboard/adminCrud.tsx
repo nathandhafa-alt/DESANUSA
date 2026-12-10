@@ -1113,6 +1113,13 @@ export const potentialCrud: DatabaseCrudConfig = {
 const opportunityCreateFields: DatabaseCrudField[] = [
   { name: "title", label: "Nama peluang", required: true },
   villageField,
+  {
+    name: "image",
+    label: "Foto kemitraan",
+    type: "image",
+    required: true,
+    help: "Unggah foto JPEG untuk kemitraan ini.",
+  },
   { name: "description", label: "Deskripsi", type: "textarea" },
   { name: "cooperation_scheme", label: "Skema kerja sama" },
   { name: "estimated_cost", label: "Estimasi biaya", type: "number", min: 0 },
@@ -1121,7 +1128,7 @@ const opportunityCreateFields: DatabaseCrudField[] = [
 
 const opportunityEditFields = opportunityCreateFields.filter(
   (field) => field.name !== "village_id",
-);
+).map((field) => (field.name === "image" ? { ...field, required: false } : field));
 
 export const opportunityCrud: DatabaseCrudConfig = {
   title: "Peluang Investasi",
@@ -1149,6 +1156,7 @@ export const opportunityCrud: DatabaseCrudConfig = {
     await mutate("/opportunities", "POST", {
       title: stringValue(values, "title"),
       village_id: numberOrNull(values, "village_id"),
+      image: stringValue(values, "image"),
       description: stringValue(values, "description") || null,
       cooperation_scheme: stringValue(values, "cooperation_scheme") || null,
       estimated_cost: numberOrNull(values, "estimated_cost"),
@@ -1159,6 +1167,9 @@ export const opportunityCrud: DatabaseCrudConfig = {
   update: async (id, values) => {
     await mutate(`/opportunities/${id}`, "PUT", {
       title: stringValue(values, "title"),
+      ...(stringValue(values, "image").startsWith("data:image/")
+        ? { image: stringValue(values, "image") }
+        : {}),
       description: stringValue(values, "description") || null,
       cooperation_scheme: stringValue(values, "cooperation_scheme") || null,
       estimated_cost: numberOrNull(values, "estimated_cost"),

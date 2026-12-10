@@ -43,7 +43,7 @@ export function publicImageUrl(value: unknown): string {
   const image = text(value);
   if (!image) return "";
   if (image.startsWith("data:image/") || /^https?:\/\//i.test(image)) return image;
-  if (!/^(tourism|villages|umkm|products|news)\/[a-f0-9-]+\.jpg$/i.test(image)) return "";
+  if (!/^(tourism|villages|umkm|products|news|opportunities)\/[a-f0-9-]+\.jpg$/i.test(image)) return "";
   return `${API_BASE_URL}/media/${image.split("/").map(encodeURIComponent).join("/")}`;
 }
 
@@ -197,7 +197,7 @@ export function mapApiOpportunityToDomain(item: ApiOpportunity): Opportunity {
     category: text(item.category_name) || "Investasi & Kemitraan",
     cooperation: text(item.cooperation_scheme) || "Kemitraan",
     description: text(item.description),
-    image: "",
+    image: publicImageUrl(item.image),
     value:
       estimatedCost > 0
         ? `Rp ${estimatedCost.toLocaleString("id-ID")}`
