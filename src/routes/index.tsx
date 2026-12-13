@@ -212,22 +212,34 @@ function Index() {
       <FeaturedVillages villages={publishedVillages} />
 
       {/* 4. Categories */}
-      <section className="bg-card py-20">
+      <section className="bg-background py-10 md:bg-card md:py-20">
         <div className="container-page">
-          <SectionHeading eyebrow="Jelajah menurut minat" title="Mulai dari yang Anda cari" />
-          <div className="no-scrollbar -mx-5 flex gap-4 overflow-x-auto px-5 md:mx-0 md:grid md:grid-cols-3 md:px-0 lg:grid-cols-6">
+          <div className="mb-5 space-y-1.5 md:mb-14 md:space-y-0">
+            <p className="eyebrow mb-2 text-gold md:mb-4">Jelajah menurut minat</p>
+            <h2 className="display text-[26px] leading-8 text-foreground md:text-5xl lg:text-6xl">
+              Mulai dari yang Anda cari
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 items-stretch gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-6">
             {CATEGORIES.map((c, i) => (
-              <Reveal key={c.label} delay={i * 0.05} className="w-44 shrink-0 md:w-auto">
+              <Reveal key={c.label} delay={i * 0.05} className="h-full">
                 <Link
                   to={c.to}
-                  className="group flex h-full flex-col gap-8 rounded-3xl border border-border bg-background p-5 transition duration-500 hover:-translate-y-1 hover:border-primary hover:shadow-soft"
+                  className="group flex h-full min-h-[148px] flex-col justify-between gap-4 rounded-xl border border-border bg-card p-4 shadow-[0_6px_20px_-10px_rgba(29,27,24,0.08)] transition-colors duration-150 hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary md:min-h-0 md:gap-8 md:rounded-3xl md:bg-background md:p-5 md:shadow-none md:transition md:duration-500 md:hover:-translate-y-1 md:hover:border-primary md:hover:shadow-soft"
                 >
-                  <span className="flex size-12 items-center justify-center rounded-full bg-secondary text-primary transition group-hover:bg-primary group-hover:text-primary-foreground">
-                    <c.icon className="size-5" />
+                  <span className="flex w-full items-center justify-between">
+                    <span className="flex size-10 items-center justify-center rounded-full bg-secondary text-primary">
+                      <c.icon className="size-5" />
+                    </span>
+                    <ArrowRight className="size-4 text-muted-foreground transition-colors group-hover:text-primary" />
                   </span>
-                  <span>
-                    <span className="display block text-2xl text-foreground">{c.label}</span>
-                    <span className="mt-1 block text-sm text-muted-foreground">{c.text}</span>
+                  <span className="space-y-1">
+                    <span className="display block text-xl leading-6 text-foreground md:text-2xl">
+                      {c.label}
+                    </span>
+                    <span className="block text-xs leading-relaxed text-muted-foreground md:text-sm">
+                      {c.text}
+                    </span>
                   </span>
                 </Link>
               </Reveal>
