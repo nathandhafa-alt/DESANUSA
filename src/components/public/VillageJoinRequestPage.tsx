@@ -179,11 +179,18 @@ export function VillageJoinRequestPage() {
       toast.error("Lengkapi nama desa dan kode wilayah resmi.");
       return;
     }
+    if (
+      newVillageMode &&
+      (!requesterName.trim() || !requesterEmail.trim() || !requesterPosition.trim())
+    ) {
+      toast.error("Lengkapi nama, jabatan, dan email perwakilan desa.");
+      return;
+    }
     if (!newVillageMode && !villageId) {
       toast.error("Pilih desa yang akan mengajukan akun.");
       return;
     }
-    if (!newVillageMode && !isGoogleMapsLink(mapsUrl)) {
+    if (!isGoogleMapsLink(mapsUrl)) {
       toast.error("Masukkan tautan lokasi dari Google Maps dengan awalan https://.");
       return;
     }
@@ -204,7 +211,7 @@ export function VillageJoinRequestPage() {
     try {
       if (newVillageMode) {
         const response = await apiFetch<{ success: boolean; message?: string }>(
-          "/admin/village-registration-requests",
+          "/village-registration-requests/new",
           {
             method: "POST",
             body: JSON.stringify({
@@ -213,7 +220,12 @@ export function VillageJoinRequestPage() {
               district_id: Number(districtId),
               village_code: newVillageCode.trim(),
               village_name: newVillageName.trim(),
+              requester_name: requesterName.trim(),
+              requester_email: requesterEmail.trim(),
+              requester_phone: requesterPhone.trim() || null,
+              representative_position: requesterPosition.trim(),
               address: address.trim(),
+              maps_url: mapsUrl.trim(),
               latitude: lat,
               longitude: lng,
               contact_phone: contactPhone.trim() || null,
@@ -412,6 +424,36 @@ export function VillageJoinRequestPage() {
                     type="email"
                     value={contactEmail}
                     onChange={(event) => setContactEmail(event.target.value)}
+                  />
+                  <FormInput
+                    label="Nama perwakilan desa"
+                    required
+                    value={requesterName}
+                    onChange={(event) => setRequesterName(event.target.value)}
+                    autoComplete="name"
+                  />
+                  <FormInput
+                    label="Jabatan perwakilan"
+                    required
+                    placeholder="Contoh: Kepala Desa atau Sekretaris Desa"
+                    value={requesterPosition}
+                    onChange={(event) => setRequesterPosition(event.target.value)}
+                  />
+                  <FormInput
+                    label="Email untuk akun admin desa"
+                    type="email"
+                    required
+                    value={requesterEmail}
+                    onChange={(event) => setRequesterEmail(event.target.value)}
+                    autoComplete="email"
+                    help="Email ini akan menjadi nama pengguna jika pengajuan disetujui."
+                  />
+                  <FormInput
+                    label="Nomor telepon/WhatsApp perwakilan"
+                    type="tel"
+                    value={requesterPhone}
+                    onChange={(event) => setRequesterPhone(event.target.value)}
+                    autoComplete="tel"
                   />
                 </div>
               </section>

@@ -37,7 +37,7 @@ describe("village join request", () => {
           data: mocks.emptyVillageCatalog ? [] : [{ id: 11, code: "3303000001", name: "Desa Uji" }],
         });
       }
-      if (path === "/admin/village-registration-requests") {
+      if (path === "/village-registration-requests/new") {
         return Promise.resolve({
           success: true,
           message: "Pengajuan desa baru dikirim ke Super Admin.",
@@ -120,8 +120,22 @@ describe("village join request", () => {
     fireEvent.change(screen.getByLabelText(/Kode wilayah resmi/), {
       target: { value: "3303000002" },
     });
+    fireEvent.change(screen.getByLabelText(/Nama perwakilan desa/), {
+      target: { value: "Perwakilan Uji" },
+    });
+    fireEvent.change(screen.getByLabelText(/Jabatan perwakilan/), {
+      target: { value: "Kepala Desa" },
+    });
+    fireEvent.change(screen.getByLabelText(/Email untuk akun admin desa/), {
+      target: { value: "perwakilan-baru@example.test" },
+    });
     fireEvent.change(screen.getByLabelText(/Alamat kantor desa/), {
       target: { value: "Kantor Desa Baru Uji" },
+    });
+    fireEvent.change(screen.getByLabelText(/Tautan lokasi Google Maps/), {
+      target: {
+        value: "https://www.google.com/maps/search/?api=1&query=-7.2%2C110.4",
+      },
     });
     fireEvent.change(screen.getByLabelText(/Latitude/), { target: { value: "-7.2" } });
     fireEvent.change(screen.getByLabelText(/Longitude/), { target: { value: "110.4" } });
@@ -129,12 +143,25 @@ describe("village join request", () => {
 
     await waitFor(() => {
       expect(mocks.apiFetch).toHaveBeenCalledWith(
-        "/admin/village-registration-requests",
+        "/village-registration-requests/new",
         expect.objectContaining({
           method: "POST",
           body: expect.stringContaining('"village_name":"Desa Baru Uji"'),
         }),
       );
+    });
+    expect(
+      JSON.parse(
+        String(
+          mocks.apiFetch.mock.calls.find(
+            ([path]) => path === "/village-registration-requests/new",
+          )?.[1]?.body,
+        ),
+      ),
+    ).toMatchObject({
+      requester_name: "Perwakilan Uji",
+      requester_email: "perwakilan-baru@example.test",
+      maps_url: "https://www.google.com/maps/search/?api=1&query=-7.2%2C110.4",
     });
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Super Admin akan memeriksa pengajuan",
