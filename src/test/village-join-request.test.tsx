@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   apiFetch: vi.fn(),
   toastError: vi.fn(),
   toastSuccess: vi.fn(),
+  emptyVillageCatalog: false,
 }));
 
 vi.mock("@/lib/api", async () => {
@@ -33,7 +34,13 @@ describe("village join request", () => {
       if (path.startsWith("/village-catalog")) {
         return Promise.resolve({
           success: true,
-          data: [{ id: 11, code: "3303000001", name: "Desa Uji" }],
+          data: mocks.emptyVillageCatalog ? [] : [{ id: 11, code: "3303000001", name: "Desa Uji" }],
+        });
+      }
+      if (path === "/admin/village-registration-requests") {
+        return Promise.resolve({
+          success: true,
+          message: "Pengajuan desa baru dikirim ke Super Admin.",
         });
       }
       if (path === "/village-registration-requests") {
@@ -45,6 +52,7 @@ describe("village join request", () => {
       }
       return Promise.resolve({ success: true, data: [] });
     });
+    mocks.emptyVillageCatalog = false;
     mocks.toastError.mockReset();
     mocks.toastSuccess.mockReset();
   });
@@ -91,5 +99,45 @@ describe("village join request", () => {
       );
     });
     expect(screen.getByRole("status")).toHaveTextContent("sudah masuk ke antrean Super Admin");
+  });
+
+  it("replaces an empty village picker with the new-village request form", async () => {
+    mocks.emptyVillageCatalog = true;
+    render(<VillageJoinRequestPage />);
+
+    await screen.findByRole("option", { name: "Kabupaten Uji" });
+    fireEvent.change(screen.getByLabelText(/Kabupaten\/Kota/), { target: { value: "2" } });
+    await screen.findByRole("option", { name: "Kecamatan Uji" });
+    fireEvent.change(screen.getByLabelText(/Kecamatan/), { target: { value: "3" } });
+
+    fireEvent.click(await screen.findByRole("button", { name: "Desa Baru" }));
+    expect(screen.getByLabelText(/Nama desa\/kelurahan/)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/^Desa$/)).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/Nama desa\/kelurahan/), {
+      target: { value: "Desa Baru Uji" },
+    });
+    fireEvent.change(screen.getByLabelText(/Kode wilayah resmi/), {
+      target: { value: "3303000002" },
+    });
+    fireEvent.change(screen.getByLabelText(/Alamat kantor desa/), {
+      target: { value: "Kantor Desa Baru Uji" },
+    });
+    fireEvent.change(screen.getByLabelText(/Latitude/), { target: { value: "-7.2" } });
+    fireEvent.change(screen.getByLabelText(/Longitude/), { target: { value: "110.4" } });
+    fireEvent.click(screen.getByRole("button", { name: /Kirim pengajuan desa baru/ }));
+
+    await waitFor(() => {
+      expect(mocks.apiFetch).toHaveBeenCalledWith(
+        "/admin/village-registration-requests",
+        expect.objectContaining({
+          method: "POST",
+          body: expect.stringContaining('"village_name":"Desa Baru Uji"'),
+        }),
+      );
+    });
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Super Admin akan memeriksa pengajuan",
+    );
   });
 });

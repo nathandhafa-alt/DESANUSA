@@ -72,6 +72,12 @@ export function VillageJoinRequestPage() {
   const [regencyId, setRegencyId] = useState("");
   const [districtId, setDistrictId] = useState("");
   const [villageId, setVillageId] = useState("");
+  const [newVillageMode, setNewVillageMode] = useState(false);
+  const [newVillageName, setNewVillageName] = useState("");
+  const [newVillageCode, setNewVillageCode] = useState("");
+  const [newVillageReceipt, setNewVillageReceipt] = useState("");
+  const [contactPhone, setContactPhone] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
   const [requesterName, setRequesterName] = useState("");
   const [requesterPosition, setRequesterPosition] = useState("");
   const [requesterEmail, setRequesterEmail] = useState("");
@@ -165,11 +171,19 @@ export function VillageJoinRequestPage() {
     event.preventDefault();
     const lat = Number(latitude);
     const lng = Number(longitude);
-    if (!villageId) {
+    if (!provinceId || !regencyId || !districtId) {
+      toast.error("Pilih provinsi, kabupaten/kota, dan kecamatan terlebih dahulu.");
+      return;
+    }
+    if (newVillageMode && (!newVillageName.trim() || !newVillageCode.trim())) {
+      toast.error("Lengkapi nama desa dan kode wilayah resmi.");
+      return;
+    }
+    if (!newVillageMode && !villageId) {
       toast.error("Pilih desa yang akan mengajukan akun.");
       return;
     }
-    if (!isGoogleMapsLink(mapsUrl)) {
+    if (!newVillageMode && !isGoogleMapsLink(mapsUrl)) {
       toast.error("Masukkan tautan lokasi dari Google Maps dengan awalan https://.");
       return;
     }
@@ -188,6 +202,45 @@ export function VillageJoinRequestPage() {
 
     setSubmitting(true);
     try {
+      if (newVillageMode) {
+        const response = await apiFetch<{ success: boolean; message?: string }>(
+          "/admin/village-registration-requests",
+          {
+            method: "POST",
+            body: JSON.stringify({
+              province_id: Number(provinceId),
+              regency_id: Number(regencyId),
+              district_id: Number(districtId),
+              village_code: newVillageCode.trim(),
+              village_name: newVillageName.trim(),
+              address: address.trim(),
+              latitude: lat,
+              longitude: lng,
+              contact_phone: contactPhone.trim() || null,
+              contact_email: contactEmail.trim() || null,
+              history: null,
+              vision: null,
+              mission: null,
+            }),
+          },
+        );
+        if (!response.success) {
+          throw new ApiException(response.message || "Pengajuan desa baru gagal dikirim.", 502);
+        }
+        setNewVillageReceipt(response.message || `Pengajuan ${newVillageName.trim()} terkirim.`);
+        toast.success(response.message || "Pengajuan desa baru dikirim ke Super Admin.");
+        setNewVillageMode(false);
+        setNewVillageName("");
+        setNewVillageCode("");
+        setContactPhone("");
+        setContactEmail("");
+        setAddress("");
+        setMapsUrl("");
+        setLatitude("");
+        setLongitude("");
+        return;
+      }
+
       const response = await apiFetch<RequestResponse>("/village-registration-requests", {
         method: "POST",
         body: JSON.stringify({
@@ -216,6 +269,7 @@ export function VillageJoinRequestPage() {
       setMapsUrl("");
       setLatitude("");
       setLongitude("");
+      setNewVillageReceipt("");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Pengajuan desa gagal dikirim.");
     } finally {
@@ -227,8 +281,15 @@ export function VillageJoinRequestPage() {
     <>
       <PageHeader
         title="Ajukan akun desa"
-        description="Pilih desa yang sudah terdaftar, lengkapi kontak perwakilan dan lokasi Maps, lalu tunggu pemeriksaan Super Admin."
+        description="Pilih desa yang sudah terdaftar atau ajukan desa baru untuk diperiksa Super Admin."
       />
+      {newVillageReceipt && (
+        <Panel title="Pengajuan desa baru terkirim" className="mb-6">
+          <p role="status" className="text-sm">
+            {newVillageReceipt} Super Admin akan memeriksa pengajuan sebelum desa ditambahkan.
+          </p>
+        </Panel>
+      )}
       {receipt && (
         <Panel title="Pengajuan berhasil dikirim" className="mb-6">
           <div role="status" className="space-y-2 text-sm">
@@ -260,6 +321,11 @@ export function VillageJoinRequestPage() {
                 setRegencyId("");
                 setDistrictId("");
                 setVillageId("");
+                setNewVillageMode(false);
+                setNewVillageName("");
+                setNewVillageCode("");
+                setContactPhone("");
+                setContactEmail("");
               }}
               placeholder="Pilih provinsi"
             />
@@ -273,6 +339,11 @@ export function VillageJoinRequestPage() {
                 setRegencyId(event.target.value);
                 setDistrictId("");
                 setVillageId("");
+                setNewVillageMode(false);
+                setNewVillageName("");
+                setNewVillageCode("");
+                setContactPhone("");
+                setContactEmail("");
               }}
               placeholder="Pilih kabupaten/kota"
             />
@@ -285,62 +356,162 @@ export function VillageJoinRequestPage() {
               onChange={(event) => {
                 setDistrictId(event.target.value);
                 setVillageId("");
+                setNewVillageMode(false);
+                setNewVillageName("");
+                setNewVillageCode("");
+                setContactPhone("");
+                setContactEmail("");
               }}
               placeholder="Pilih kecamatan"
             />
           </div>
-          <FormSelect
-            label="Desa"
-            required
-            disabled={!districtId}
-            value={villageId}
-            options={villages.map((village) => ({
-              value: String(village.id),
-              label: `${village.name} · ${village.code}`,
-            }))}
-            onChange={(event) => setVillageId(event.target.value)}
-            placeholder={
-              districtId ? "Pilih desa yang belum memiliki akun" : "Pilih kecamatan dahulu"
-            }
-            help="Desa yang sudah memiliki akun atau sedang diajukan tidak muncul di daftar."
-          />
-          {districtId && villages.length === 0 && (
-            <p className="rounded-xl border border-border bg-muted/40 p-3 text-sm text-muted-foreground">
-              Tidak ada desa yang dapat diajukan pada kecamatan ini. Desa mungkin sudah memiliki
-              akun atau sedang menunggu persetujuan.
-            </p>
-          )}
-          <div className="grid gap-4 md:grid-cols-2">
-            <FormInput
-              label="Nama perwakilan desa"
-              required
-              value={requesterName}
-              onChange={(event) => setRequesterName(event.target.value)}
-              autoComplete="name"
-            />
-            <FormInput
-              label="Jabatan"
-              required
-              placeholder="Contoh: Kepala Desa atau Sekretaris Desa"
-              value={requesterPosition}
-              onChange={(event) => setRequesterPosition(event.target.value)}
-            />
-            <FormInput
-              label="Email untuk akun admin desa"
-              type="email"
-              required
-              value={requesterEmail}
-              onChange={(event) => setRequesterEmail(event.target.value)}
-              autoComplete="email"
-              help="Email ini akan menjadi nama pengguna jika pengajuan disetujui."
-            />
-            <FormInput
-              label="Nomor telepon/WhatsApp"
-              type="tel"
-              value={requesterPhone}
-              onChange={(event) => setRequesterPhone(event.target.value)}
-              autoComplete="tel"
-            />
+          <div id="new-village-request">
+            {newVillageMode ? (
+              <section className="space-y-4 rounded-xl border border-primary/20 bg-primary/5 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-semibold text-foreground">Ajukan desa baru</h2>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      Data akan ditinjau Super Admin sebelum desa ditambahkan.
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-expanded="true"
+                    aria-controls="new-village-request"
+                    onClick={() => setNewVillageMode(false)}
+                  >
+                    Pilih desa terdaftar
+                  </Button>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <FormInput
+                    label="Nama desa/kelurahan"
+                    required
+                    value={newVillageName}
+                    onChange={(event) => setNewVillageName(event.target.value)}
+                    autoComplete="address-level2"
+                  />
+                  <FormInput
+                    label="Kode wilayah resmi"
+                    required
+                    value={newVillageCode}
+                    onChange={(event) => setNewVillageCode(event.target.value.trim())}
+                    placeholder="Contoh: 3304162008"
+                    help="Gunakan kode desa/kelurahan resmi."
+                  />
+                  <FormInput
+                    label="Telepon kantor desa"
+                    type="tel"
+                    value={contactPhone}
+                    onChange={(event) => setContactPhone(event.target.value)}
+                  />
+                  <FormInput
+                    label="Email desa"
+                    type="email"
+                    value={contactEmail}
+                    onChange={(event) => setContactEmail(event.target.value)}
+                  />
+                </div>
+              </section>
+            ) : (
+              <>
+                {districtId && villages.length > 0 ? (
+                  <FormSelect
+                    label="Desa"
+                    required
+                    value={villageId}
+                    options={villages.map((village) => ({
+                      value: String(village.id),
+                      label: `${village.name} · ${village.code}`,
+                    }))}
+                    onChange={(event) => setVillageId(event.target.value)}
+                    placeholder="Pilih desa yang belum memiliki akun"
+                    help="Desa yang sudah memiliki akun atau sedang diajukan tidak muncul di daftar."
+                  />
+                ) : districtId ? (
+                  <div className="space-y-3 rounded-xl border border-border bg-muted/40 p-4">
+                    <p className="text-sm text-muted-foreground">
+                      Belum ada desa yang dapat dipilih di kecamatan ini. Ajukan desa baru untuk
+                      ditinjau Super Admin.
+                    </p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      className="w-full sm:w-auto"
+                      aria-expanded="false"
+                      aria-controls="new-village-request"
+                      onClick={() => {
+                        setNewVillageReceipt("");
+                        setNewVillageMode(true);
+                      }}
+                    >
+                      <Building2 /> Desa Baru
+                    </Button>
+                  </div>
+                ) : (
+                  <FormSelect
+                    label="Desa"
+                    required
+                    disabled
+                    value=""
+                    options={[]}
+                    onChange={() => undefined}
+                    placeholder="Pilih kecamatan dahulu"
+                  />
+                )}
+                {districtId && villages.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <p className="text-sm text-muted-foreground">Desa belum ada di daftar?</p>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      aria-expanded="false"
+                      aria-controls="new-village-request"
+                      onClick={() => {
+                        setNewVillageReceipt("");
+                        setNewVillageMode(true);
+                      }}
+                    >
+                      <Building2 /> Desa Baru
+                    </Button>
+                  </div>
+                )}
+                <div className="grid gap-4 md:grid-cols-2">
+                  <FormInput
+                    label="Nama perwakilan desa"
+                    required
+                    value={requesterName}
+                    onChange={(event) => setRequesterName(event.target.value)}
+                    autoComplete="name"
+                  />
+                  <FormInput
+                    label="Jabatan"
+                    required
+                    placeholder="Contoh: Kepala Desa atau Sekretaris Desa"
+                    value={requesterPosition}
+                    onChange={(event) => setRequesterPosition(event.target.value)}
+                  />
+                  <FormInput
+                    label="Email untuk akun admin desa"
+                    type="email"
+                    required
+                    value={requesterEmail}
+                    onChange={(event) => setRequesterEmail(event.target.value)}
+                    autoComplete="email"
+                    help="Email ini akan menjadi nama pengguna jika pengajuan disetujui."
+                  />
+                  <FormInput
+                    label="Nomor telepon/WhatsApp"
+                    type="tel"
+                    value={requesterPhone}
+                    onChange={(event) => setRequesterPhone(event.target.value)}
+                    autoComplete="tel"
+                  />
+                </div>
+              </>
+            )}
           </div>
           <FormTextarea
             label="Alamat kantor desa"
@@ -408,7 +579,12 @@ export function VillageJoinRequestPage() {
               perwakilan menerima kata sandi sementara untuk diganti saat pertama kali masuk.
             </p>
             <Button type="submit" disabled={submitting}>
-              <Send /> {submitting ? "Mengirim…" : "Kirim pengajuan"}
+              <Send />
+              {submitting
+                ? "Mengirim…"
+                : newVillageMode
+                  ? "Kirim pengajuan desa baru"
+                  : "Kirim pengajuan"}
             </Button>
           </div>
         </form>
