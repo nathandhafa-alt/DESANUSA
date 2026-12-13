@@ -1,14 +1,5 @@
-import { useRef, useState, type CSSProperties } from "react";
-import {
-  Compass,
-  Database,
-  Eye,
-  ShieldCheck,
-  Store,
-  UsersRound,
-  Volume2,
-  VolumeX,
-} from "lucide-react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Compass, Database, Eye, ShieldCheck, Store, UsersRound } from "lucide-react";
 import { toast } from "sonner";
 import { Photo } from "@/components/common/Photo";
 import { MainLayout } from "@/layouts/MainLayout";
@@ -166,30 +157,16 @@ function FilmReel({ side }: { side: "left" | "right" }) {
 function ProfileFilm() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(true);
-  const [playing, setPlaying] = useState(false);
 
-  const togglePlayback = async () => {
+  useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    if (video.paused) {
-      try {
-        await video.play();
-      } catch (error) {
-        console.error("Gagal memutar video profil DESANUSA.", error);
-        toast.error("Video profil belum dapat diputar. Coba lagi sebentar.");
-      }
-    } else {
-      video.pause();
-    }
-  };
-
-  const toggleMuted = () => {
-    const video = videoRef.current;
-    if (!video) return;
-    video.muted = !video.muted;
-    setMuted(video.muted);
-  };
+    void video.play().catch((error: unknown) => {
+      console.error("Gagal memutar video profil DESANUSA.", error);
+      toast.error("Video profil belum dapat diputar. Gunakan kontrol video untuk mencoba lagi.");
+    });
+  }, []);
 
   return (
     <div className="relative mx-auto flex w-full max-w-6xl items-stretch px-2 pt-2 sm:px-5">
@@ -218,43 +195,19 @@ function ProfileFilm() {
             src={videoUrl}
             poster={imgUrl("hero-jateng")}
             muted={muted}
+            autoPlay
+            loop
             controls
             playsInline
             preload="metadata"
             aria-label="Video profil ekosistem DESANUSA"
             className="absolute inset-0 size-full object-cover"
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
             onVolumeChange={(event) => setMuted(event.currentTarget.muted)}
           />
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20"
           />
-          <span className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/65 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-white backdrop-blur-md sm:left-4 sm:top-4 sm:text-xs">
-            <span className="size-2 rounded-full bg-gold" />
-            Film profil DESANUSA
-          </span>
-          <button
-            type="button"
-            onClick={() => void toggleMuted()}
-            aria-label={muted ? "Aktifkan suara video" : "Bisukan video"}
-            aria-pressed={!muted}
-            className="absolute right-3 top-3 z-10 inline-flex min-h-9 items-center gap-2 rounded-full border border-white/20 bg-black/65 px-3 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-black/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold sm:right-4 sm:top-4"
-          >
-            {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-            <span className="hidden sm:inline">{muted ? "Suara mati" : "Suara aktif"}</span>
-          </button>
-          {!playing && (
-            <button
-              type="button"
-              onClick={() => void togglePlayback()}
-              aria-label="Putar video profil DESANUSA"
-              className="absolute left-1/2 top-1/2 z-10 flex size-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-gold bg-primary/95 text-primary-foreground shadow-xl transition hover:scale-105 hover:bg-primary sm:size-16"
-            >
-              <span className="ml-1 block size-0 border-y-[9px] border-l-[13px] border-y-transparent border-l-current sm:border-y-[12px] sm:border-l-[18px]" />
-            </button>
-          )}
         </div>
         <p className="relative z-10 mt-3 text-center text-xs text-muted-foreground sm:mt-4 sm:text-sm">
           Mengenal lebih dekat desa, masyarakat, dan potensi Nusantara.
