@@ -298,7 +298,40 @@ export function VillageInvestmentList() { const {slug}=useParams({strict:false})
 
 export function VillageNewsList() { const {slug}=useParams({strict:false}); const v=useVillageBySlug(String(slug)); const s=useDb(); if(!v)return null; const rows=s.news.filter((x)=>x.villageId===v.id); return <div className="container-page py-16"><p className="eyebrow text-gold">Berita desa</p><h1 className="display mt-4 text-5xl md:text-7xl">Cerita dari {v.name}</h1><div className="mt-8 grid gap-6 md:grid-cols-3">{rows.map((x)=><NewsCard key={x.id} item={x} portal={v.slug}/>)}</div></div>; }
 
-export function VillageContact() { const {slug}=useParams({strict:false}); const v=useVillageBySlug(String(slug)); const [sent,setSent]=useState(false); if(!v)return null; const mapUrl=villageGoogleMapsUrl(v); return <div className="container-page py-16"><p className="eyebrow text-gold">Kontak desa</p><h1 className="display mt-4 text-5xl md:text-7xl">Hubungi {v.name}</h1><div className="mt-10 grid gap-8 lg:grid-cols-2"><div className="space-y-4 rounded-3xl border border-border p-6"><p className="flex gap-3"><MapPin className="size-5 text-gold"/><a href={mapUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">{v.address || `${v.name}, ${v.district}, ${v.regency}`} · Buka di Google Maps</a></p><p className="flex gap-3"><Phone className="size-5 text-gold"/>{v.phone || "Nomor telepon belum diatur"}</p><p>{v.email || "Email belum diatur"}</p></div><form className="rounded-3xl border border-border p-6" onSubmit={(e)=>{e.preventDefault();setSent(true)}}><input required placeholder="Nama" className="mb-3 h-11 w-full rounded-xl border border-border bg-card px-4"/><input required type="email" placeholder="Email" className="mb-3 h-11 w-full rounded-xl border border-border bg-card px-4"/><textarea required placeholder="Pesan" className="h-28 w-full rounded-xl border border-border bg-card p-4"/><Button className="mt-3" type="submit">Kirim pesan</Button>{sent&&<p className="mt-3 text-sm text-gold">Pesan tersimpan dalam simulasi lokal.</p>}</form></div>{(v.lat !== 0 || v.lng !== 0) && <MapComponent points={[{id:v.id,name:v.name,lat:v.lat,lng:v.lng,slug:v.slug}]} className="mt-10 min-h-[380px]" />}</div>; }
+export function VillageContact() {
+  const { slug } = useParams({ strict: false });
+  const v = useVillageBySlug(String(slug));
+  if (!v) return null;
+  const mapUrl = villageGoogleMapsUrl(v);
+
+  return (
+    <div className="container-page py-16">
+      <p className="eyebrow text-gold">Kontak desa</p>
+      <h1 className="display mt-4 text-5xl md:text-7xl">Hubungi {v.name}</h1>
+      <div className="mt-10 max-w-2xl">
+        <div className="space-y-4 rounded-3xl border border-border p-6">
+          <p className="flex gap-3">
+            <MapPin className="size-5 text-gold" />
+            <a href={mapUrl} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+              {v.address || `${v.name}, ${v.district}, ${v.regency}`} · Buka di Google Maps
+            </a>
+          </p>
+          <p className="flex gap-3">
+            <Phone className="size-5 text-gold" />
+            {v.phone || "Nomor telepon belum diatur"}
+          </p>
+          <p>{v.email || "Email belum diatur"}</p>
+        </div>
+      </div>
+      {(v.lat !== 0 || v.lng !== 0) && (
+        <MapComponent
+          points={[{ id: v.id, name: v.name, lat: v.lat, lng: v.lng, slug: v.slug }]}
+          className="mt-10 min-h-[380px]"
+        />
+      )}
+    </div>
+  );
+}
 
 export function VillagePotentialDetail({ id }: { id: string }) {
   const s=useDb(); const item=s.potentials.find((x)=>x.id===id); if(!item)return <EmptyState title="Potensi tidak ditemukan"/>;
